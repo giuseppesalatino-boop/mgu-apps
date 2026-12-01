@@ -1107,7 +1107,7 @@ var hexByte = (n) => "0x".concat(n.toString(16).toUpperCase().padStart(2, "0"));
 var HsfzConnection = class _HsfzConnection extends import_events.EventEmitter {
   constructor(link2) {
     super();
-    __publicField(this, "link", link2);
+    this.link = link2;
     __publicField(this, "host", "tasu");
     __publicField(this, "port", 0);
     __publicField(this, "open", true);
@@ -2544,6 +2544,7 @@ var UNIT_DEFS = {
   "%": def("percent"),
   Nm: def("torque"),
   "lb-ft": def("torque", 1.3558179483314003),
+  kgm: def("torque", 9.80665),
   kW: def("power"),
   hp: def("power", 0.7456998715822702),
   // mechanical horsepower (550 ft·lbf/s)
@@ -3404,7 +3405,7 @@ var AUTO_RECORD_TAIL_S = 3;
 var Session = class extends import_events2.EventEmitter {
   constructor(host) {
     super();
-    __publicField(this, "host", host);
+    this.host = host;
     __publicField(this, "adapter", null);
     __publicField(this, "abort", null);
     __publicField(this, "stream", null);

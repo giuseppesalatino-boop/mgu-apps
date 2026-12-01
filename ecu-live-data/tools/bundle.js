@@ -31,6 +31,22 @@ const boostlineResolve = {
     },
 };
 
+/**
+ * kgm (kilogram-force metre) as a torque unit, as Virtual Dyno has it: one line added to Boostline's unit table
+ * (vendor/boostline/src/shared/units.ts) as it is bundled; the vendored source stays Boostline's own.
+ */
+const LB_FT = "'lb-ft': def('torque', 1.3558179483314004),";
+const unitsPatch = {
+    name: 'units-kgm',
+    setup(b) {
+        b.onLoad({ filter: /[\\/]shared[\\/]units\.ts$/ }, (args) => {
+            const src = require('fs').readFileSync(args.path, 'utf8');
+            if (src.indexOf(LB_FT) < 0) throw new Error('units.ts: the lb-ft line moved, kgm not added');
+            return { contents: src.replace(LB_FT, LB_FT + "\n  kgm: def('torque', 9.80665),"), loader: 'ts' };
+        });
+    },
+};
+
 function resolveTs(p) {
     const fs = require('fs');
     for (const ext of ['', '.ts', '.tsx', '/index.ts']) if (fs.existsSync(p + ext) && fs.statSync(p + ext).isFile()) return p + ext;
@@ -61,11 +77,11 @@ async function main() {
     for (const t of targets) {
         const opts = Object.assign({
             bundle: true, platform: 'node', format: 'cjs', logLevel: 'warning', legalComments: 'inline',
-            supported: { 'dynamic-import': false }, plugins: [boostlineResolve],
+            supported: { 'dynamic-import': false }, plugins: [boostlineResolve, unitsPatch],
         }, t);
         if (watch) {
             const ctx = await esbuild.context(Object.assign({}, opts, {
-                plugins: [boostlineResolve, { name: 'report', setup(b) { b.onEnd((r) => { if (!r.errors.length) console.log('bundle: ' + path.relative(ROOT, t.outfile)); }); } }],
+                plugins: [boostlineResolve, unitsPatch, { name: 'report', setup(b) { b.onEnd((r) => { if (!r.errors.length) console.log('bundle: ' + path.relative(ROOT, t.outfile)); }); } }],
             }));
             await ctx.watch();
         } else {
