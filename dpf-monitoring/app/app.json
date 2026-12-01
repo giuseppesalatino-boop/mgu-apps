@@ -2,7 +2,7 @@
   "id": "dpf_id7",
   "title": "DPF Monitoring",
   "description": "Diesel particulate filter in the iDrive 7 look: soot and ash load, regenerations (live, interrupted, history), differential pressure and exhaust temperatures from the diesel engine unit (DDE), read-only",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "vendor": "custom",
   "loggingId": "OAB2",
   "iconGlyph": "DPF",
@@ -14,8 +14,12 @@
     },
     "de.bmw.infotainment.vehicle.CDS": {
       "statusEngineTemperature": "rs"
+    },
+    "de.bmw.infotainment.vehicle.Vehicle2": {
+      "statusCarSpeed2": "rs"
     }
   },
+  "autostart": true,
   "screens": [
     {
       "name": "MAIN",
@@ -30,6 +34,10 @@
     }
   ],
   "settings": [
+    {"key": "backgroundMonitor", "label": "Monitor DPF in background", "type": "bool", "default": false,
+     "group": "Background monitoring"},
+    {"key": "backgroundRate", "label": "Background: read every", "type": "number", "unit": "s", "default": 10,
+     "group": "Background monitoring", "steps": [2, 5, 10, 30, 60]},
     {"key": "sootMax", "label": "Regeneration starts at", "type": "number", "unit": "g", "default": 0,
      "labels": {"0": "Auto (learned)"},
      "steps": [0, 15, 18, 20, 22, 24, 26, 28, 30, 35, 40]},
@@ -46,7 +54,16 @@
      "options": [["auto", "GPU 60 fps (default)"], ["software", "Software"]]},
     {"key": "demo", "label": "Demo data", "type": "choice", "default": "auto",
      "options": [["auto", "Auto"], ["on", "Always"], ["off", "Never"]]},
-    {"key": "experimentalRegen", "label": "Enable regeneration page", "group": "Experimental", "type": "bool", "default": false}
+    {"key": "experimentalRegen", "label": "Enable regeneration page", "group": "Experimental", "type": "bool", "default": false},
+    {"key": "clusterEnabled", "label": "Enable cluster notifications (requires Cluster Render)", "group": "Instrument cluster (requires Cluster Render)", "type": "bool", "default": true},
+    {"key": "clusterRequested", "label": "Regeneration requested", "group": "Instrument cluster (requires Cluster Render)", "type": "bool", "default": true},
+    {"key": "clusterRunning", "label": "Regeneration in progress", "group": "Instrument cluster (requires Cluster Render)", "type": "bool", "default": true},
+    {"key": "clusterCompleted", "label": "Regeneration completed", "group": "Instrument cluster (requires Cluster Render)", "type": "bool", "default": true},
+    {"key": "clusterMode", "label": "Notification display mode", "group": "Instrument cluster (requires Cluster Render)", "type": "choice", "default": "temporary",
+     "options": [["bar", "Persistent notification bar"], ["icon", "Temporary bar + persistent icon"], ["temporary", "Temporary notification only"]]},
+    {"key": "clusterDuration", "label": "Notification duration", "group": "Instrument cluster (requires Cluster Render)", "type": "number", "unit": "s", "default": 20,
+     "steps": [3, 5, 10, 15, 20]},
+    {"key": "clusterTest", "label": "Show test notification (ON / OFF)", "group": "Instrument cluster (requires Cluster Render)", "type": "bool", "default": false}
   ],
   "config": {
     "comment": "Diesel engine unit (DDE, ecu 18 = 0x12), UDS 0x22 ReadDataByIdentifier only. Identifiers from the public EdiabasX SGBD reference: D83BX7C0 (DDE 8.3, B37 / B47 / B57 in the G series) and D75BX7A0 list the same ones for the DPF. value = raw * factor + offset; bytes = big-endian length; candidates are tried in order, the first plausible one wins. If a value says 'not available on this car', look up your DDE's SGBD (Live Data > Units shows its index) and put its DID here.",

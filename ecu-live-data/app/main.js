@@ -49,6 +49,7 @@ const vdyno = require('./vdyno');
 const CAPTURE_STATS = ['engine.rpm', 'vehicle.speed', 'throttle.pedal', 'boost.actual', 'load.torque.actual', 'bus.torque', 'power.bus', 'fuel.inj_qty', 'fuel.rail.actual',
     'turbo.vnt.actual', 'exhaust.egt_manifold', 'exhaust.egt_pre_dpf', 'fuel.lambda.actual', 'temp.coolant', 'bus.oil', 'temp.oil', 'dpf.soot_measured'];
 const { pill } = require('./kit/sheet');
+const { qrLogSheet } = require('./qrlog');
 
 /** A tile is an id, or alternatives of which the first streamed one shows (the DME's, else OBD-II's). */
 /**
@@ -498,16 +499,45 @@ mgu.run({
             });
             if (!ctx.sheet(sh)) say('The picker needs Screen layout: Full screen and Renderer: GPU (Settings)', 10000);
         }
+        /**
+         * Setup page > Results as QR (as Virtual Dyno / Drag Timer 1.6): the saved runs' figures as plain text in
+         * QR codes (qrlog.js plainPages) a phone's own camera reads, no app needed. Opened once the choice sheet
+         * has closed (its 'close' would shut a sheet opened from its done).
+         */
+        function resultsQr(which) {
+            const text = () => {
+                const u = units(), pw = (kw) => Math.round(core.powerFromKw(kw, u.power)) + ' ' + u.power;
+                const tq = (nm) => core.torqueFromNm(nm, u.torque).toFixed(u.torque === 'kgm' ? 1 : 0) + ' ' + u.torque;
+                const rs = which === 'dyno' ? dyno.runs : drag.runs, out = [which === 'dyno' ? 'Dyno runs' : 'Drag runs'];
+                if (!rs.length) out.push('none yet');
+                rs.forEach((r) => {
+                    const x = r.result;
+                    if (which !== 'dyno' || !x || !x.peakEngine) { out.push(r.name + (r.id === dyno.baselineId ? ' (baseline)' : '')); return; }
+                    const st = x.setup || {};
+                    out.push(r.name + ': ' + pw(x.peakEngine.kw) + ' @ ' + Math.round(x.peakEngine.rpm) + ' rpm, ' + tq(x.peakTorque.nm) + ' @ '
+                        + Math.round(x.peakTorque.rpm) + ' rpm, wheels ' + pw(x.peakWheel.kw)
+                        + (st.massKg ? ' (' + st.massKg + ' kg, ' + (st.drivetrainLossPct || 0) + ' % loss)' : '') + (r.id === dyno.baselineId ? ' (baseline)' : ''));
+                });
+                return out.join('\n');
+            };
+            setTimeout(() => {
+                const sh = qrLogSheet({ title: 'Results as QR', plain: true, text, app: 'ECU Live Data', version: ctx.spec.version,
+                    help: ['Point the phone camera at the code:', 'it reads as plain text, no app needed.', 'Several pages: one photo each.'] });
+                if (!ctx.sheet(sh)) say('Results as QR needs Screen layout: Full screen and Renderer: GPU (Settings)', 10000);
+            }, 50);
+        }
         /** Setup page on Dyno: pin the run shown as the baseline drawn behind the others, or clear it. */
         function dynoSheet() {
             const cur = dyno.current, pinned = dyno.runs.find((r) => r.id === dyno.baselineId) || null;
             const options = [['none', 'No baseline']];
             if (pinned) options.push([pinned.id, 'Baseline: ' + pinned.name]);
             if (cur && (!pinned || cur.id !== pinned.id)) options.push([cur.id, 'Pin the run shown: ' + cur.name]);
+            options.push(['qr', 'Results as QR (for a phone camera)']);
             const sh = picker.choiceSheet({
                 title: 'Setup page', head: 'Setup page: Dyno - the baseline drawn behind every run (weight, losses: Settings)',
                 options, current: pinned ? pinned.id : 'none',
                 done: (id) => {
+                    if (id === 'qr') { resultsQr('dyno'); return; }
                     dyno.baselineId = id === 'none' ? null : id;
                     if (dyno.baselineId) appState.dynoBaseline = dyno.baselineId; else delete appState.dynoBaseline;
                     saveState();
@@ -524,8 +554,8 @@ mgu.run({
                 if (drag.armed) { say('Disarm first to change the run'); return; }
                 const spec = (ctx.spec.settings || []).find((x) => x.key === 'dragMode');
                 const sh = picker.choiceSheet({
-                    title: 'Setup page', head: 'Setup page: Drag - the run to time', options: spec.options, current: settings.get('dragMode'),
-                    done: (m) => { settings.set('dragMode', m); say(modeName(m) + ': press Arm run', 4000); },
+                    title: 'Setup page', head: 'Setup page: Drag - the run to time', options: spec.options.concat([['qr', 'Results as QR (for a phone camera)']]), current: settings.get('dragMode'),
+                    done: (m) => { if (m === 'qr') { resultsQr('drag'); return; } settings.set('dragMode', m); say(modeName(m) + ': press Arm run', 4000); },
                 });
                 if (!ctx.sheet(sh)) say('Setup needs Screen layout: Full screen and Renderer: GPU (Settings)', 10000);
                 return;
@@ -612,7 +642,7 @@ mgu.run({
             if (dyno.armed) out.push({ text: dyno.state === 'recording' ? 'PULL' : 'DYNO ARMED', color: dyno.state === 'recording' ? 'crit' : 'warn' });
             if (drag.armed) out.push({ text: drag.state === 'running' ? 'RUN' : 'DRAG ARMED', color: drag.state === 'running' ? 'crit' : 'warn' });
             if (status.state === 'live' && fastMode()) out.push({ text: 'FAST ' + streamed.size + ' CH', color: 'dim' });
-            if (status.state === 'live' && isNum(status.sampleRateHz)) out.push({ text: Math.round(status.sampleRateHz) + ' HZ', color: 'dim' });
+            if (status.state === 'live' && isNum(status.sampleRateHz)) out.push({ text: Math.round(status.sampleRateHz) + ' Hz', color: 'dim' });
             else if (!powered) out.push({ text: 'POWER OFF', color: 'dim' });
             else if (status.state !== 'live') out.push({ text: status.state === 'connecting' ? 'CONNECTING' : 'NO ' + E(), color: 'warn' });
             return out;
@@ -673,9 +703,9 @@ mgu.run({
             if (tile.t) {
                 // under the value: the target (in the actual's unit and decimals), then how far apart they are
                 const dt = core.displayUnitFor(tile.t, u), tv = latest.get(tile.t.id);
-                const ts = 'TARGET ' + G.fmt(isNum(tv) ? dt.toDisplay(tv) : null, decimals) + (unit ? ' ' + unit : '');
+                const ts = 'Target ' + G.fmt(isNum(tv) ? dt.toDisplay(tv) : null, decimals) + (unit ? ' ' + unit : '');
                 const ry = vy + 34;
-                const tw = cv.text(ts, x + 20, ry, 20, t.dim, { font: 'bold', spacing: 1 });
+                const tw = cv.text(G.nameCase(ts), x + 20, ry, 20, t.dim, { font: 'bold', spacing: 0.3 });
                 deviation(cv, t, x + 36 + tw, ry - 13, w - 56 - tw, 10, isNum(v) && isNum(tv) ? (v - tv) / tile.span : null);
                 traceTop = ry + 14;
             }
@@ -748,7 +778,7 @@ mgu.run({
             cells.forEach((c, i) => {
                 const cx = x0 + (i % C) * (cw + 10), ry = y0 - listY + Math.floor(i / C) * ROW, cy = ry + HEAD;
                 if (cy + CELL < y0 || ry > y0 + view) return;
-                if (c.head) cv.text(fit(cv, (c.head === 'DME' ? 'Other ' + E() + ' values' : c.head).toUpperCase(), 15, cw - 8, { font: 'bold' }), cx + 4, ry + 18, 15, t.accent, { font: 'bold', spacing: 1.5 });
+                if (c.head) cv.text(fit(cv, (c.head === 'DME' ? 'Other ' + E() + ' values' : c.head), 16, cw - 8, { font: 'bold', spacing: 0.3 }), cx + 4, ry + 18, 16, t.accent, { font: 'bold', spacing: 0.3 });
                 cv.roundRect(cx, cy, cw, CELL, 10, withAlpha('#ffffff', 0.05));
                 cv.text(fit(cv, c.def.name, 17, cw - 28), cx + 14, cy + 23, 17, t.dim);
                 const d = core.displayUnitFor(c.def, u), v = latest.get(c.def.id);
@@ -777,7 +807,7 @@ mgu.run({
         /** A labelled big number in the results column; returns the y under it. */
         function figure(cv, t, x, y, w, label, value, unit, sub, color, size) {
             size = size || 64;
-            cv.text(label.toUpperCase(), x, y + 18, 18, t.dim, { font: 'bold', spacing: 1.5 });
+            cv.text(G.nameCase(label), x, y + 18, 18, t.dim, { font: 'bold', spacing: 0.3 });
             const vw = cv.text(value, x, y + 26 + size * 0.78, size, value === '--' ? t.dim : color || t.text, { font: 'num' });
             if (unit) cv.text(unit, x + vw + 8, y + 26 + size * 0.78, 24, t.dim);
             if (sub) cv.text(fit(cv, sub, 20, w), x, y + 26 + size * 0.78 + 30, 20, t.dim);
@@ -832,8 +862,12 @@ mgu.run({
                 const ta = fillAxis(tMax, 4, 9), tStep = ta.step;
                 const k = (pStep * N) / (tStep * ta.n);     // torque drawn on the power scale (its own top), labelled on the right
                 const rpms = pts.map((p) => p.rpm);
+                // the rpm axis (as Virtual Dyno 1.5): up to Settings' "graph up to", on Auto to the engine type's
+                // (DDE 6000, DME 8000; the run's own top while the ECU isn't known), always wide enough for the run
                 const x0 = Math.min(1000, Math.floor(Math.min.apply(null, rpms) / 500) * 500);
-                const x1 = Math.ceil(Math.max.apply(null, rpms) / 500) * 500;
+                const xFit = Math.ceil(Math.max.apply(null, rpms) / 500) * 500;
+                const xSet = Number(settings.get('dynoMaxRpm')) || (ecuKind === 'diesel' ? 6000 : ecuKind === 'petrol' ? 8000 : 0);
+                const x1 = Math.max(xFit, xSet);
                 // the curves drawn through the points with a light, shape-keeping smoothing
                 const line = (list, f) => curve(list.map((p) => [p.rpm, f(p)]));
                 const series = [];
@@ -873,9 +907,10 @@ mgu.run({
                 const peak = (kw) => (r ? core.powerFromKw(kw, u.power).toFixed(0) : '--');
                 const dP = r && base ? core.powerFromKw(r.peakEngine.kw, u.power) - core.powerFromKw(base.peakEngine.kw, u.power) : null;
                 const dT = r && base ? core.torqueFromNm(r.peakTorque.nm, u.torque) - core.torqueFromNm(base.peakTorque.nm, u.torque) : null;
+                const tDec = u.torque === 'kgm' ? 1 : 0;      // kgm: one decimal (40.8, not 41)
                 const delta = (v) => (isNum(v) && Math.abs(v) >= 0.5 ? '  ' + (v > 0 ? '+' : '') + v.toFixed(0) + ' vs baseline' : '');
                 y = figure(cv, t, x, y, w, 'Engine power', peak(r && r.peakEngine.kw), u.power, r ? 'at ' + Math.round(r.peakEngine.rpm) + ' rpm' + delta(dP) : '', ENGINE, 76);
-                figure(cv, t, x, y, half, 'Torque', r ? core.torqueFromNm(r.peakTorque.nm, u.torque).toFixed(0) : '--', u.torque, r ? 'at ' + Math.round(r.peakTorque.rpm) + ' rpm' + (dT !== null && Math.abs(dT) >= 0.5 ? ' (' + (dT > 0 ? '+' : '') + dT.toFixed(0) + ')' : '') : '', TORQUE, 48);
+                figure(cv, t, x, y, half, 'Torque', r ? core.torqueFromNm(r.peakTorque.nm, u.torque).toFixed(tDec) : '--', u.torque, r ? 'at ' + Math.round(r.peakTorque.rpm) + ' rpm' + (dT !== null && Math.abs(dT) >= (tDec ? 0.05 : 0.5) ? ' (' + (dT > 0 ? '+' : '') + dT.toFixed(tDec) + ')' : '') : '', TORQUE, 48);
                 y = figure(cv, t, x + half + 20, y, half, 'Wheel power', peak(r && r.peakWheel.kw), u.power, r ? 'at ' + Math.round(r.peakWheel.rpm) + ' rpm' : '', null, 48);
                 if (r) {
                     const s = r.setup || {};

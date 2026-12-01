@@ -492,7 +492,11 @@ test('Dyno settings: Virtual Dyno\'s (weight 1950 kg, body shape, losses, graph,
     assert(get('dynoMass').steps.indexOf(1950) >= 0);
     assert.deepStrictEqual(get('dynoBody').options.map((o) => o[0]), ['coupe', 'wagon', 'suv']);
     assert.strictEqual(get('dynoBody').default, 'wagon');
-    assert(get('dynoLoss') && !get('dynoMaxRpm') && get('dynoEcuTorque') && get('dynoCorrection'));
+    assert(get('dynoLoss') && get('dynoEcuTorque') && get('dynoCorrection'));
+    // as Virtual Dyno 1.6: weight up to 3,500 kg, the graph's rpm axis on Auto (engine type) or chosen, torque in kgm too
+    assert.strictEqual(Math.max.apply(null, get('dynoMass').steps), 3500);
+    assert.strictEqual(get('dynoMaxRpm').default, '0');
+    assert(get('torque').options.some((o) => o[0] === 'kgm'));
     assert(!get('dynoStartRpm') && !get('dynoEndRpm') && !get('dynoCdA'), 'the old pull range is gone');
 });
 

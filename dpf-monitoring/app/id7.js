@@ -147,9 +147,10 @@ function row(cv, P, x, y, w, h, label, val, opts) {
 
 /** Small outlined badge, right-aligned at xr. Returns its left edge. */
 function pill(cv, P, xr, y, text, color) {
-    const w = cv.textWidth(text, 16, { font: 'bold', spacing: 1.5 }) + 20;
-    cv.strokeRoundRect(xr - w, y, w, 24, 3, 1.5, color || P.dim);
-    cv.text(text, xr - w / 2, y + 18, 16, color || P.dim, { align: 'center', font: 'bold', spacing: 1.5 });
+    text = G.nameCase(text);
+    const w = cv.textWidth(text, 16, { font: 'bold', spacing: 0.3 }) + 20;
+    cv.strokeRoundRect(xr - w, y, w, 24, 3, 1, color || P.dim);
+    cv.text(text, xr - w / 2, y + 18, 16, color || P.dim, { align: 'center', font: 'bold', spacing: 0.3 });
     return xr - w;
 }
 
