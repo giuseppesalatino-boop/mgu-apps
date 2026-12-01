@@ -484,10 +484,10 @@ mgu.run({
             cv.text('Reference values only; DDE-specific conditions unverified.',40,485,20,P.dim);
             cv.fillRect(975,52,1,440,P.line);
             cv.text('Experimental',1010,85,25,P.warn);
-            cv.text('FORCING REGEN IS NOT RECOMMENDED',1010,190,24,P.text);
+            cv.text('Forcing regen is not recommended',1010,190,24,P.text);
             cv.text('Incorrect use may damage the DPF or engine.',1010,230,22,P.dim);
             cv.roundRect(1010,330,535,78,8,'#861546');
-            cv.text(confirmation === 'armed' ? 'ARE YOU REALLY SURE?' : 'FORCE REGEN',
+            cv.text(confirmation === 'armed' ? 'Are you really sure?' : 'Force regen',
                 1277,380,27,'#ffffff',{align:'center'});
             if (cv.own) cv.target(1010,330,535,78,onForce,'force-regen');
             cv.text(confirmation === 'unavailable' ? 'DDE command unverified. Nothing sent.' :

@@ -642,7 +642,7 @@ mgu.run({
             if (dyno.armed) out.push({ text: dyno.state === 'recording' ? 'PULL' : 'DYNO ARMED', color: dyno.state === 'recording' ? 'crit' : 'warn' });
             if (drag.armed) out.push({ text: drag.state === 'running' ? 'RUN' : 'DRAG ARMED', color: drag.state === 'running' ? 'crit' : 'warn' });
             if (status.state === 'live' && fastMode()) out.push({ text: 'FAST ' + streamed.size + ' CH', color: 'dim' });
-            if (status.state === 'live' && isNum(status.sampleRateHz)) out.push({ text: Math.round(status.sampleRateHz) + ' HZ', color: 'dim' });
+            if (status.state === 'live' && isNum(status.sampleRateHz)) out.push({ text: Math.round(status.sampleRateHz) + ' Hz', color: 'dim' });
             else if (!powered) out.push({ text: 'POWER OFF', color: 'dim' });
             else if (status.state !== 'live') out.push({ text: status.state === 'connecting' ? 'CONNECTING' : 'NO ' + E(), color: 'warn' });
             return out;
@@ -703,9 +703,9 @@ mgu.run({
             if (tile.t) {
                 // under the value: the target (in the actual's unit and decimals), then how far apart they are
                 const dt = core.displayUnitFor(tile.t, u), tv = latest.get(tile.t.id);
-                const ts = 'TARGET ' + G.fmt(isNum(tv) ? dt.toDisplay(tv) : null, decimals) + (unit ? ' ' + unit : '');
+                const ts = 'Target ' + G.fmt(isNum(tv) ? dt.toDisplay(tv) : null, decimals) + (unit ? ' ' + unit : '');
                 const ry = vy + 34;
-                const tw = cv.text(ts, x + 20, ry, 20, t.dim, { font: 'bold', spacing: 1 });
+                const tw = cv.text(G.nameCase(ts), x + 20, ry, 20, t.dim, { font: 'bold', spacing: 0.3 });
                 deviation(cv, t, x + 36 + tw, ry - 13, w - 56 - tw, 10, isNum(v) && isNum(tv) ? (v - tv) / tile.span : null);
                 traceTop = ry + 14;
             }
@@ -778,7 +778,7 @@ mgu.run({
             cells.forEach((c, i) => {
                 const cx = x0 + (i % C) * (cw + 10), ry = y0 - listY + Math.floor(i / C) * ROW, cy = ry + HEAD;
                 if (cy + CELL < y0 || ry > y0 + view) return;
-                if (c.head) cv.text(fit(cv, (c.head === 'DME' ? 'Other ' + E() + ' values' : c.head).toUpperCase(), 15, cw - 8, { font: 'bold' }), cx + 4, ry + 18, 15, t.accent, { font: 'bold', spacing: 1.5 });
+                if (c.head) cv.text(fit(cv, (c.head === 'DME' ? 'Other ' + E() + ' values' : c.head), 16, cw - 8, { font: 'bold', spacing: 0.3 }), cx + 4, ry + 18, 16, t.accent, { font: 'bold', spacing: 0.3 });
                 cv.roundRect(cx, cy, cw, CELL, 10, withAlpha('#ffffff', 0.05));
                 cv.text(fit(cv, c.def.name, 17, cw - 28), cx + 14, cy + 23, 17, t.dim);
                 const d = core.displayUnitFor(c.def, u), v = latest.get(c.def.id);
@@ -807,7 +807,7 @@ mgu.run({
         /** A labelled big number in the results column; returns the y under it. */
         function figure(cv, t, x, y, w, label, value, unit, sub, color, size) {
             size = size || 64;
-            cv.text(label.toUpperCase(), x, y + 18, 18, t.dim, { font: 'bold', spacing: 1.5 });
+            cv.text(G.nameCase(label), x, y + 18, 18, t.dim, { font: 'bold', spacing: 0.3 });
             const vw = cv.text(value, x, y + 26 + size * 0.78, size, value === '--' ? t.dim : color || t.text, { font: 'num' });
             if (unit) cv.text(unit, x + vw + 8, y + 26 + size * 0.78, 24, t.dim);
             if (sub) cv.text(fit(cv, sub, 20, w), x, y + 26 + size * 0.78 + 30, 20, t.dim);

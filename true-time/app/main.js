@@ -220,13 +220,13 @@ mgu.run({
             return [
                 feedDemo && { text: 'DEMO' },
                 !corrOn() && { text: 'NO CORRECTION', color: 'warn' },
-                opt('rollout') && { text: 'ROLLOUT 1 FT', color: 'dim' },
+                opt('rollout') && { text: 'Rollout 1 ft', color: 'dim' },
             ];
         }
 
         /** A big value with its label and unit, in the left panel. */
         function readout(cv, t, x, y, w, label, value, unit, color) {
-            cv.text(label, x, y, 20, t.dim, { font: 'bold', spacing: 1 });
+            cv.text(G.nameCase(label), x, y, 20, t.dim, { font: 'bold', spacing: 0.3 });
             cv.text(value, x + w - 70, y + 4, 40, color || t.text, { align: 'right', font: 'num' });
             cv.text(unit, x + w - 62, y + 4, 22, t.dim);
         }
@@ -250,11 +250,11 @@ mgu.run({
             const v = SP(G.hold('speed', live.v, 100));
             cv.text(G.fmt(v, 0), 330, 190, 120, G.isNum(v) ? t.text : t.dim, { align: 'right', font: 'num' });
             cv.text(spU(), 342, 190, 26, t.dim);
-            const [stTxt, stCol] = vr ? ['SAVED RUN ' + when(vr.meta.at), 'accent2'] : STATES[kind][rec.state];
+            const [stTxt, stCol] = vr ? ['Saved run ' + when(vr.meta.at), 'accent2'] : STATES[kind][rec.state];
             const col = stCol === 'go' ? GO : t[stCol];
             cv.roundRect(44, 214, 380, 44, 8, withAlpha(col, 0.18));
             if (rec.state === 'ready') cv.roundRect(44, 214, 380, 44, 8, withAlpha(GO, 0.3 + 0.2 * Math.sin(now / 160)));
-            cv.text(stTxt, 234, 244, 22, col, { align: 'center', font: 'bold', spacing: 2 });
+            cv.text(G.nameCase(stTxt), 234, 244, 22, col, { align: 'center', font: 'bold', spacing: 0.3 });
             const showing = vr || rec.state === 'run' || rec.state === 'done';
             let pr = rec.progress(), el = rec.elapsed(now);
             if (vr) {
@@ -408,7 +408,7 @@ mgu.run({
                 if (on) cv.roundRect(L.x + 10, y, L.w - 20, rowH - 4, 8, withAlpha(t.sel || t.accent, 0.3));
                 const kind = r.kind === 'brake' ? 'BRAKING' : r.mode === 'rolling' ? 'ROLLING' : 'STANDING';
                 cv.text(when(r.at), L.x + 22, y + 28, 20, on ? t.text : t.dim);
-                cv.text(kind + (r.demo ? ' (demo)' : ''), L.x + 200, y + 28, 18, r.kind === 'brake' ? t.warn : t.accent2, { font: 'bold', spacing: 1 });
+                cv.text(G.nameCase(kind) + (r.demo ? ' (demo)' : ''), L.x + 200, y + 28, 18, r.kind === 'brake' ? t.warn : t.accent2, { font: 'bold', spacing: 0.3 });
                 cv.text((r.results || []).length + ' tests', L.x + L.w - 22, y + 28, 18, t.dim, { align: 'right' });
                 cv.target(L.x + 10, y, L.w - 20, rowH - 4, () => { selected = r.id; rowsFrom = 0; }, 'run' + r.id);
             });
@@ -432,7 +432,7 @@ mgu.run({
                 if (!G.isNum(r.timeCorr)) return { text: '--', color: 'dim' };
                 const b = store.record(r, meta.rollout, meta.demo);
                 if (!b) return { text: '--', color: 'dim' };
-                if (b.id === meta.id && Math.abs(b.time - r.timeCorr) < 1e-9) return { text: 'RECORD', color: GO };
+                if (b.id === meta.id && Math.abs(b.time - r.timeCorr) < 1e-9) return { text: 'Record', color: GO };
                 return { text: signed(r.timeCorr - b.time, 2) + ' s', color: 'text' };
             };
             const cols = meta.kind === 'brake'
@@ -462,7 +462,7 @@ mgu.run({
             if (!cv.own) { const o = opts.find((q) => q[0] === cur); cv.text(o ? o[1] : String(cur), x + 300, y + 28, 21, t.accent2, { font: 'bold' }); return; }
             let bx = x + 300;
             opts.forEach(([val, text]) => {
-                const w = Math.max(120, cv.textWidth(text.toUpperCase(), 16, { font: 'bold', spacing: 1.5 }) + 40);
+                const w = Math.max(120, cv.textWidth(text, 17, { font: 'bold', spacing: 0.3 }) + 40);
                 G.button(cv, t, bx, y + 2, w, 40, text, () => set(val), { key: label + val, primary: cur === val });
                 bx += w + 12;
             });
@@ -516,7 +516,7 @@ mgu.run({
                 G.button(cv, t, R.x + 420, y + 3, 44, 32, '+', set('to', 10), { key: 't+' + i });
                 cv.text(c.unit === 'mph' ? 'mph' : 'km/h', R.x + 480, y + 27, 18, t.dim);
                 const kind = c.from < c.to ? ['ACCEL', t.accent2] : c.from > c.to ? ['BRAKE', t.warn] : ['--', t.dim];
-                cv.text(kind[0], R.x + 560, y + 27, 18, kind[1], { font: 'bold', spacing: 1 });
+                cv.text(G.nameCase(kind[0]), R.x + 560, y + 27, 18, kind[1], { font: 'bold', spacing: 0.3 });
                 G.button(cv, t, R.x + R.w - 120, y + 3, 100, 32, 'Remove', () => { customs[i] = null; saveCustoms(); }, { key: 'rm' + i });
             });
         }

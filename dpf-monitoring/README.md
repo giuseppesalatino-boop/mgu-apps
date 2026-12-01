@@ -15,7 +15,8 @@ The diesel particulate filter of a BMW diesel on the iDrive 7 (MGU) head unit, i
 - background monitoring and cluster notifications (above); the app starts with the car (`autostart`);
 - a sleeping or silent engine unit gets a single probe, then reads slow down to 10, 20 and 60 s, and resume when it answers;
 - History shows the distance between regenerations and skips missing or out-of-order readings;
-- an experimental two-step FORCE REGEN preview on the Regeneration page: it sends nothing to the engine unit.
+- an experimental two-step Force regen preview on the Regeneration page: it sends nothing to the engine unit;
+- the collection's new look (labels in normal case, the chosen tab and buttons lit from below).
 
 Not yet validated in a car by sas46 (0.1.16). The collection's kit (`vendor/idrive7-apps`) has the background start and `autostart` backported for it (see its VENDORED.md).
 
