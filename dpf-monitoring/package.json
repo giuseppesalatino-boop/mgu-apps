@@ -1,6 +1,6 @@
 {
   "name": "dpf-monitoring",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "description": "DPF Monitoring: the diesel particulate filter in the iDrive 7 look, on the BMW iDrive 7 (MGU) head unit, read-only",
   "private": true,
   "license": "MIT",

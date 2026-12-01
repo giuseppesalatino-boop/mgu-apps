@@ -8,3 +8,8 @@ its `app/` on a PC and the Store's build copies it on the car), its documentatio
 (`third_party/`) and the translated diagnostic texts (`kit/localization/diagnostic-full.*.json`), none of which
 these apps use. The patch in `../../patches/idrive7-apps/` (the emulator on Windows and its diagnostics hook)
 is applied.
+
+Backported from a newer idrive7-apps kit (as shipped with sas46's DPF Monitor 0.1.16) for DPF Monitoring 1.2.0:
+`impl.background` in `kit/runtime/mgu.js` (started before the screens, `ctx.background` for `impl.start`, the only
+thing run when the platform starts the app without screens) and app.json `"autostart"` in `kit/tools/build.py`
+(`mguAppStartType: autostart`). Apps without them build and run as before.

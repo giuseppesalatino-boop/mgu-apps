@@ -24,3 +24,7 @@ SOFTWARE.
 
 The idrive7-apps kit in vendor/idrive7-apps is cauliflowermossgrape's, under its own
 MIT licence (vendor/idrive7-apps/LICENSE).
+
+app/cluster_render_client.js is Robert Nisipeanu's Cluster Render client (Copyright (C) 2026
+Robert Nisipeanu), unmodified, under the Mozilla Public License 2.0 (app/LICENSE); the MIT
+licence above does not apply to it.

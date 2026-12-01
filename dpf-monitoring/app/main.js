@@ -1,7 +1,9 @@
 'use strict';
 /**
- * DPF Monitoring - sas46's DPF Monitor (github.com/sas46/idrive7_dpf_app, 0.1.6, MIT), itself grown from
+ * DPF Monitoring - sas46's DPF Monitor (github.com/sas46/idrive7_dpf_app, 0.1.16, MIT), itself grown from
  * 2bhacker9's DPF prototype (cauliflowermossgrape/idrive7-apps issue #88), in the look of BMW's own iDrive 7 screens.
+ * Settings "Monitor DPF in background" (off by default) and "Background: read every" (backgroundRate) are this
+ * collection's: with the app's screens closed it reads the engine unit only if enabled, at its own slower pace.
  *
  * The HMI draws the title and the button bar itself (setting "Screen layout" = iDrive, optional);
  * the app draws only the page between them, in BMW's style: black, thin lines, light type, the
@@ -25,6 +27,8 @@ const { ReadOnlyDiag } = require('./kit/readonly-diag');
 const { DidReader } = require('./kit/dids');
 const { DemoDpf } = require('./demo');
 const ID7 = require('./id7');
+const { Notifications } = require('./cluster_notifications');
+const { regenerationState } = require('./regeneration-status');
 const { drawDpf } = require('./illustration');
 
 const W = 1600, H = 520;
@@ -45,12 +49,22 @@ const TRACE_S = 2, TRACE_N = 900;  // a trace point every 2 s, 30 min
 const SPARK_N = 150;               // the history lines: the last 5 min
 
 mgu.run({
-    async start(ctx) {
-        const { ui, settings, log } = ctx;
+    async background(ctx) {
+        const { settings, log } = ctx;
+        let foreground = false;
+        const enabled = () => settings.get('backgroundMonitor') !== false || foreground;
+        const canRead = () => enabled() && settings.get('demo') !== 'on' && link.ready && link.available;
+        log.info('DPF background monitor initialized (automatic=' + (settings.get('backgroundMonitor') !== false) + ')');
         let coolant = null, coolantAt = 0;
         const cfg = Object.assign({ ecu: 18, history: [] }, (ctx.spec.config && ctx.spec.config.dpf) || {});
         const mono = () => { const h = process.hrtime(); return h[0] * 1000 + h[1] / 1e6; };   // steady clock (the wall clock jumps at start-up)
         const t0 = mono();
+        const cluster = new Notifications(settings, log, mono);
+        // Test notifications are user-triggered; do not gate them on vehicle speed.
+        const stationary = () => true;
+        settings.onChange((k,v) => { if(k==='clusterTest') { cluster.test(!!v); log.info('cluster: test '+(v?'enabled':'disabled')+' by user'); } });
+        cluster.test(settings.get('clusterTest') === true);
+        process.on('exit',()=>cluster.close());
         ctx.signals.watch('de.bmw.infotainment.vehicle.CDS', '1', {statusEngineTemperature: (v) => {
             const raw = v.temperatureEngineDrive;
             coolant = Number.isFinite(raw) && raw >= 0 && raw < 255 ? raw - 48 : null;
@@ -65,7 +79,7 @@ mgu.run({
 
         /* ---------- reading the engine unit ---------- */
         const link = new ReadOnlyDiag(ctx.signals, log);
-        link.init();                                   // in the background: the screen must not wait for it
+        link.init().catch(e => log.warn('diagnostic init: ' + e));                                   // in the background: the screen must not wait for it
         const rd = new DidReader(link, { ecu: cfg.ecu });
         const live = {}, at = {}, fail = {}, tryAt = {}, logged = {};
         let histOdo = [], histAt = 0, lastReal = 0;
@@ -81,11 +95,12 @@ mgu.run({
 
         async function readKey(k) {
             const list = cfg[k] || [];
-            if (!list.length) return;
+            if (!list.length || !canRead()) return;
             // a value the engine unit refused three times in a row is only asked again once a minute
             if ((fail[k] || 0) >= 3 && mono() - (tryAt[k] || 0) < 60000) return;
             tryAt[k] = mono();
             const v = await rd.value(k, list), c = list[rd.pick[k] || 0];
+            if (!enabled()) return;
             if (v === null) { fail[k] = (fail[k] || 0) + 1; logRaw(k, c, false); return; }
             fail[k] = 0; live[k] = v; at[k] = mono(); lastReal = mono();
             logRaw(k, c, true);
@@ -95,32 +110,82 @@ mgu.run({
         async function readHistory() {
             const out = [];
             for (const did of cfg.history || []) {
+                if (!canRead()) break;
+                const misses = link.stats.missed;
                 const v = await rd.value('hist' + did, [{ did, bytes: 4, factor: 0.001, min: 1, max: 2000000 }]);
-                if (v !== null) out.push(v);
+                if (!enabled()) return;
+                out.push(v);
+                if (link.stats.missed > misses) break;
             }
             histAt = mono();
-            if (out.length) histOdo = out;
+            if (out.some(G.isNum)) histOdo = out;
         }
 
         let round = 0, pollTimer = null, wantHistory = true, wantSlow = false;
-        async function poll() {
-            round++;
-            try {
-                if (settings.get('demo') !== 'on' && link.ready && link.available) {
-                    const keys = round % 5 === 1 || wantSlow ? ALL : FAST;
-                    wantSlow = false;
-                    for (const k of keys) await readKey(k);
-                    if (wantHistory || mono() - histAt > 300000) { wantHistory = false; await readHistory(); }
-                }
-            } catch (e) { log.warn('engine unit poll: ' + e); }
-            pollTimer = setTimeout(poll, Math.max(1, settings.get('rate') || 2) * 1000);
+        let polling = false, offline = 0, paused = !enabled();
+        function schedule(ms) {
+            if (pollTimer !== null) clearTimeout(pollTimer);
+            pollTimer = setTimeout(poll, ms);
         }
-        pollTimer = setTimeout(poll, 1500);
+        async function poll() {
+            pollTimer = null;
+            if (polling) return;
+            polling = true;
+            try {
+                if (canRead()) {
+                    // A sleeping DDE gets a single probe, not an entire batch of timeouts.
+                    const misses = link.stats.missed;
+                    const replies = link.stats.replies;
+                    if (offline) {
+                        // Bypass the per-DID rejection cache for this one recovery probe.
+                        fail.regenReq = 0;
+                        await readKey('regenReq');
+                    } else {
+                        round++;
+                        const keys = round % 5 === 1 || wantSlow ? ALL : FAST;
+                        wantSlow = false;
+                        for (const k of keys) {
+                            if (!canRead()) break;
+                            await readKey(k);
+                            if (link.stats.missed > misses) break;
+                        }
+                        if (canRead() && link.stats.missed === misses && (wantHistory || mono() - histAt > 300000)) {
+                            wantHistory = false; await readHistory();
+                        }
+                    }
+                    if (link.stats.missed > misses && link.stats.replies === replies) {
+                        offline = Math.min(3, offline + 1);
+                    } else if (link.stats.replies > replies) {
+                        if (offline) { log.info('DDE communication restored'); wantSlow = true; wantHistory = true; }
+                        offline = 0;
+                    } else if (link.stats.missed > misses) offline = Math.max(1, offline);
+                }
+            } catch (e) { offline = Math.min(3, offline + 1); log.warn('engine unit poll: ' + e); }
+            finally {
+                polling = false;
+                schedule(!enabled() ? 1000 : offline ? [0,10000,20000,60000][offline] :
+                    Math.max(1, (foreground ? settings.get('rate') || 2 : settings.get('backgroundRate') || 10)) * 1000);
+            }
+        }
+        function refreshPolicy() {
+            const next = !enabled();
+            if (next === paused) return;
+            paused = next;
+            log.info('DPF monitor ' + (paused ? 'paused (background disabled)' : 'resumed'));
+            // Never interpret stale data as a regeneration end after a pause.
+            regen = null;
+            Object.keys(at).forEach(k => delete at[k]);
+            if (paused) { cluster.testUntil = 0; cluster.update(null, false, false); }
+            else { offline = 0; wantSlow = true; wantHistory = true; if (!polling) schedule(0); }
+        }
+        settings.onChange(k => { if (k === 'backgroundMonitor') refreshPolicy(); });
+        schedule(1500);
 
         /* ---------- demo (PC preview, emulator, bench unit) ---------- */
         let demo = null, demoVals = null;
         function demoOn() {
             const m = settings.get('demo');
+            if (!foreground && m !== 'on' && ctx.app) return false;
             if (m === 'on') return true;
             if (m === 'off') return false;
             // auto: after 8 s at start without one real reply, or 20 s without one later on
@@ -161,6 +226,7 @@ mgu.run({
             };
             log.info('regeneration ' + how + ': ' + JSON.stringify(entry));
             if (r.demo) return;
+            if (how === 'completed' && at.distSince && at.distSince > r.endedAt && !fail.distSince && !fail.regenReq && at.regenReq && mono()-at.regenReq < 15000) cluster.complete();
             store.log.unshift(entry);
             store.log.length = Math.min(store.log.length, 30);
             if (how === 'completed' && G.isNum(r.sootStart) && r.sootStart > 5) {
@@ -171,11 +237,16 @@ mgu.run({
             wantHistory = true;
         }
         function tick() {
+            if (!enabled()) { snap = data(); return; }
             if (demo) demoVals = demo.sample();
             const d = snap = data();
-            // 44BB: 4 = running and 6 = requested (sas46's X5 G05 25d); any other value but 0 counts as running, as
-            // before 1.1.0, so a DDE that says "running" another way still has its regenerations seen and logged
-            const active = G.isNum(d.regenReq) && d.regenReq !== 0 && d.regenReq !== 6;
+            if (!d.demo && (!link.available || fail.regenReq || !G.isNum(d.regenReq))) {
+                if (regen && mono() - (at.regenReq || 0) > 60000) regen = null;
+                cluster.update(null, false, stationary());
+                return;
+            }
+            const state = regenerationState(d.regenReq);
+            const active = state === 'running' && (d.demo || (!fail.regenReq && link.available));
             if (regen && regen.demo !== d.demo) regen = null;           // switched between demo and the car
             if (active && !regen) {
                 regen = { t0: mono(), date: Date.now(), sootStart: d.soot, peakT: d.tDpf, demo: d.demo };
@@ -184,12 +255,12 @@ mgu.run({
                 delete regen.endedAt;                                   // (the request came back: the same one goes on)
                 if (G.isNum(d.tDpf)) regen.peakT = Math.max(regen.peakT || 0, d.tDpf);
                 if (!G.isNum(regen.sootStart) && G.isNum(d.soot)) regen.sootStart = d.soot;
-            } else if (regen && !regen.endedAt && G.isNum(d.regenReq)) {
+            } else if (regen && !regen.endedAt && (state === 'idle' || state === 'requested')) {
                 // ended: completed or interrupted is decided on a distance read after the end (it is a slow value)
                 regen.endedAt = mono();
                 wantSlow = true;
             }
-            if (regen && regen.endedAt) {
+            if (regen && regen.endedAt && (d.demo || (link.available && !fail.regenReq && G.isNum(d.regenReq)))) {
                 const fresh = d.demo || (at.distSince && at.distSince > regen.endedAt);
                 if (fresh || mono() - regen.endedAt > 30000) {
                     const reset = G.isNum(d.distSince) && d.distSince < 2;
@@ -210,6 +281,8 @@ mgu.run({
                 lastDist = d.distSince;
                 if (store.lastDist !== Math.round(d.distSince)) { store.lastDist = Math.round(d.distSince); if (Math.round(d.distSince) % 5 === 0) save(); }
             }
+            const freshCluster = !d.demo && link.ready && link.available && !fail.regenReq && !!at.regenReq && mono()-at.regenReq < Math.min(15000,Math.max(6000,(settings.get('rate')||2)*3000));
+            try { cluster.update(d.regenReq, freshCluster, stationary()); } catch(e) { cluster.close(); log.warn('cluster notification: '+e); }
             if (mono() - lastTrace >= TRACE_S * 1000) {
                 lastTrace = mono();
                 trace.push([lastTrace, d.soot, d.tDpf, d.tOxi, d.dp, d.demo]);
@@ -278,10 +351,9 @@ mgu.run({
             let title, sub, dot = null;
             if (running()) {
                 title = 'Regeneration running'; dot = P.heat;
-                sub = 'For ' + dur((mono() - regen.t0) / 1000) + ' min  -  please keep the engine running' +
-                    (G.isNum(d.regenReq) && d.regenReq !== 4 ? '  (DID 44BB: ' + d.regenReq + ')' : '');
-            } else if (d.regenReq === 6) { title = 'Regeneration requested'; dot = P.warn; sub = 'Waiting for regeneration conditions'; }
-            else if (G.isNum(d.regenReq) && d.regenReq !== 0 && d.regenReq !== 4) { title = 'Regeneration status unknown'; sub = 'DID 44BB: ' + d.regenReq; }
+                sub = 'For ' + dur((mono() - regen.t0) / 1000) + ' min  -  please keep the engine running';
+            } else if (regenerationState(d.regenReq) === 'requested') { title = 'Regeneration requested'; dot = P.warn; sub = 'Waiting for regeneration conditions'; }
+            else if (G.isNum(d.regenReq) && !regenerationState(d.regenReq)) { title = 'Regeneration status unknown'; sub = 'DID 44BB: ' + d.regenReq; }
             else if (!G.isNum(d.soot)) { title = 'No data'; sub = why('soot'); }
             else if (d.soot >= thr * 0.9) { title = 'Regeneration due'; dot = P.warn; sub = 'A longer drive at a steady speed helps the filter to clean itself'; }
             else {
@@ -291,7 +363,7 @@ mgu.run({
             }
             let tx = 846;
             if (dot) { cv.circle(856, 440, 8 + (running() ? 2 * Math.sin(Date.now() / 300) : 0), withAlpha(dot, 0.3)); cv.circle(856, 440, 6, dot); tx = 876; }
-            cv.text(title, tx, 450, 28, P.text);
+            cv.text(title, tx, 450, 28, running() ? '#FC9D03' : P.text);
             cv.text(sub, 846, 488, 21, P.dim);
         }
 
@@ -316,7 +388,8 @@ mgu.run({
                 ['Engine time since regeneration', G.isNum(d.timeSince) ? (d.timeSince / 3600).toFixed(1) + ' h' : '--'],
                 ['Average interval', num(d.avgInterval, 0, 'km')],
                 ['Flow resistance', num(d.flowRes, 4)],
-                ['Regeneration request', num(d.regenReq, 0)],
+                ['Regeneration status', { idle: 'Inactive', requested: 'Requested', running: 'Running' }[regenerationState(d.regenReq)]
+                    || (G.isNum(d.regenReq) ? 'Unknown (' + d.regenReq + ')' : '--')],
                 ['Interruption status', num(d.interrupted, 0)],
                 ['Lock status', num(d.lock, 0)],
             ];
@@ -362,7 +435,11 @@ mgu.run({
             cv.text('Engine unit memory', 980, 72, 22, P.dim);
             const h = d.history || [];
             const bars = [];
-            for (let i = Math.min(h.length - 1, 4) - 1; i >= 0; i--) bars.push({ km: h[i] - h[i + 1], at: h[i] });
+            for (let i = Math.min(h.length - 1, 4) - 1; i >= 0; i--) {
+                if (G.isNum(h[i]) && G.isNum(h[i + 1]) && h[i] > h[i + 1]) {
+                    bars.push({ km: h[i] - h[i + 1], label: i === 0 ? 'Last' : '#' + (i + 1) });
+                }
+            }
             if (G.isNum(d.distSince)) bars.push({ km: d.distSince, now: true });
             const avg = d.avgInterval;
             const top = Math.max(100, ...bars.map((b) => b.km), G.isNum(avg) ? avg : 0) * 1.15;
@@ -376,18 +453,18 @@ mgu.run({
                     cv.fillRect(cx - w / 2 + 2, base - hh + 2, w - 4, hh - 2, withAlpha(P.accent, 0.18));
                 } else cv.card(cx - w / 2, base - hh, w, hh, 2, [[0, P.silver[0]], [1, P.silver[3]]]);
                 cv.text(thousands(b.km), cx, base - hh - 12, 22, P.text, { align: 'center' });
-                cv.text(b.now ? 'Now' : thousands(b.at), cx, base + 30, 18, P.dim, { align: 'center' });
+                cv.text(b.now ? 'Now' : b.label, cx, base + 30, 18, P.dim, { align: 'center' });
             });
             if (G.isNum(avg) && bars.length) {
                 const ay = base - (avg / top) * bh;
                 for (let k = bx; k < bx + bw; k += 18) cv.fillRect(k, ay, 10, 2, P.accent);
                 cv.text('Average ' + thousands(avg) + ' km', bx + bw, ay - 10, 18, P.accent, { align: 'right' });
             }
-            ID7.row(cv, P, 970, 410, 590, 44, 'Interval in km, odometer at its end', null, { size: 18 });
+            ID7.row(cv, P, 970, 410, 590, 44, 'Distance between regenerations (km)', null, { size: 18 });
             ID7.row(cv, P, 970, 454, 590, 44, 'Oil ash in the filter', num(d.ash, 1, 'g'), { size: 21 });
         }
 
-        function drawRegeneration(cv, P, d) {
+        function drawRegeneration(cv, P, d, confirmation, onForce) {
             cv.text('Current conditions / reference requirements', 40, 65, 25, P.text);
             const temp = v => num(T(v), 0, tU());
             const refTemp = v => 'Reference: > ' + Math.round(T(v)) + ' ' + tU();
@@ -407,15 +484,32 @@ mgu.run({
             cv.text('Reference values only; DDE-specific conditions unverified.',40,485,20,P.dim);
             cv.fillRect(975,52,1,440,P.line);
             cv.text('Experimental',1010,85,25,P.warn);
-            cv.text('Use at your own risk.',1010,145,30,P.warn);
-            cv.text('Forcing a regen is not recommended.',1010,190,24,P.text);
+            cv.text('FORCING REGEN IS NOT RECOMMENDED',1010,190,24,P.text);
             cv.text('Incorrect use may damage the DPF or engine.',1010,230,22,P.dim);
-            cv.text('Driving regeneration request only.',1010,275,22,P.dim);
-            cv.roundRect(1010,330,535,78,8,P.line);
-            cv.text('Work in progress',1277,380,27,P.dim,{align:'center'});
-            cv.text('No regeneration command is sent.',1010,450,22,P.dim);
+            cv.roundRect(1010,330,535,78,8,'#861546');
+            cv.text(confirmation === 'armed' ? 'ARE YOU REALLY SURE?' : 'FORCE REGEN',
+                1277,380,27,'#ffffff',{align:'center'});
+            if (cv.own) cv.target(1010,330,535,78,onForce,'force-regen');
+            cv.text(confirmation === 'unavailable' ? 'DDE command unverified. Nothing sent.' :
+                'Preview only. DDE command unavailable.',1010,450,22,P.dim);
         }
 
+        return { attach(view) {
+        const ctx = view, ui = view.ui;
+        let forceConfirmUntil = 0, forceUnavailable = false;
+        const resetForce = () => { forceConfirmUntil = 0; forceUnavailable = false; };
+        const refreshForeground = () => {
+            const was = foreground;
+            foreground = ['MAIN','SETTINGS'].some(n => ui.isVisible(n) && (!ui.hasFocus || ui.hasFocus(n)));
+            if (!foreground) resetForce();
+            refreshPolicy();
+            // back on screen: read now, not at the end of a slower background interval
+            if (foreground && !was && !polling && !paused) { wantSlow = true; schedule(0); }
+        };
+        ui.onVisible(refreshForeground);
+        if (ui.onFocus) ui.onFocus(refreshForeground);
+        refreshForeground();
+        if (ctx.settingsRow) ctx.settingsRow({label:'Cluster Render status',value:()=>cluster.status()});
         const pages = () => settings.get('experimentalRegen') ? PAGES.concat('Regeneration') : PAGES;
         /* ---------- screen ---------- */
         let page = 0;
@@ -423,17 +517,33 @@ mgu.run({
             const P = ID7.palette(settings.get('accent')), d = snap;
             const cv = ctx.canvas(W, H).clear(P.bg);
             if (page >= pages().length) page = 0;
-            [drawOverview, drawLive, drawHistory, drawRegeneration][page](cv, P, d);
+            if (page === 3) {
+                const confirmation = forceConfirmUntil > mono() ? 'armed' : forceUnavailable ? 'unavailable' : '';
+                drawRegeneration(cv, P, d, confirmation, () => {
+                    if (page !== 3 || !settings.get('experimentalRegen')) return;
+                    if (forceConfirmUntil > mono()) {
+                        forceConfirmUntil = 0;
+                        forceUnavailable = true;
+                    } else {
+                        forceUnavailable = false;
+                        forceConfirmUntil = mono() + 10000;
+                    }
+                    return render();
+                });
+            } else {
+                resetForce();
+                [drawOverview, drawLive, drawHistory][page](cv, P, d);
+            }
             if (cv.chrome) {
                 // full-screen layout: the kit's header with the pages as tabs
-                G.frame(cv, P, pages(), page, [d.demo && { text: 'DEMO' }, running() && { text: 'REGENERATING', color: P.heat }, d.regenReq === 6 && { text: 'REQUESTED', color: P.warn }]);
+                G.frame(cv, P, pages(), page, [d.demo && { text: 'DEMO' }, running() && { text: 'REGENERATING', color: P.heat }, regenerationState(d.regenReq) === 'requested' && { text: 'REQUESTED', color: P.warn }]);
             } else {
                 // iDrive layout: the HMI's title is over the page; the badges go top right of the page
                 // (a running regeneration: Overview says so in its status, the other pages here)
                 let xr = 1560;
                 if (running() && page !== 0) {
                     const s = 'Regeneration running  ' + dur((mono() - regen.t0) / 1000);
-                    cv.text(s, xr, 30, 20, P.heat, { align: 'right' });
+                    cv.text(s, xr, 30, 20, '#FC9D03', { align: 'right' });
                     xr -= cv.textWidth(s, 20) + 18;
                     cv.circle(xr, 23, 5, P.heat);
                     xr -= 22;
@@ -451,8 +561,13 @@ mgu.run({
         settings.onChange((k) => { if (k === 'sootMax' && demo) demo.thr = threshold(); if (k === 'demo') { regen = null; } if (k === 'experimentalRegen') { if (!settings.get(k) && page === 3) page = 0; } });
         // every screen refresh (60 fps) with the GPU renderer; 4 fps in software (PNG frames)
         ctx.loop('MAIN', 4, render);
-        tick();
+        snap = data();
         render().then(() => log.info('first frame done')).catch((e) => log.warn('first render: ' + e));
-        void pollTimer;
+        } };
+    },
+    async start(ctx) {
+        // PC tools use start directly; the real kit supplies the single background instance.
+        const engine = ctx.background || await this.background(ctx);
+        engine.attach(ctx);
     },
 });
