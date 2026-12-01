@@ -10,7 +10,8 @@
  *                 speed passes the test's start speed; time and distance.
  *   Results       the saved runs: a table of each run's tests, measured and corrected, the grade and the
  *                 gap to the record (the best corrected time). Show graph puts a saved run back on its
- *                 page (Acceleration or Braking) with its chart. Delete a run, or all.
+ *                 page (Acceleration or Braking) with its chart. As QR: the records and the latest runs as
+ *                 plain-text QR codes a phone camera reads. Delete a run, or all.
  *   Setup         units (metric / imperial), the one-foot rollout, the speedometer's error, slope
  *                 correction on or off, ten custom speed ranges, and what the sensors send.
  *   Settings      (the kit's) colour theme, screen layout, renderer, demo drive.
@@ -29,6 +30,7 @@ const T = require('./tests');
 const { Store } = require('./store');
 const { Demo } = require('./sim');
 const { DscSlope } = require('./dscslope');
+const { qrLogSheet } = require('./qrlog');
 
 const W = 1600, H = 520;
 const GO = '#2fd27a';
@@ -335,6 +337,7 @@ mgu.run({
             list.forEach((r, i) => {
                 const y = top + i * rowH;
                 cv.text(r.label, x, y + 20, 19, t.dim, { font: 'bold' });
+                if (G.isNum(r.exit)) cv.text(G.fmt(SP(r.exit), 0) + ' ' + spU(), x + cv.textWidth(r.label, 19, { font: 'bold' }) + 12, y + 20, 16, t.dim);
                 const main = kind === 'brake' ? G.fmt(LEN(r.dist), 1) + ' ' + lenU() : secs(r.time) + ' s';
                 cv.text(main, x + w, y + 20, 24, t.text, { align: 'right', font: 'bold' });
                 if (finished) {
@@ -347,7 +350,40 @@ mgu.run({
             if (results.length > list.length) cv.text('+' + (results.length - list.length) + ' more on Results', x, top + list.length * rowH + 22, 18, t.dim);
         }
 
+        /** A distance test's exit (trap) speed, measured and on level ground. */
+        const exitText = (r) => 'exit ' + G.fmt(SP(r.exit), 1) + (G.isNum(r.exitCorr) ? ' / ' + G.fmt(SP(r.exitCorr), 1) : '') + ' ' + spU();
+
         /* ---------- Results ---------- */
+        /** The records and the latest runs as plain text, for the QR sheet. */
+        function resultsText() {
+            const runs = store.list(), out = ['True Time ' + ctx.spec.version + ' results (' + system() + ', times measured / corrected)'];
+            const line = (r, x) => '  ' + x.label + ((r.kind !== 'brake' && T.standing(x)) ? (r.rollout ? ' (1 ft)' : ' (no rollout)') : '') + ': '
+                + (r.kind === 'brake' ? G.fmt(LEN(x.dist), 1) + ' / ' + (G.isNum(x.distCorr) ? G.fmt(LEN(x.distCorr), 1) : '--') + ' ' + lenU() + ', ' : '')
+                + secs(x.time) + ' / ' + secs(x.timeCorr) + ' s' + (G.isNum(x.exit) ? ', ' + exitText(x) : '') + ', grade ' + pct(x.grade);
+            const recs = [];
+            runs.filter((r) => !r.demo).forEach((r) => (r.results || []).forEach((x) => {
+                const b = G.isNum(x.timeCorr) ? store.record(x, r.rollout, false) : null;
+                if (b && b.id === r.id && Math.abs(b.time - x.timeCorr) < 1e-9) recs.push(line(r, x) + ', ' + when(r.at));
+            }));
+            out.push('Records:'); out.push(recs.length ? recs.join('\n') : '  none yet');
+            const last = runs.slice(0, 10);
+            out.push('Latest runs' + (runs.length > last.length ? ' (' + last.length + ' of ' + runs.length + ')' : '') + ':');
+            if (!last.length) out.push('  none yet');
+            last.forEach((r) => {
+                const sm = r.summary || {};
+                out.push(when(r.at) + ' ' + (r.kind === 'brake' ? 'braking' : r.mode + ' start') + (r.demo ? ' (demo)' : '')
+                    + (G.isNum(sm.grade) ? ', grade ' + pct(sm.grade) : r.slope === 'off' ? ', not corrected' : ''));
+                (r.results || []).forEach((x) => out.push(line(r, x)));
+            });
+            return out.join('\n');
+        }
+        function resultsQr() {
+            setTimeout(() => {
+                const sh = qrLogSheet({ title: 'Results as QR', plain: true, text: resultsText, app: 'True Time', version: ctx.spec.version,
+                    help: ['Point the phone camera at the code:', 'it reads as plain text, no app needed.', 'Several pages: one photo each.'] });
+                if (!ctx.sheet(sh)) say('Results as QR needs Screen layout: Full screen and Renderer: GPU (Settings)', 10000);
+            }, 50);
+        }
         /** The selected run back on its page (Acceleration or Braking), its chart and its tests. */
         function showGraph() {
             const r = selected ? store.get(selected) : null;
@@ -385,6 +421,7 @@ mgu.run({
             const meta = runs.find((r) => r.id === selected);
             if (!meta) { cv.text('No run to show', R.x + 24, R.y + 90, 22, t.dim); return; }
             G.button(cv, t, R.x + R.w - 230, R.y + 12, 210, 40, 'Show graph', showGraph, { key: 'graph', primary: true });
+            G.button(cv, t, R.x + R.w - 400, R.y + 12, 160, 40, 'As QR', resultsQr, { key: 'qr' });
             const sm = meta.summary || {};
             const head = when(meta.at) + '  ·  ' + (meta.kind === 'brake' ? 'braking' : meta.mode + ' start') + (meta.kind === 'accel' && meta.mode === 'standing' ? (meta.rollout ? ', 1 ft rollout' : ', no rollout') : '') +
                 '  ·  ' + (G.isNum(sm.grade) ? 'grade ' + pct(sm.grade) + ', ' + signed(LEN(sm.dh), 1) + ' ' + lenU() + ' over ' + G.fmt(LEN(sm.dist), 0) + ' ' + lenU() : meta.slope === 'off' ? 'not corrected' : 'no slope data') + (meta.slope === 'baro' ? '  ·  slope: barometer' : '') +
@@ -402,14 +439,14 @@ mgu.run({
                 ? [{ label: 'Test', w: 190 }, { label: 'Time', w: 110, align: 'right' }, { label: 'Corrected', w: 130, align: 'right', color: 'accent2' },
                     { label: 'Distance', w: 130, align: 'right' }, { label: 'Corrected', w: 140, align: 'right', color: 'accent2' }, { label: 'Grade', w: 110, align: 'right' }, { label: 'vs record', w: 140, align: 'right' }]
                 : [{ label: 'Test', w: 200 }, { label: 'Measured', w: 150, align: 'right' }, { label: 'Corrected', w: 150, align: 'right', color: 'accent2' },
-                    { label: 'Grade', w: 120, align: 'right' }, { label: 'Exit speed', w: 170, align: 'right' }, { label: 'vs record', w: 160, align: 'right' }];
+                    { label: 'Grade', w: 120, align: 'right' }, { label: 'Exit ' + spU(), w: 170, align: 'right' }, { label: 'vs record', w: 160, align: 'right' }];
             const rowH2 = 33, tTop = R.y + 84;
             const fit = Math.max(1, Math.floor((R.y + R.h - tTop - 44) / rowH2));
             rowsFrom = Math.max(0, Math.min(rowsFrom, Math.max(0, res.length - fit)));
             const rowsData = res.slice(rowsFrom, rowsFrom + fit).map((r) => {
                 const d = delta(r);
                 if (meta.kind === 'brake') return [r.label, secs(r.time), secs(r.timeCorr), G.fmt(LEN(r.dist), 1) + ' ' + lenU(), G.isNum(r.distCorr) ? G.fmt(LEN(r.distCorr), 1) + ' ' + lenU() : '--', pct(r.grade), d];
-                return [r.label, secs(r.time), secs(r.timeCorr), pct(r.grade), G.isNum(r.exit) ? G.fmt(SP(r.exit), 1) + ' ' + spU() : '', d];
+                return [r.label, secs(r.time), secs(r.timeCorr), pct(r.grade), G.isNum(r.exit) ? G.fmt(SP(r.exit), 1) + (G.isNum(r.exitCorr) ? ' / ' + G.fmt(SP(r.exitCorr), 1) : '') : '', d];
             });
             G.table(cv, t, R.x + 24, tTop, R.w - 48, cols, rowsData, { rowH: rowH2, size: 21 });
             if (res.length > fit) {
