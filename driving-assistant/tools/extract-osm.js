@@ -22,7 +22,8 @@ const G = require('../app/da_geo');
 
 const ROOT = path.resolve(__dirname, '..');
 const OUT = path.join(ROOT, 'app', 'osm');
-const API = 'https://overpass-api.de/api/interpreter';
+const API = process.env.OVERPASS_URL || 'https://overpass-api.de/api/interpreter';
+const UA = 'mgu-apps-driving-assistant-extract/0.1';
 const CAR_ROADS = 'motorway|trunk|primary|secondary|tertiary|unclassified|residential|living_street|service|road|' +
     'motorway_link|trunk_link|primary_link|secondary_link|tertiary_link';
 const TYPES = { stop: 1, give_way: 2, traffic_signals: 3 };
@@ -33,7 +34,8 @@ const arg = (name, def) => { const i = process.argv.indexOf('--' + name); return
 function overpass(query, file) {
     console.log('extract: Overpass ' + path.basename(file) + ' ...');
     // curl: it follows HTTPS_PROXY and ships with Windows 10+, Linux and macOS
-    execFileSync('curl', ['-sS', '--fail', '-m', '900', '-o', file, '--data-urlencode', 'data@-', API],
+    // a User-Agent of its own: overpass-api.de answers curl's default one with 406
+    execFileSync('curl', ['-sS', '--fail', '-m', '900', '-A', UA, '-o', file, '--data-urlencode', 'data@-', API],
         { input: query, stdio: ['pipe', 'inherit', 'inherit'] });
     return JSON.parse(fs.readFileSync(file, 'utf8'));
 }
