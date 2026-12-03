@@ -7,6 +7,7 @@ Apps for the BMW iDrive 7 (MGU) head unit by [giuseppesalatino-boop](https://git
 | **True Time** | [`true-time/`](true-time) | Acceleration and braking times, measured and corrected for the road's slope (the DSC's acceleration sensor) |
 | **ECU Live Data** | [`ecu-live-data/`](ecu-live-data) | Live engine data from the DDE (diesel) or DME (petrol), CSV logs, road dyno and drag timer, read-only. A fork of [boostline-idrive](https://github.com/clucraft/boostline-idrive) (MIT) |
 | **DPF Monitoring** | [`dpf-monitoring/`](dpf-monitoring) | The diesel particulate filter in the iDrive 7 look: soot and ash load, regenerations, differential pressure and exhaust temperatures from the DDE, read-only. [sas46's DPF Monitor](https://github.com/sas46/idrive7_dpf_app) (MIT) |
+| **Driving Assistant** | [`driving-assistant/`](driving-assistant) | Road signs on the instrument cluster from OpenStreetMap, offline (ID7): the speed limit in the cluster's SLI circle for cars without SLI, and stop, give way, traffic lights ahead (with their distance) and no overtaking beside it. Map data: Piemonte. Needs the Store's Cluster renderer |
 
 ## Install from the MGU Store
 
@@ -31,9 +32,10 @@ patches/              the kit's patch (the emulator on Windows, its diagnostics 
 true-time/            True Time: app/, tools/ (setup, emu, build-car), test/, README
 ecu-live-data/        ECU Live Data: app/, core/, emu/, tools/, test/, README
 dpf-monitoring/       DPF Monitoring: app/, tools/ (setup, emu, build-car), README
+driving-assistant/    Driving Assistant: app/ (with osm/, the map data), tools/ (extract-osm, setup, emu, build-car), test/, README
 ```
 
-Each app is worked on from its own folder, as before: `cd true-time` (or `ecu-live-data`, `dpf-monitoring`), then `npm install` (ECU Live Data only), `npm run emu`, `npm test`, `npm run build:car`. See each app's README.
+Each app is worked on from its own folder, as before: `cd true-time` (or `ecu-live-data`, `dpf-monitoring`, `driving-assistant`), then `npm install` (ECU Live Data only), `npm run emu`, `npm test`, `npm run build:car`. See each app's README.
 
 **No BMW software in this repository.** BMW's oap-sdk, built car packages (`.mgu`, `dist/`) and BMW's DME data (`bmw-dme-data.json`) are never committed (see `.gitignore`).
 
@@ -46,9 +48,9 @@ Each app is worked on from its own folder, as before: `cd true-time` (or `ecu-li
 ## Disclaimer
 
 - **Not affiliated with BMW.** This is an independent, non-commercial project. It is not made, endorsed, supported or approved by BMW AG or any of its companies. BMW, iDrive and the names of BMW's models and control units are trademarks of BMW AG, used here only to say which cars and head units the software is for. No BMW logo, BMW software, BMW SDK or BMW data is part of this repository.
-- **Read-only.** The apps only read values the car already provides; they never write to, code or flash a control unit, and they do not unlock or bypass any paid or protected function of the car.
+- **Read-only.** The apps only read values the car already provides; they never write to, code or flash a control unit, and they do not unlock or bypass any paid or protected function of the car. Driving Assistant draws its own signs from OpenStreetMap data: it does not turn on BMW's Speed Limit Info or any other coded function, and its signs can be wrong or missing, so the road's real signs always prevail.
 - **At your own risk.** The software is provided "as is", without warranty of any kind (see LICENSE). Installing custom apps needs a modified head unit, which may affect the vehicle's warranty, and the values shown are estimates from the car's sensors. Use it only where it is legal and safe: performance runs only on closed courses, never on public roads, and don't operate the screen while driving.
 
 ## Licence
 
-MIT ([LICENSE](LICENSE)). Each app keeps its own LICENSE in its folder (ECU Live Data keeps Boostline's original copyright); the vendored kit and Boostline keep theirs. Not affiliated with or endorsed by BMW. All trademarks belong to their owners.
+MIT ([LICENSE](LICENSE)). Each app keeps its own LICENSE in its folder (ECU Live Data keeps Boostline's original copyright); the vendored kit and Boostline keep theirs. Driving Assistant's map data is (c) OpenStreetMap contributors, ODbL 1.0 (`driving-assistant/app/osm/LICENSE`). Not affiliated with or endorsed by BMW. All trademarks belong to their owners.
