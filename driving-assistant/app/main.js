@@ -26,6 +26,9 @@ const K = require('./kit/gauges');
 
 const W = 1600, H = 520;
 const TICK_MS = 250;
+const HOLD_MS = 3000;               // a sign ahead lost for this long (moving): gone
+const HOLD_MIN_M = 15;              // ... lost closer than this: passed, not held
+const SIGN_GONE_M = 5;
 const FIX_STALE_MS = 6000;          // no position for this long: nothing on the cluster
 const DR_MAX_MS = 3000;             // dead reckoning past the last fix at most this long
 const HEADING_MIN_M = 6;            // a heading from two fixes needs this much movement
@@ -211,6 +214,13 @@ mgu.run({
                 const lc = settings.get('level_crossing') !== false;
                 const types = { stop: settings.get('stop') !== false, give_way: settings.get('give_way') !== false, signals: settings.get('signals') !== false, crossing_gates: lc, crossing_open: lc, roundabout: settings.get('roundabout') !== false };
                 st.ahead = db.ahead(pos[0], pos[1], st.heading, Number(settings.get('range')) || 250, types);
+                // no flicker: a sign lost for a moment (GPS heading noise, standing still) stays, its distance counted down;
+                // not once it's near (passed), nor after HOLD_MS while moving
+                if (st.ahead) { st.hold = { type: st.ahead.type, dist: st.ahead.dist, at: now }; }
+                else if (st.hold && st.hold.dist > HOLD_MIN_M && (st.speed < 3 || now - st.hold.at < HOLD_MS)) {
+                    const d = st.hold.dist - (st.speed || 0) / 3.6 * (now - st.hold.at) / 1000;
+                    if (d > SIGN_GONE_M) st.ahead = { type: st.hold.type, dist: d };
+                } else st.hold = null;
                 const wrong = !demo && st.speed > WRONG_KMH && settings.get('wrongway') !== false && db.wrongWay(pos[0], pos[1], st.heading);
                 st.wrongSince = wrong ? st.wrongSince || now : 0;
             } else { st.road = null; st.ahead = null; st.wrongSince = 0; }
