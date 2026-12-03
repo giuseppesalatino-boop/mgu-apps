@@ -1,0 +1,30 @@
+# Driving Assistant
+
+Road signs on the instrument cluster of a BMW with iDrive 7 (MGU, **ID7 only**), from OpenStreetMap data kept on the head unit: no network, no BMW function turned on.
+
+- **Speed limit** (Settings, **off by default**): drawn in the cluster's own SLI circle, the one with "---" on cars without Speed Limit Info coded on the KAFAS camera. Leave it off if your car shows the limits already.
+- **Warning and no-overtaking signs** (Settings, **on by default**): stop, give way and traffic lights ahead with their distance above (as BMW's cluster does), else no overtaking; one at a time, beside the SLI circle. Each kind can be switched off.
+- **Place:** the app's screen moves (Up / Down / Left / Right, 8 px) and resizes (Bigger / Smaller) the warning sign; each tap saves and shows the signs on the cluster for 30 s. *Show on cluster (30 s)* shows both places.
+- **Status screen** (M Tricolour): position, heading, speed, the road's limit, the sign ahead, the map data and the cluster link.
+
+Needs **Cluster renderer** (Robert Nisipeanu's cluster-render) from the MGU Store: without it nothing is drawn on the cluster.
+
+The position comes from the navigation (`NavigationStatus.currentLocation`); its format is not yet confirmed in a car: the app writes its first values to `position-probe.log` in its data folder (Settings > Diagnostics logs every value). *Demo drive* runs a drive on the map data without a car.
+
+## Map data
+
+`app/osm/`: Piemonte (IT-21), stop / give way / traffic signals with the directions they apply to, and roads with `maxspeed` or `overtaking` tags (motorways 130 by default), in 0.1° tiles. Rebuilt from the Overpass API with
+
+```
+npm run extract
+```
+
+(`node tools/extract-osm.js --region IT-21`; other ISO 3166-2 regions work the same way). Data (c) OpenStreetMap contributors, ODbL 1.0 (`app/osm/LICENSE`). OSM can be wrong or out of date: the road's real signs always prevail.
+
+## Install
+
+From the MGU Store: add the source **`giuseppesalatino-boop/mgu-apps`** and install **Cluster renderer** and **Driving Assistant** (see the [collection's README](../README.md)).
+
+From a PC: `npm run setup`, `npm run emu`, `npm test`, `npm run build:car` (the `.mgu` contains BMW's SDK: for your own car only, never publish it).
+
+MIT ([LICENSE](LICENSE)); `app/cluster_render_client.js` MPL-2.0 (cluster-render).
