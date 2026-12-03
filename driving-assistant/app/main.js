@@ -154,7 +154,7 @@ mgu.run({
             else if (pos) {
                 if (settings.get('sli') === true && st.road && st.road.limit) list[0] = { kind: 'limit', kmh: st.road.limit };
                 if (settings.get('enabled') !== false) {
-                    if (st.wrong) list[1] = { kind: 'no_entry', text: 'CONTROMANO' };
+                    if (st.wrong) list[1] = { kind: 'no_entry' };
                     else if (st.ahead) list[1] = { kind: st.ahead.type, dist: st.ahead.dist };
                     else if (settings.get('nopass') !== false && st.road && st.road.noPass) list[1] = { kind: 'nopass' };
                 }
