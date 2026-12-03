@@ -33,7 +33,7 @@ const ROAD_HOLD_MS = 4000;          // a road lost for a moment (junction, GPS j
 const TEST_MS = 30000;
 const DEF = { x: 600, y: 608, size: 0.78 };   // right of BMW's SLI circle (G-series cluster, 1920 x 720)
 const NUDGE_PX = 8;
-const LABEL = { stop: 'Stop', give_way: 'Give way', signals: 'Traffic lights', crossing_gates: 'Level crossing', crossing_open: 'Level crossing, no barriers' };
+const LABEL = { stop: 'Stop', give_way: 'Give way', signals: 'Traffic lights', crossing_gates: 'Level crossing', crossing_open: 'Level crossing, no barriers', roundabout: 'Roundabout' };
 const WRONG_MS = 3000;              // wrong way on a motorway this long, above WRONG_KMH, before the warning (GPS jumps)
 const WRONG_KMH = 20;
 
@@ -140,7 +140,7 @@ mgu.run({
                 if (r) { st.road = r; st.roadAt = now; }
                 else if (now - st.roadAt > ROAD_HOLD_MS) st.road = null;
                 const lc = settings.get('level_crossing') !== false;
-                const types = { stop: settings.get('stop') !== false, give_way: settings.get('give_way') !== false, signals: settings.get('signals') !== false, crossing_gates: lc, crossing_open: lc };
+                const types = { stop: settings.get('stop') !== false, give_way: settings.get('give_way') !== false, signals: settings.get('signals') !== false, crossing_gates: lc, crossing_open: lc, roundabout: settings.get('roundabout') !== false };
                 st.ahead = db.ahead(pos[0], pos[1], st.heading, Number(settings.get('range')) || 250, types);
                 const wrong = !demo && st.speed > WRONG_KMH && settings.get('wrongway') !== false && db.wrongWay(pos[0], pos[1], st.heading);
                 st.wrongSince = wrong ? st.wrongSince || now : 0;

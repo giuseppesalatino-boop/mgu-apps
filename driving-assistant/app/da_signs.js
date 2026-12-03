@@ -1,7 +1,7 @@
 'use strict';
 /**
  * da_signs.js - the road signs, drawn (no pictures): speed limit, no overtaking, no entry, stop, give way and
- * the traffic-light and level-crossing warnings, in the shapes of the Italian Codice della Strada, plus the
+ * the traffic-light and level-crossing warnings and the roundabout sign, in the shapes of the Italian Codice della Strada, plus the
  * distance (or a word) above a sign. Each slot is one picture of SW x SH (RGBA) for its own cluster layer.
  * Node 8: no ?., ??, object spread or optional catch binding.
  */
@@ -9,7 +9,7 @@ const { Canvas } = require('./kit/canvas');
 
 const SW = 128, SH = 128;           // a slot: the sign
 const TOP = 52;                     // a sign ahead: its distance above it, as BMW's cluster does (nothing under it: the warning lights are there)
-const RED = '#d0021b', WHITE = '#ffffff', BLACK = '#111111', AMBER = '#ffb000', GREEN = '#21c45a';
+const BLUE = '#0a4fa3', RED = '#d0021b', WHITE = '#ffffff', BLACK = '#111111', AMBER = '#ffb000', GREEN = '#21c45a';
 
 function poly(n, cx, cy, r, rot) {
     const out = [];
@@ -115,6 +115,22 @@ function crossingOpen(cv, cx, cy, r) {
     for (const x of [-0.27, -0.07, 0.17]) cv.circle(cx + r * x, cy + r * 0.35, r * 0.075, BLACK);
 }
 
+/** CdS fig. II 84, "rotatoria": the blue round sign at every Italian roundabout, three white arrows going
+ *  round anticlockwise. Shown ahead of a roundabout's entry. */
+function roundabout(cv, cx, cy, r) {
+    cv.circle(cx, cy, r + 3, [0, 0, 0, 160]);
+    cv.circle(cx, cy, r, BLUE);
+    const rm = r * 0.5, hw = r * 0.1;
+    for (let k = 0; k < 3; k++) {
+        const a0 = k * 120 + 28, a1 = k * 120 + 118;
+        cv.arc(cx, cy, rm - hw, rm + hw, a0, a1, WHITE);
+        // the head at a0, pointing the way round (anticlockwise: decreasing angle)
+        const t = a0 * Math.PI / 180, px = cx + Math.sin(t) * rm, py = cy - Math.cos(t) * rm;
+        const dx = -Math.cos(t), dy = -Math.sin(t), nx = Math.sin(t), ny = -Math.cos(t), h = r * 0.22;
+        fill(cv, [[px + dx * h * 1.1, py + dy * h * 1.1], [px + nx * h, py + ny * h], [px - nx * h, py - ny * h]], WHITE);
+    }
+}
+
 function distText(m) {
     if (m == null) return '';
     if (m < 100) return Math.max(10, Math.round(m / 10) * 10) + ' m';
@@ -128,7 +144,7 @@ function top(what) { return what && (what.dist != null || what.text) ? TOP : 0; 
 /** The sign alone, centred on cx, cy, radius r: for the cluster's slots and the app's own screen. */
 function draw(cv, what, cx, cy, r) {
     const f = { limit: speedLimit, nopass: noOvertaking, no_entry: noEntry, stop: stop, give_way: giveWay, signals: signals,
-        crossing_gates: crossingGates, crossing_open: crossingOpen }[what.kind];
+        crossing_gates: crossingGates, crossing_open: crossingOpen, roundabout: roundabout }[what.kind];
     if (f) f(cv, cx, cy, r, what.kmh);
 }
 
@@ -152,4 +168,4 @@ function slot(what, cv) {
 /** A stable text for a slot, to redraw only when it changes. */
 function key(what) { return what ? what.kind + ':' + (what.kmh || '') + ':' + distText(what.dist) + ':' + (what.text || '') : ''; }
 
-module.exports = { slot, draw, key, distText, top, SW, SH, TOP, speedLimit, noOvertaking, noEntry, stop, giveWay, signals, crossingGates, crossingOpen };
+module.exports = { slot, draw, key, distText, top, SW, SH, TOP, speedLimit, noOvertaking, noEntry, stop, giveWay, signals, crossingGates, crossingOpen, roundabout };

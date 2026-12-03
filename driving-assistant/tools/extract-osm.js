@@ -8,8 +8,8 @@
  * --from reads Overpass answers saved earlier (nodes first, then ways) instead of downloading.
  *
  * What is kept (app/osm/README.md has the format):
- *   nodes  highway=stop / give_way / traffic_signals and railway=level_crossing (with or without barriers),
- *          with the travel bearings each one applies to
+ *   nodes  highway=stop / give_way / traffic_signals / mini_roundabout, railway=level_crossing (with or without
+ *          barriers) and the entries of junction=roundabout ways, with the travel bearings each one applies to
  *          (from direction=forward/backward on its way, else every approach to the node)
  *   ways   car roads with maxspeed or overtaking tags (and every motorway, 130 by default), as polylines,
  *          oneway 2 / -2 on a motorway (for the wrong-way warning)
@@ -28,7 +28,9 @@ const API = process.env.OVERPASS_URL || 'https://overpass-api.de/api/interpreter
 const UA = 'mgu-apps-driving-assistant-extract/0.1';
 const CAR_ROADS = 'motorway|trunk|primary|secondary|tertiary|unclassified|residential|living_street|service|road|' +
     'motorway_link|trunk_link|primary_link|secondary_link|tertiary_link';
-const TYPES = { stop: 1, give_way: 2, traffic_signals: 3 };
+const TYPES = { stop: 1, give_way: 2, traffic_signals: 3, mini_roundabout: 6 };
+const ROUNDABOUT = 6;
+const isRound = (t) => t.junction === 'roundabout' || t.junction === 'circular';
 /** A node's sign type (da_db TYPE), or 0. Level crossings: barriers unless crossing:barrier=no (CdS fig. II 7 / II 8). */
 function signType(t) {
     if (TYPES[t.highway]) return TYPES[t.highway];
@@ -85,8 +87,10 @@ function main() {
         waysAns = JSON.parse(fs.readFileSync(f[1], 'utf8'));
     } else {
         nodesAns = overpass('[out:json][timeout:600];' + area +
-            '(node(area.a)[highway~"^(stop|give_way|traffic_signals)$"];node(area.a)[railway=level_crossing];)->.n;.n out body;' +
-            'way(bn.n)[highway~"^(' + CAR_ROADS + ')$"];out body geom;', path.join(tmp, region + '-nodes.json'));
+            '(node(area.a)[highway~"^(stop|give_way|traffic_signals|mini_roundabout)$"];node(area.a)[railway=level_crossing];)->.n;' +
+            'way(area.a)[junction~"^(roundabout|circular)$"][highway~"^(' + CAR_ROADS + ')$"]->.r;node(w.r)->.rn;' +
+            '(.n;.rn;)->.all;.all out body;' +
+            'way(bn.all)[highway~"^(' + CAR_ROADS + ')$"];out body geom;', path.join(tmp, region + '-nodes.json'));
         waysAns = overpass('[out:json][timeout:900];' + area +
             '(way(area.a)[highway~"^(' + CAR_ROADS + ')$"][~"^(maxspeed|maxspeed:forward|maxspeed:backward|overtaking|overtaking:forward|overtaking:backward)$"~"."];' +
             'way(area.a)[highway=motorway];);out tags geom;', path.join(tmp, region + '-ways.json'));
@@ -103,11 +107,18 @@ function main() {
     const add = (id, b) => { const a = approaches[id] || (approaches[id] = []); b = Math.round((b + 360) % 360); if (a.indexOf(b) < 0) a.push(b); };
     const byId = {};
     nodeEls.forEach((n) => { byId[n.id] = n; });
+    // roundabout entries: a roundabout's nodes where another car road meets it; approached along that road only
+    const onRound = {}, onOther = {};
+    for (const w of parentWays) for (const id of w.nodes || []) (isRound(w.tags || {}) ? onRound : onOther)[id] = true;
+    const entry = {};
+    Object.keys(onRound).forEach((id) => { if (onOther[id] && byId[id]) entry[id] = true; });
     for (const w of parentWays) {
         const ow = onewayOf(w.tags || {});
+        const round = isRound(w.tags || {});
         for (let i = 0; i < w.nodes.length; i++) {
             const n = byId[w.nodes[i]];
             if (!n || !w.geometry || !w.geometry[i]) continue;
+            if (round && entry[n.id]) continue;
             const t = n.tags || {};
             const dir = t.direction || t['traffic_signals:direction'] || '';
             const here = w.geometry[i], prev = w.geometry[i - 1], next = w.geometry[i + 1];
@@ -122,8 +133,15 @@ function main() {
         }
     }
     let nSigns = 0;
+    const seen = {};
     for (const n of nodeEls) {
+        if (seen[n.id]) continue;
+        seen[n.id] = true;
         const t = n.tags || {};
+        if (entry[n.id] && (approaches[n.id] || []).length) {          // no approach: an exit only
+            tile(tileKey(n.lat, n.lon)).n.push([E5(n.lat), E5(n.lon), ROUNDABOUT, approaches[n.id]]);
+            nSigns++;
+        }
         const type = signType(t);
         if (!type) continue;
         let ax = approaches[n.id] || [];

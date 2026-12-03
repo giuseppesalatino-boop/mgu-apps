@@ -7,7 +7,7 @@ Apps for the BMW iDrive 7 (MGU) head unit by [giuseppesalatino-boop](https://git
 | **True Time** | [`true-time/`](true-time) | Acceleration and braking times, measured and corrected for the road's slope (the DSC's acceleration sensor) |
 | **ECU Live Data** | [`ecu-live-data/`](ecu-live-data) | Live engine data from the DDE (diesel) or DME (petrol), CSV logs, road dyno and drag timer, read-only. A fork of [boostline-idrive](https://github.com/clucraft/boostline-idrive) (MIT) |
 | **DPF Monitoring** | [`dpf-monitoring/`](dpf-monitoring) | The diesel particulate filter in the iDrive 7 look: soot and ash load, regenerations, differential pressure and exhaust temperatures from the DDE, read-only. [sas46's DPF Monitor](https://github.com/sas46/idrive7_dpf_app) (MIT) |
-| **Driving Assistant** | [`driving-assistant/`](driving-assistant) | Road signs on the instrument cluster from OpenStreetMap, offline (ID7): the speed limit in the cluster's SLI circle for cars without SLI, and stop, give way, traffic lights, level crossings ahead (with their distance), no overtaking and a wrong-way warning on motorways beside it. Map data: Piemonte. Needs the Store's Cluster renderer |
+| **Driving Assistant** | [`driving-assistant/`](driving-assistant) | Road signs on the instrument cluster from OpenStreetMap, offline (ID7): the speed limit in the cluster's SLI circle for cars without SLI, and stop, give way, traffic lights, level crossings, roundabouts ahead (with their distance), no overtaking and a wrong-way warning on motorways beside it. Map data: Piemonte. Needs the Store's Cluster renderer |
 
 ## Install from the MGU Store
 

@@ -1,7 +1,7 @@
 {
   "id": "driving_assistant",
   "title": "Driving Assistant",
-  "description": "Road signs on the instrument cluster from OpenStreetMap, offline. Two independent switches: the speed limit in BMW's own SLI circle (for cars without SLI coded), and stop, give way, traffic lights and level crossings ahead with their distance, no overtaking, or a wrong-way warning on motorways, one at a time beside it. Map data: Piemonte. Needs the Cluster renderer tool from the Store",
+  "description": "Road signs on the instrument cluster from OpenStreetMap, offline. Two independent switches: the speed limit in BMW's own SLI circle (for cars without SLI coded), and stop, give way, traffic lights, level crossings and roundabouts ahead with their distance, no overtaking, or a wrong-way warning on motorways, one at a time beside it. Map data: Piemonte. Needs the Cluster renderer tool from the Store",
   "version": "0.1.0",
   "vendor": "custom",
   "loggingId": "OAB9",
@@ -96,6 +96,13 @@
     {
       "key": "level_crossing",
       "label": "Level crossings ahead",
+      "group": "Signs",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "roundabout",
+      "label": "Roundabouts ahead",
       "group": "Signs",
       "type": "bool",
       "default": true
