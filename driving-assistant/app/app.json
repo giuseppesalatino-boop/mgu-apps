@@ -2,7 +2,7 @@
   "id": "driving_assistant",
   "title": "Driving Assistant",
   "description": "Road signs on the instrument cluster from OpenStreetMap, offline. Two independent switches: the speed limit in BMW's own SLI circle (for cars without SLI coded), and stop, give way, traffic lights, level crossings and roundabouts ahead with their distance, no overtaking, or a wrong-way warning on motorways, one at a time beside it. Map data: Piemonte. Needs the Cluster renderer tool from the Store",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "vendor": "custom",
   "loggingId": "OAB9",
   "autostart": true,
@@ -21,8 +21,8 @@
       "title": "Driving Assistant",
       "buttons": [
         [
-          "BTN_TEST",
-          "Show on cluster (30 s)"
+          "BTN_TARGET",
+          "Sign/SLI"
         ],
         [
           "BTN_UP",
@@ -42,27 +42,23 @@
         ],
         [
           "BTN_BIGGER",
-          "Bigger"
+          "+"
         ],
         [
           "BTN_SMALLER",
-          "Smaller"
+          "-"
         ],
         [
-          "BTN_TARGET",
-          "Move: sign / SLI"
+          "BTN_TEST",
+          "Show"
         ],
         [
           "BTN_RESET",
-          "Reset place"
+          "Reset"
         ],
         [
           "BTN_GPS",
-          "Find GPS source"
-        ],
-        [
-          "BTN_SETTINGS",
-          "Settings"
+          "GPS"
         ]
       ]
     }
@@ -269,7 +265,15 @@
       "type": "number",
       "unit": "px",
       "default": 541,
-      "steps": [521, 531, 536, 541, 546, 551, 561]
+      "steps": [
+        521,
+        531,
+        536,
+        541,
+        546,
+        551,
+        561
+      ]
     },
     {
       "key": "sliY",
@@ -278,7 +282,15 @@
       "type": "number",
       "unit": "px",
       "default": 625,
-      "steps": [605, 615, 620, 625, 630, 635, 645]
+      "steps": [
+        605,
+        615,
+        620,
+        625,
+        630,
+        635,
+        645
+      ]
     },
     {
       "key": "sliSize",
@@ -286,7 +298,20 @@
       "group": "Place on the cluster",
       "type": "choice",
       "default": "0.78",
-      "options": [["0.7", "Smaller"], ["0.78", "As BMW's SLI circle"], ["0.85", "Larger"]]
+      "options": [
+        [
+          "0.7",
+          "Smaller"
+        ],
+        [
+          "0.78",
+          "As BMW's SLI circle"
+        ],
+        [
+          "0.85",
+          "Larger"
+        ]
+      ]
     },
     {
       "key": "test",

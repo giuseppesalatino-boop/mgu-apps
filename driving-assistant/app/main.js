@@ -150,6 +150,17 @@ mgu.run({
             if (k === 'demo') { demo = v === 'on' ? startDemo() : null; if (!demo) { st.fix = null; lastFix = null; } }
         });
         if (settings.get('demo') === 'on') demo = startDemo();
+        // no position 15 s after the start: list the car's services that may carry it, on the app's screen
+        const gpsScan = () => {
+            try {
+                const list = findGpsSources();
+                st.gps = list.length ? list : ['nothing named like a position in ' + CATALOG];
+                fs.writeFileSync(path.join(ctx.dataDir, 'gps-sources.log'), list.join('\n') + '\n');
+                log.info('gps sources: ' + list.length);
+            } catch (e) { st.gps = ['catalog: ' + e.message]; }
+        };
+        const started = mono();
+        setInterval(() => { if (!st.gps && !st.fix && !demo && mono() - started > 15000) gpsScan(); }, 5000);
         let last = mono();
         const tick = () => {
             const now = mono(), dt = (now - last) / 1000;
@@ -211,15 +222,7 @@ mgu.run({
             ui.onClick('BTN_SMALLER', () => { const g = tgt(); settings.set(g.s, String(Math.max(0.3, Math.round((num(g.s, g.d.size) - 0.01) * 100) / 100))); });
             ui.onClick('BTN_TARGET', () => { st.moving = st.moving === 'sli' ? 'sign' : 'sli'; st.testUntil = mono() + TEST_MS; });
             ui.onClick('BTN_RESET', () => { const g = tgt(); settings.set(g.x, g.d.x); settings.set(g.y, g.d.y); settings.set(g.s, String(g.d.size)); });
-            ui.onClick('BTN_GPS', () => {
-                if (st.gps) { st.gps = null; return; }
-                try {
-                    const list = findGpsSources();
-                    st.gps = list.length ? list : ['nothing named like a position in ' + CATALOG];
-                    fs.writeFileSync(path.join(ctx.dataDir, 'gps-sources.log'), list.join('\n') + '\n');
-                    log.info('gps sources: ' + list.length);
-                } catch (e) { st.gps = ['catalog: ' + e.message]; }
-            });
+            ui.onClick('BTN_GPS', () => { if (st.gps && !st.gpsHidden) st.gpsHidden = true; else { st.gpsHidden = false; gpsScan(); } });
             const fmt = (x, n) => (x == null ? '-' : Number(x).toFixed(n));
             function render() {
                 const now = mono();
@@ -246,7 +249,7 @@ mgu.run({
                 L('Cluster', cluster.available() ? cluster.state : 'Cluster renderer not installed', y, cluster.available() ? null : t.warn); y += 37;
                 cv.text('Map data (c) OpenStreetMap contributors, ODbL', P.x + 22, P.y + P.h - 22, 17, t.dim, { literal: true });
                 // the cluster's two places: the speed limit (BMW's SLI circle) and the warning / prohibition sign
-                if (st.gps) {
+                if (st.gps && !st.gpsHidden && !st.pos) {
                     // Find GPS source: the car's services that may carry the position (tap again to close)
                     const R = K.panel(cv, t, 800, 56, 776, 456, 'GPS sources in the car (' + st.gps.length + ')');
                     const rows = [];
