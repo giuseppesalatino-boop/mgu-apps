@@ -22,6 +22,7 @@ function poly(n, cx, cy, r, rot) {
 
 /** A convex polygon from quads fanned from its first corner: the kit's screen recorder has quad but no convex. */
 function fill(cv, pts, c) {
+    if (typeof cv.convex === 'function') { cv.convex(pts, c); return; }   // one piece: no seam along the fan's diagonals
     for (let i = 1; i + 1 < pts.length; i += 2) {
         const d = pts[i + 2] || pts[i + 1];
         cv.quad([pts[0], pts[i], pts[i + 1], d], c);
@@ -54,8 +55,8 @@ function car(cv, cx, cy, w, c) {
 
 function noOvertaking(cv, cx, cy, r) {
     ring(cv, cx, cy, r, RED);
-    car(cv, cx - r * 0.33, cy + r * 0.05, r * 0.6, BLACK);
-    car(cv, cx + r * 0.33, cy + r * 0.05, r * 0.6, RED);
+    car(cv, cx - r * 0.33, cy + r * 0.05, r * 0.6, RED);     // CdS fig. II 48: the red car on the left
+    car(cv, cx + r * 0.33, cy + r * 0.05, r * 0.6, BLACK);
 }
 
 function stop(cv, cx, cy, r) {
