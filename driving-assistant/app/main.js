@@ -45,13 +45,14 @@ function findGpsSources() {
     const ifaces = [], re = /"(de\.bmw\.[A-Za-z0-9_.]+)"/g;
     let m;
     while ((m = re.exec(txt))) ifaces.push([m.index, m[1]]);
-    const KEY = /(position|location|latitude|longitude|gnss|gps|coordinat|geo)/i, out = {};
+    // members named like coordinates (not 'position': windows, seats and roofs have one); interfaces named like a GPS
+    const KEY = /(latitude|longitude|wgs84|gnss|gps|coordinate)/i, NAME = /(gnss|gps|positioning|geoposition|location)/i, out = {};
     ifaces.forEach((f, i) => {
         const part = txt.slice(f[0], i + 1 < ifaces.length ? ifaces[i + 1][0] : txt.length);
         const fields = {}, fr = /"([A-Za-z][A-Za-z0-9_]{2,60})"/g;
         let k;
         while ((k = fr.exec(part))) if (KEY.test(k[1])) fields[k[1]] = 1;
-        const named = KEY.test(f[1].split('.').slice(-2).join('.'));
+        const named = NAME.test(f[1].split('.').slice(-2).join('.'));
         if (!named && !Object.keys(fields).length) return;
         const o = out[f[1]] || (out[f[1]] = {});
         Object.keys(fields).forEach((x) => { o[x] = 1; });
@@ -101,7 +102,12 @@ mgu.run({
                 if (st.enc !== f.enc) { st.enc = f.enc; log.info('position: read as ' + f.enc + ' degrees per unit'); }
                 onFix(f.lat, f.lon, f.heading);
             },
-        }, log, { pollMs: 1000 }).then((s) => { st.sub = s.available ? 'subscribed' : 'not available' + (s.error ? ' (' + s.error + ')' : ''); log.info('position: ' + st.sub); },
+        }, log, { pollMs: 1000 }).then((s) => {
+            // availability can come later (the navigation starts after the app): read it live
+            st.navSub = s;
+            st.sub = s.error ? 'error: ' + s.error : 'not available';
+            log.info('position: ' + (s.available ? 'available' : st.sub));
+        },
             (e) => { st.sub = 'failed: ' + e.message; log.warn('position: ' + e.message); });
         ctx.signals.watch('de.bmw.infotainment.vehicle.Vehicle2', '1', {
             statusCarSpeed2: (v) => {
@@ -235,7 +241,7 @@ mgu.run({
                 };
                 let y = P.y + 92;
                 const age = st.fix ? Math.round((now - st.fixAt) / 1000) : null;
-                L('Position', st.pos ? fmt(st.pos[0], 5) + ', ' + fmt(st.pos[1], 5) : (st.raw ? 'value without coordinates' : 'waiting (' + st.sub + ')'), y, st.pos ? null : t.warn); y += 37;
+                L('Position', st.pos ? fmt(st.pos[0], 5) + ', ' + fmt(st.pos[1], 5) : (st.raw ? 'value without coordinates' : 'waiting (' + (st.navSub && st.navSub.available ? 'navigation available, no value yet' : st.sub) + ')'), y, st.pos ? null : t.warn); y += 37;
                 L('Last fix', age == null ? '-' : age + ' s ago (' + st.fixes + ')', y); y += 37;
                 L('Heading, speed', fmt(st.heading, 0) + '°  ' + fmt(st.speed, 0) + ' km/h', y); y += 37;
                 const r = st.road;
