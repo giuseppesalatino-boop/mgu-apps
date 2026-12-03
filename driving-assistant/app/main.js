@@ -92,23 +92,34 @@ mgu.run({
             if (!lastFix || G.dist(lastFix[0], lastFix[1], lat, lon) >= HEADING_MIN_M || heading != null) lastFix = [lat, lon];
             st.fix = [lat, lon]; st.fixAt = now; st.fixes++;
         };
-        ctx.signals.watch('de.bmw.infotainment.navigation.navigationstatus.NavigationStatus', '1', {
+        // the position: the navigation's (GNSS with the car's dead reckoning, degrees), else the GPS receiver's on the
+        // CAN (GPSData) while the navigation's is missing. Interfaces and conversion as found by
+        // github.com/metil31/idrive7-speed-limit-romania (apps/speed_limit/position.js)
+        let navAt = 0;
+        const okDeg = (lat, lon) => lat !== null && lon !== null && !(lat === 0 && lon === 0) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180;
+        ctx.signals.watch('de.bmw.infotainment.navigation.positioning.Positioning', 'Main_Instance', {
             currentLocation: (v) => {
-                if (demo) return;
+                if (demo || !v) return;
                 st.raw = v; st.rawAt = mono();
                 probe(v);
-                const f = G.findFix(v, st.fix || (db && db.centre()));
-                if (!f) return;
-                if (st.enc !== f.enc) { st.enc = f.enc; log.info('position: read as ' + f.enc + ' degrees per unit'); }
-                onFix(f.lat, f.lon, f.heading);
+                const lat = G.num(v.latitude), lon = G.num(v.longitude), h = G.num(v.heading);
+                if (!v.coordinatesValid || !okDeg(lat, lon)) return;
+                navAt = mono(); st.src = 'navigation';
+                onFix(lat, lon, h !== null && h >= 0 && h <= 360 ? h : null);
             },
-        }, log, { pollMs: 1000 }).then((s) => {
-            // availability can come later (the navigation starts after the app): read it live
-            st.navSub = s;
-            st.sub = s.error ? 'error: ' + s.error : 'not available';
-            log.info('position: ' + (s.available ? 'available' : st.sub));
-        },
+        }, log, { pollMs: 1000 }).then((s) => { st.navSub = s; log.info('position (navigation): ' + (s.available ? 'available' : s.error || 'not available yet')); },
             (e) => { st.sub = 'failed: ' + e.message; log.warn('position: ' + e.message); });
+        ctx.signals.watch('de.bmw.infotainment.GPSData', '1', {
+            GPSPositionCAN: (v) => {
+                if (demo || !v || mono() - navAt < FIX_STALE_MS) return;
+                if (!st.raw) { st.raw = v; probe(v); }
+                const lat = G.canDeg(v.statusGPSLatitudeCAN), lon = G.canDeg(v.statusGPSLongitudeCAN);
+                if (!okDeg(lat, lon)) return;
+                st.src = 'GPS';
+                onFix(lat, lon, null);
+            },
+        }, log, { pollMs: 1000 }).then((s) => { st.gpsSub = s; log.info('position (GPS): ' + (s.available ? 'available' : s.error || 'not available yet')); },
+            (e) => log.warn('GPS: ' + e.message));
         ctx.signals.watch('de.bmw.infotainment.vehicle.Vehicle2', '1', {
             statusCarSpeed2: (v) => {
                 if (demo) return;
@@ -241,7 +252,7 @@ mgu.run({
                 };
                 let y = P.y + 92;
                 const age = st.fix ? Math.round((now - st.fixAt) / 1000) : null;
-                L('Position', st.pos ? fmt(st.pos[0], 5) + ', ' + fmt(st.pos[1], 5) : (st.raw ? 'value without coordinates' : 'waiting (' + (st.navSub && st.navSub.available ? 'navigation available, no value yet' : st.sub) + ')'), y, st.pos ? null : t.warn); y += 37;
+                L('Position', st.pos ? fmt(st.pos[0], 5) + ', ' + fmt(st.pos[1], 5) + (st.src && !demo ? ' (' + st.src + ')' : '') : (st.raw ? 'no valid fix yet' : 'waiting: navigation ' + (st.navSub && st.navSub.available ? 'on' : 'off') + ', GPS ' + (st.gpsSub && st.gpsSub.available ? 'on' : 'off')), y, st.pos ? null : t.warn); y += 37;
                 L('Last fix', age == null ? '-' : age + ' s ago (' + st.fixes + ')', y); y += 37;
                 L('Heading, speed', fmt(st.heading, 0) + '°  ' + fmt(st.speed, 0) + ' km/h', y); y += 37;
                 const r = st.road;

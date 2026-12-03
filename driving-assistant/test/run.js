@@ -39,6 +39,14 @@ test('position: degrees, 1e-6, 1e-7, 2^32 and wrapped values', () => {
     assert.strictEqual(G.findFix({ p: { latitude: 45.2, longitude: 7.7, heading: 181 } }, c).heading, 181);
 });
 
+test('GPSData CAN coordinates', () => {
+    const raw = (deg) => Math.round((deg * 3600 + 2147483.648) * 1000);
+    near(G.canDeg(raw(45.0712)), 45.0712, 1e-6);
+    near(G.canDeg(raw(7.6431)), 7.6431, 1e-6);
+    assert.strictEqual(G.canDeg(4294967295), null);
+    assert.strictEqual(G.canDeg(undefined), null);
+});
+
 test('maxspeed and oneway parsing', () => {
     assert.strictEqual(X.speed('50', 'primary'), 50);
     assert.strictEqual(X.speed('IT:urban', 'residential'), 50);
