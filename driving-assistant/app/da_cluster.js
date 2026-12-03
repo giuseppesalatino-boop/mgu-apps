@@ -94,7 +94,7 @@ class ClusterSigns {
         let x = Math.round(i === 0 ? p.x - w / 2 : p.x);
         let y = Math.round(p.y - z.oy - w / 2);
         x = Math.max(0, Math.min(PANEL_W - w, x)); y = Math.max(0, Math.min(PANEL_H - h, y));
-        return { x: x, y: y, w: w, h: h, sc: z.sc };
+        return { x: x, y: y, w: w, h: h, sc: z.base };   // the base scale: slot() applies the triangle factor itself
     }
 
     relayout(move) {
