@@ -224,22 +224,25 @@ mgu.run({
         return { attach(view) {
             const ui = view.ui;
             if (view.settingsRow) view.settingsRow({ label: 'Cluster renderer', value: () => cluster.available() ? cluster.state : 'not installed' });
-            ui.onClick('BTN_TEST', () => { st.testUntil = mono() + TEST_MS; });
             // moving the signs from the app's screen, as ETA Bar does: each tap saves the place and shows every sign
             // for 30 s (settings.onChange above), so you see where they land
             const num = (k, d) => { const v = Number(settings.get(k)); return isFinite(v) && v > 0 ? v : d; };
             const nudge = (k, d, lo, hi, def) => settings.set(k, Math.max(lo, Math.min(hi, Math.round((num(k, def) + d) * 100) / 100)));
             // the buttons move the warning sign or the speed limit (Move: sign / SLI)
             const tgt = () => (st.moving === 'sli' ? { x: 'sliX', y: 'sliY', s: 'sliSize', d: { x: SLI.x, y: SLI.y, size: SLI.scale } } : { x: 'posX', y: 'posY', s: 'size', d: DEF });
-            ui.onClick('BTN_UP', () => { const g = tgt(); nudge(g.y, -NUDGE_PX, 20, 700, g.d.y); });
-            ui.onClick('BTN_DOWN', () => { const g = tgt(); nudge(g.y, NUDGE_PX, 20, 700, g.d.y); });
-            ui.onClick('BTN_LEFT', () => { const g = tgt(); nudge(g.x, -NUDGE_PX, 0, 1900, g.d.x); });
-            ui.onClick('BTN_RIGHT', () => { const g = tgt(); nudge(g.x, NUDGE_PX, 0, 1900, g.d.x); });
-            ui.onClick('BTN_BIGGER', () => { const g = tgt(); settings.set(g.s, String(Math.min(1.5, Math.round((num(g.s, g.d.size) + 0.01) * 100) / 100))); });
-            ui.onClick('BTN_SMALLER', () => { const g = tgt(); settings.set(g.s, String(Math.max(0.3, Math.round((num(g.s, g.d.size) - 0.01) * 100) / 100))); });
+            // four buttons only (the car's bar shows no more): Sign/SLI picks what moves, Mode what changes
+            // (height, side, size), - and + change it by 1 px (0.01 for the size); each tap shows both for 30 s
+            const MODES = ['height', 'side', 'size'];
+            const step = (dir) => {
+                const g = tgt(), m = MODES[st.mode || 0];
+                if (m === 'height') nudge(g.y, dir * NUDGE_PX, 20, 700, g.d.y);
+                else if (m === 'side') nudge(g.x, dir * NUDGE_PX, 0, 1900, g.d.x);
+                else settings.set(g.s, String(Math.max(0.3, Math.min(1.5, Math.round((num(g.s, g.d.size) + dir * 0.01) * 100) / 100))));
+            };
+            ui.onClick('BTN_MINUS', () => step(-1));
+            ui.onClick('BTN_PLUS', () => step(1));
+            ui.onClick('BTN_MODE', () => { st.mode = ((st.mode || 0) + 1) % MODES.length; st.testUntil = mono() + TEST_MS; });
             ui.onClick('BTN_TARGET', () => { st.moving = st.moving === 'sli' ? 'sign' : 'sli'; st.testUntil = mono() + TEST_MS; });
-            ui.onClick('BTN_RESET', () => { const g = tgt(); settings.set(g.x, g.d.x); settings.set(g.y, g.d.y); settings.set(g.s, String(g.d.size)); });
-            ui.onClick('BTN_GPS', () => { if (st.gps && !st.gpsHidden) st.gpsHidden = true; else { st.gpsHidden = false; gpsScan(); } });
             const fmt = (x, n) => (x == null ? '-' : Number(x).toFixed(n));
             function render() {
                 const now = mono();
@@ -250,20 +253,22 @@ mgu.run({
                     cv.text(label, P.x + 22, y, 21, t.dim, { literal: true });
                     cv.text(String(value), P.x + 260, y, 23, c || t.text, { literal: true });
                 };
-                let y = P.y + 92;
+                let y = P.y + 84;
                 const age = st.fix ? Math.round((now - st.fixAt) / 1000) : null;
-                L('Position', st.pos ? fmt(st.pos[0], 5) + ', ' + fmt(st.pos[1], 5) + (st.src && !demo ? ' (' + st.src + ')' : '') : (st.raw ? 'no valid fix yet' : 'waiting: navigation ' + (st.navSub && st.navSub.available ? 'on' : 'off') + ', GPS ' + (st.gpsSub && st.gpsSub.available ? 'on' : 'off')), y, st.pos ? null : t.warn); y += 37;
-                L('Last fix', age == null ? '-' : age + ' s ago (' + st.fixes + ')', y); y += 37;
-                L('Heading, speed', fmt(st.heading, 0) + '°  ' + fmt(st.speed, 0) + ' km/h', y); y += 37;
+                L('Position', st.pos ? fmt(st.pos[0], 5) + ', ' + fmt(st.pos[1], 5) + (st.src && !demo ? ' (' + st.src + ')' : '') : (st.raw ? 'no valid fix yet' : 'waiting: navigation ' + (st.navSub && st.navSub.available ? 'on' : 'off') + ', GPS ' + (st.gpsSub && st.gpsSub.available ? 'on' : 'off')), y, st.pos ? null : t.warn); y += 33;
+                L('Last fix', age == null ? '-' : age + ' s ago (' + st.fixes + ')', y); y += 33;
+                L('Heading, speed', fmt(st.heading, 0) + '°  ' + fmt(st.speed, 0) + ' km/h', y); y += 33;
                 const r = st.road;
-                L('Road', r ? (r.limit ? r.limit + ' km/h' : 'no limit in map') + (r.noPass ? ', no overtaking' : '') + '  (' + fmt(r.dist, 0) + ' m)' : '-', y); y += 37;
-                L('Ahead', st.wrong ? 'WRONG WAY (motorway)' : st.ahead ? LABEL[st.ahead.type] + ' in ' + S.distText(st.ahead.dist) : '-', y); y += 37;
+                L('Road', r ? (r.limit ? r.limit + ' km/h' : 'no limit in map') + (r.noPass ? ', no overtaking' : '') + '  (' + fmt(r.dist, 0) + ' m)' : '-', y); y += 33;
+                L('Ahead', st.wrong ? 'WRONG WAY (motorway)' : st.ahead ? LABEL[st.ahead.type] + ' in ' + S.distText(st.ahead.dist) : '-', y); y += 33;
                 const ix = db && db.index;
-                L('Map data', ix && ix.region ? ix.region + ', OSM ' + String(ix.osm).slice(0, 10) + ', ' + (ix.tiles || []).length + ' tiles' : 'missing', y, ix && ix.region ? null : t.crit); y += 37;
-                L('Covered here', st.pos && db ? (db.covers(st.pos[0], st.pos[1]) ? 'yes' : 'no: outside the map data') : '-', y); y += 37;
+                L('Map data', ix && ix.region ? ix.region + ', OSM ' + String(ix.osm).slice(0, 10) + ', ' + (ix.tiles || []).length + ' tiles' : 'missing', y, ix && ix.region ? null : t.crit); y += 33;
+                L('Covered here', st.pos && db ? (db.covers(st.pos[0], st.pos[1]) ? 'yes' : 'no: outside the map data') : '-', y); y += 33;
                 const pl = (x, yy, sz, d, on) => (on ? '> ' : '') + (Number(settings.get(x)) || d.x) + ',' + (Number(settings.get(yy)) || d.y) + ' x' + (Number(settings.get(sz)) || d.size).toFixed(2);
-                L('Place: SLI | sign', pl('sliX', 'sliY', 'sliSize', { x: SLI.x, y: SLI.y, size: SLI.scale }, st.moving === 'sli') + '  |  ' + pl('posX', 'posY', 'size', DEF, st.moving === 'sign'), y); y += 37;
-                L('Cluster', cluster.available() ? cluster.state : 'Cluster renderer not installed', y, cluster.available() ? null : t.warn); y += 37;
+                L('Place: SLI | sign', pl('sliX', 'sliY', 'sliSize', { x: SLI.x, y: SLI.y, size: SLI.scale }, st.moving === 'sli') + '  |  ' + pl('posX', 'posY', 'size', DEF, st.moving === 'sign'), y); y += 33;
+                const md = ['height', 'side', 'size'][st.mode || 0];
+                L('Buttons - / +', (st.moving === 'sli' ? 'speed limit' : 'warning sign') + ': ' + (md === 'height' ? 'up / down' : md === 'side' ? 'left / right' : 'smaller / bigger'), y, t.warn); y += 33;
+                L('Cluster', cluster.available() ? cluster.state : 'Cluster renderer not installed', y, cluster.available() ? null : t.warn); y += 33;
                 cv.text('Map data (c) OpenStreetMap contributors, ODbL', P.x + 22, P.y + P.h - 22, 17, t.dim, { literal: true });
                 // the cluster's two places: the speed limit (BMW's SLI circle) and the warning / prohibition sign
                 if (st.gps && !st.gpsHidden && !st.pos) {
