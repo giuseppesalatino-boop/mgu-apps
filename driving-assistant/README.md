@@ -4,12 +4,12 @@ Road signs on the instrument cluster of a BMW with iDrive 7 (MGU, **ID7 only**),
 
 - **Speed limit** (Settings, **off by default**): drawn in the cluster's own SLI circle, the one with "---" on cars without Speed Limit Info coded on the KAFAS camera. Leave it off if your car shows the limits already.
 - **Warning and no-overtaking signs** (Settings, **on by default**): stop, give way, traffic lights, level crossings (with or without barriers) and roundabouts ahead with their distance above (as BMW's cluster does), else no overtaking; one at a time, beside the SLI circle, in the shapes of the Italian Codice della Strada. **Wrong way on a motorway**: after 3 s against the carriageway above 20 km/h, the no-entry sign takes the place over any other. Each kind can be switched off.
-- **Place:** the app's screen moves (Up / Down / Left / Right, 1 px a tap) and resizes (Bigger / Smaller, 0.01) the warning sign or, after *Move: sign / SLI*, the speed limit in BMW's SLI circle; each tap saves and shows the signs on the cluster for 30 s. *Show on cluster (30 s)* shows both places.
+- **Place:** the app's screen moves (Up / Down / Left / Right, 1 px a tap) and resizes (Bigger / Smaller, 0.01) the warning sign or, after *Sign/SLI*, the speed limit in BMW's SLI circle; each tap saves and shows the signs on the cluster for 30 s. *Show* shows both places for 30 s. The bar's buttons have short names (Sign/SLI, Up, Down, Left, Right, +, -, Show, Reset, GPS) so they fit the car's bar.
 - **Status screen** (M Tricolour): position, heading, speed, the road's limit, the sign ahead, the map data and the cluster link.
 
 Needs **Cluster renderer** (Robert Nisipeanu's cluster-render) from the MGU Store: without it nothing is drawn on the cluster.
 
-The position comes from the navigation (`NavigationStatus.currentLocation`); its format is not yet confirmed in a car: the app writes its first values to `position-probe.log` in its data folder (Settings > Diagnostics logs every value). *Demo drive* runs a drive on the map data without a car. If the position stays *waiting (not available)*, **Find GPS source** lists the car's services that may carry it (from the unit's SOME/IP catalog; also written to `gps-sources.log`).
+The position comes from the navigation (`NavigationStatus.currentLocation`); its format is not yet confirmed in a car: the app writes its first values to `position-probe.log` in its data folder (Settings > Diagnostics logs every value). *Demo drive* runs a drive on the map data without a car. If the position stays *waiting (not available)*, the app lists by itself (and **GPS** again) the car's services that may carry it (from the unit's SOME/IP catalog; also written to `gps-sources.log`).
 
 ## Map data
 
