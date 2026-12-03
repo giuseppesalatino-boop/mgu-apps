@@ -248,6 +248,20 @@ mgu.run({
             try { cluster.show(list); } catch (e) { log.warn('cluster: ' + (e.stack || e)); }
         };
         setInterval(() => { try { tick(); } catch (e) { log.warn('tick: ' + (e.stack || e)); } }, TICK_MS);
+        // diagnostics (setting "Cluster slots"): every 3 s the cluster's slots as the renderer reports them, on the
+        // app's screen and, when they change, in cluster-slots.log with whether our signs are shown
+        const SLOTS_LOG = path.join(ctx.dataDir, 'cluster-slots.log');
+        let slotsLast = '';
+        setInterval(() => {
+            if (settings.get('slots') !== true) return;
+            cluster.askSlots();
+            const rows = cluster.slots(), txt = rows.join('\n');
+            if (rows.length && txt !== slotsLast) {
+                slotsLast = txt;
+                const ours = st.shown.some((w) => !!w);
+                try { fs.appendFileSync(SLOTS_LOG, new Date().toISOString() + ' signs on the cluster: ' + (ours ? 'yes' : 'no') + '\n' + txt + '\n\n'); } catch (e) { /* full */ }
+            }
+        }, 3000);
 
         return { attach(view) {
             const ui = view.ui;
@@ -306,6 +320,17 @@ mgu.run({
                     st.gps.forEach((ln) => { const txt = ln.replace(/^de\.bmw\.(infotainment\.)?/, ''); for (let k = 0; k < txt.length; k += 64) rows.push((k ? '    ' : '') + txt.slice(k, k + 64)); });
                     rows.slice(0, 16).forEach((txt, i) => cv.text(txt, R.x + 18, R.y + 74 + i * 23, 17, t.text, { literal: true }));
                     if (rows.length > 16) cv.text('+ ' + (rows.length - 16) + ' more lines in gps-sources.log', R.x + 18, R.y + R.h - 16, 17, t.dim, { literal: true });
+                    return ui.image('MAIN_GFX', cv);
+                }
+                if (settings.get('slots') === true) {
+                    // Cluster slots (diagnostics): each slot, its content, class and map state (1 shown, 0 not mapped, 3 hidden)
+                    const sl = cluster.slots(), ours = st.shown.some((w) => !!w);
+                    const R = K.panel(cv, t, 800, 56, 776, 456, 'Cluster slots (' + sl.length + '), our signs ' + (ours ? 'ON' : 'off'));
+                    const rows = [];
+                    sl.forEach((ln) => { for (let k = 0; k < ln.length; k += 64) rows.push((k ? '    ' : '') + ln.slice(k, k + 64)); });
+                    if (!rows.length) rows.push(cluster.available() ? 'asking the Cluster renderer...' : 'Cluster renderer not installed');
+                    rows.slice(0, 16).forEach((txt, i) => cv.text(txt, R.x + 18, R.y + 74 + i * 23, 17, /0x200|0x203/.test(txt) ? t.warn : t.text, { literal: true }));
+                    if (rows.length > 16) cv.text('+ ' + (rows.length - 16) + ' more lines in cluster-slots.log', R.x + 18, R.y + R.h - 16, 17, t.dim, { literal: true });
                     return ui.image('MAIN_GFX', cv);
                 }
                 const R = K.panel(cv, t, 800, 56, 776, 456, st.testUntil > now ? 'On the cluster (test)' : 'On the cluster');

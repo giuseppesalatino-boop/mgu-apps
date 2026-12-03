@@ -60,8 +60,19 @@ class ClusterSigns {
         cr.on('disconnected', () => { if (this.cr === cr) { this.state = 'disconnected'; } });
         cr.on('layer', (ref, state, reason) => { if (this.cr === cr && this.refs.indexOf(ref) >= 0) { this.state = 'layer ' + state; if (state === 'error') this.note('layer ' + ref + ' error ' + (reason || '')); } });
         cr.on('refused', (op, ref, reason) => { if (this.cr === cr) { this.state = 'refused: ' + reason; this.note('refused ' + op + ' ' + reason); } });
+        cr.on('status', (text) => { if (this.cr === cr) { this.slotsText = String(text || ''); this.slotsAt = Date.now(); } });
         cr.connect();
     }
+
+    /** Diagnostics: ask the renderer which slots the cluster reports (answer in slotsText); opens the link if needed. */
+    askSlots() {
+        if (!this.available()) return;
+        if (!this.cr) { this.open(); return; }
+        if (this.cr.ready) this.cr.status();
+    }
+
+    /** The slot rows of the last status answer: 'slot 0x203 status 2: 0x1000400 class 0 map 1' ... */
+    slots() { return (this.slotsText || '').split(/\r?\n/).filter((l) => /slot 0x/i.test(l)).map((l) => l.trim()); }
 
     close() {
         const cr = this.cr;
