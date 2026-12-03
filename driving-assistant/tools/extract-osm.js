@@ -21,6 +21,7 @@ const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
 const G = require('../app/da_geo');
+const T = require('../app/da_tile');
 
 const ROOT = path.resolve(__dirname, '..');
 const OUT = path.join(ROOT, 'app', 'osm');
@@ -193,7 +194,7 @@ function main() {
     let bytes = 0, lat0 = 90, lat1 = -90, lon0 = 180, lon1 = -180;
     const keys = Object.keys(tiles).sort();
     for (const k of keys) {
-        const s = JSON.stringify(tiles[k]);
+        const s = JSON.stringify(T.encode(tiles[k]));
         bytes += s.length;
         fs.writeFileSync(path.join(OUT, 't', k + '.json'), s);
         const a = k.split('_').map(Number);
@@ -202,7 +203,7 @@ function main() {
     }
     const stamp = (nodesAns.osm3s && nodesAns.osm3s.timestamp_osm_base) || new Date().toISOString();
     fs.writeFileSync(path.join(OUT, 'index.json'), JSON.stringify({
-        region, osm: stamp, built: new Date().toISOString().slice(0, 10),
+        region, fmt: 2, osm: stamp, built: new Date().toISOString().slice(0, 10),
         bbox: [lat0, lon0, lat1, lon1], tiles: keys, signs: nSigns, ways: nWays,
     }, null, 1) + '\n');
     console.log('extract: ' + region + ': ' + nSigns + ' signs, ' + nWays + ' roads, ' + keys.length + ' tiles, ' +

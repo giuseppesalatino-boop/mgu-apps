@@ -111,6 +111,14 @@ test('ahead: only signs for the way the car goes', () => {
     assert.strictEqual(lc.type, 'crossing_gates'); near(lc.dist, 120, 1);
 });
 
+test('compact tiles: signs and roads come back, straight roads keep their ends', () => {
+    const T = require('../app/da_tile');
+    const plain = { n: [[4500100, 765000, 2, [180]], [4500000, 765010, 1, []]], w: [[50, 50, 0, 0, 0, 4500000, 765000, 4500050, 765000, 4500100, 765000, 4500100, 765100, 4500000, 765000]] };
+    const back = T.decode(T.encode(plain));
+    assert.deepStrictEqual(back.n, plain.n.slice().sort((a, b) => a[0] - b[0]));
+    assert.deepStrictEqual(back.w[0], [50, 50, 0, 0, 0, 4500000, 765000, 4500100, 765000, 4500100, 765100, 4500000, 765000]);  // the closed loop keeps its corners
+});
+
 test('wrong way: only against a motorway carriageway', () => {
     assert.strictEqual(db.wrongWay(LAT, east(200), 0), false);       // northbound on the northbound carriageway
     assert.strictEqual(db.wrongWay(LAT, east(201), 180), true);      // southbound on it
