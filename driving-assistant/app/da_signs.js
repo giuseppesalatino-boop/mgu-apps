@@ -149,10 +149,15 @@ function draw(cv, what, cx, cy, r) {
 }
 
 /** A slot's picture size at scale sc, in cluster pixels: drawn at that size, so the renderer shows it 1:1, not resampled. */
+// triangles drawn bigger, so they look as big as the round signs beside them (photo of the cluster, 2026-12-03)
+const TRI = { give_way: 1, signals: 1, crossing_gates: 1, crossing_open: 1 };
+const TRI_K = 1.2;
 function size(what, sc) {
     sc = sc || 1;
-    const w = Math.round(SW * sc), oy = Math.round(top(what) * sc);
-    return { w: w, h: Math.round(SH * sc) + oy, oy: oy, sc: sc };
+    const base = sc;
+    if (what && TRI[what.kind]) sc *= TRI_K;
+    const w = Math.round(SW * sc), oy = Math.round(top(what) * base);
+    return { w: w, h: Math.round(SH * sc) + oy, oy: oy, sc: sc, base: base };
 }
 
 function slot(what, cv, sc) {
@@ -163,10 +168,10 @@ function slot(what, cv, sc) {
     draw(cv, what, cx, cy, r);
     const t = what.text || (what.dist != null ? distText(what.dist) : '');
     if (t) {
-        let fs = 44 * z.sc;
-        while (cv.textWidth(t, fs, { literal: true, font: 'bold' }) > z.w - 4 && fs > 20 * z.sc) fs--;
+        let fs = 44 * z.base;
+        while (cv.textWidth(t, fs, { literal: true, font: 'bold' }) > z.w - 4 && fs > 20 * z.base) fs--;
         // white on the cluster's dark grey, with a soft dark edge so it reads over the map too
-        const ty = z.oy - 10 * z.sc, e = Math.max(1, 2 * z.sc);
+        const ty = z.oy - 10 * z.base, e = Math.max(1, 2 * z.base);
         for (const d of [[-e, 0], [e, 0], [0, -e], [0, e]]) cv.text(t, cx + d[0], ty + d[1], fs, [0, 0, 0, 150], { literal: true, font: 'bold', align: 'center' });
         cv.text(t, cx, ty, fs, WHITE, { literal: true, font: 'bold', align: 'center' });
     }

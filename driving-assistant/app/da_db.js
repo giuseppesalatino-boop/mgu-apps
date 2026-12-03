@@ -19,6 +19,7 @@ const ROAD_ANGLE = 35;          // the road's direction against the heading
 const SIGN_LATERAL_M = 18;      // a sign this far beside the car's line still counts (junctions, wide roads)
 const SIGN_ANGLE = 40;          // the sign's approach against the heading
 const SIGN_MIN_M = 3;           // closer: passed
+const GIVEWAY_ROUND_M = 40;    // a give way this close before a roundabout is its entry
 const WRONG_ANGLE = 30;         // wrong way: the heading against the carriageway's direction
 const WRONG_MAX_M = 8;          // ... the car this close to it
 const WRONG_MARGIN_M = 6;       // ... and no road the right way within this much more (the other carriageway, GPS error)
@@ -107,7 +108,7 @@ class Db {
     ahead(lat, lon, heading, range, types) {
         if (heading == null) return null;
         const L = G.local(lat, lon), hx = Math.sin(heading * G.RAD), hy = Math.cos(heading * G.RAD);
-        let best = null;
+        let best = null, round = null;
         for (const t of this.around(lat, lon)) {
             for (const n of t.n) {
                 // n: [lat, lon, type, [travel bearings it applies to]]
@@ -121,8 +122,11 @@ class Db {
                 const ax = n[3];
                 if (ax && ax.length && !ax.some((b) => G.angleDiff(b, heading) <= SIGN_ANGLE)) continue;
                 if (!best || along < best.dist) best = { type: type, dist: along };
+                if (type === 'roundabout' && (!round || along < round.dist)) round = { type: type, dist: along };
             }
         }
+        // the give way at a roundabout's entry: show the roundabout instead, from as far as it's seen
+        if (best && best.type === 'give_way' && round && round.dist - best.dist <= GIVEWAY_ROUND_M) return round;
         return best;
     }
 }
