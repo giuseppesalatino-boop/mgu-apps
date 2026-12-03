@@ -12,6 +12,7 @@
  */
 const path = require('path');
 const G = require('./da_geo');
+const T = require('./da_tile');
 
 const TYPE = { 1: 'stop', 2: 'give_way', 3: 'signals', 4: 'crossing_gates', 5: 'crossing_open', 6: 'roundabout' };
 const ROAD_MAX_M = 20;          // farther from every road: no match
@@ -43,6 +44,7 @@ class Db {
         let t = this.cache.get(k);
         if (!t) {
             t = this.r.json('t/' + k + '.json') || { n: [], w: [] };
+            if (this.index.fmt === 2) t = T.decode(t);
             this.cache.set(k, t);
             if (this.cache.size > 16) this.cache.delete(this.cache.keys().next().value);
         }

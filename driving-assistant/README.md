@@ -13,7 +13,7 @@ The position comes from the navigation's positioning (`navigation.positioning.Po
 
 ## Map data
 
-`app/osm/`: Piemonte (IT-21), stop / give way / traffic signals / level crossings / roundabout entries with the directions they apply to, and roads with `maxspeed` or `overtaking` tags (motorways 130 by default, and marked as such for the wrong-way warning), in 0.1° tiles. Rebuilt from the Overpass API with
+`app/osm/`: Piemonte (IT-21), stop / give way / traffic signals / level crossings / roundabout entries with the directions they apply to, and roads with `maxspeed` or `overtaking` tags (motorways 130 by default, and marked as such for the wrong-way warning), in 0.1° tiles, compact (`app/da_tile.js`: coordinates as differences, roads simplified to 2 m; 8.4 -> 3.4 MB, about 1.1 MB in the car's package). Older data: `node tools/compact-osm.js`. Rebuilt from the Overpass API with
 
 ```
 npm run extract
