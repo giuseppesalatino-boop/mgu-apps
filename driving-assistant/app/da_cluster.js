@@ -21,7 +21,7 @@ class ClusterSigns {
         this.log = log;
         this.cr = null;
         this.refs = [];          // per slot: layer ref
-        this.iws = [];           // per slot: its picture's width
+        this.iws = [];           // per slot: its picture's height
         this.keys = [];          // per slot: what its pixels show
         this.want = [];          // per slot: what it should show (null: hidden)
         this.place = { x: 600, y: 608, scale: 0.6 };
@@ -79,12 +79,11 @@ class ClusterSigns {
     }
 
     rect(i) {
-        const sc = this.place.scale || 1, w = Math.round(S.width(this.want[i]) * sc), h = Math.round(S.SH * sc);
+        const sc = this.place.scale || 1, top = S.top(this.want[i]), w = Math.round(S.SW * sc), h = Math.round((S.SH + top) * sc);
         // the row starts at place.x and grows to the right (away from BMW's own SLI circle, left of it);
-        // place.y: the signs' centre (as BMW's SLI circle's)
-        let x = Math.round(this.place.x);
-        for (let j = 0; j < i; j++) x += Math.round(S.width(this.want[j]) * sc) + GAP;
-        let y = Math.round(this.place.y - h / 2);
+        // place.y: the signs' centre (as BMW's SLI circle's); a distance stands above its sign
+        let x = Math.round(this.place.x + i * (w + GAP));
+        let y = Math.round(this.place.y - (top + S.SW / 2) * sc);
         x = Math.max(0, Math.min(PANEL_W - w, x)); y = Math.max(0, Math.min(PANEL_H - h, y));
         return { x: x, y: y, w: w, h: h };
     }
@@ -95,11 +94,11 @@ class ClusterSigns {
         for (let i = 0; i < SLOTS; i++) {
             const w = this.want[i];
             if (!w) { if (this.refs[i]) cr.set(this.refs[i], { visible: false }); continue; }
-            const r = this.rect(i), iw = S.width(w);
-            if (this.refs[i] && this.iws[i] !== iw) { cr.drop(this.refs[i]); this.refs[i] = 0; }    // a sign with / without distance: another size
+            const r = this.rect(i), ih = S.SH + S.top(w);
+            if (this.refs[i] && this.iws[i] !== ih) { cr.drop(this.refs[i]); this.refs[i] = 0; }    // a sign with / without distance: another size
             if (!this.refs[i]) {
-                this.refs[i] = cr.image({ target: 'panel', klass: 'content', z: Z, x: r.x, y: r.y, w: r.w, h: r.h, iw: iw, ih: S.SH, visible: true });
-                this.iws[i] = iw; this.keys[i] = '';
+                this.refs[i] = cr.image({ target: 'panel', klass: 'content', z: Z, x: r.x, y: r.y, w: r.w, h: r.h, iw: S.SW, ih: ih, visible: true });
+                this.iws[i] = ih; this.keys[i] = '';
             } else if (move) cr.set(this.refs[i], { x: r.x, y: r.y, w: r.w, h: r.h, visible: true });
             const k = S.key(w);
             if (k !== this.keys[i]) {

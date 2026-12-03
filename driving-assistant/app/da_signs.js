@@ -8,7 +8,7 @@
 const { Canvas } = require('./kit/canvas');
 
 const SW = 128, SH = 128;           // a slot: the sign
-const SWD = 300;                    // a sign ahead: the sign and its distance on its right (nothing under it: BMW's warning lights are there)
+const TOP = 52;                     // a sign ahead: its distance above it, as BMW's cluster does (nothing under it: the warning lights are there)
 const RED = '#d0021b', WHITE = '#ffffff', BLACK = '#111111', AMBER = '#ffb000', GREEN = '#21c45a';
 
 function poly(n, cx, cy, r, rot) {
@@ -86,12 +86,13 @@ function distText(m) {
 }
 
 /** One slot's picture. what: { kind: 'limit', kmh } | { kind: 'nopass' } | { kind: 'stop'|'give_way'|'signals', dist }. */
-function width(what) { return what && what.dist != null ? SWD : SW; }
+function top(what) { return what && what.dist != null ? TOP : 0; }
 
 function slot(what, cv) {
-    if (!cv || cv.w !== width(what)) cv = new Canvas(width(what), SH);
+    const oy = top(what);
+    if (!cv || cv.h !== SH + oy) cv = new Canvas(SW, SH + oy);
     cv.clear([0, 0, 0, 0]);
-    const cx = SW / 2, cy = SW / 2, r = SW / 2 - 8;
+    const cx = SW / 2, cy = oy + SW / 2, r = SW / 2 - 8;
     if (what.kind === 'limit') speedLimit(cv, cx, cy, r, what.kmh);
     else if (what.kind === 'nopass') noOvertaking(cv, cx, cy, r);
     else if (what.kind === 'stop') stop(cv, cx, cy, r);
@@ -99,11 +100,11 @@ function slot(what, cv) {
     else if (what.kind === 'signals') signals(cv, cx, cy, r);
     if (what.dist != null) {
         const t = distText(what.dist);
-        let size = 64;
-        while (cv.textWidth(t, size, { literal: true, font: 'bold' }) > SWD - SW - 20 && size > 24) size--;
-        const w = cv.textWidth(t, size, { literal: true, font: 'bold' });
-        cv.roundRect(SW + 4, cy - 40, w + 24, 80, 16, [0, 0, 0, 200]);
-        cv.text(t, SW + 16, cy + size * 0.36, size, WHITE, { literal: true, font: 'bold' });
+        let size = 44;
+        while (cv.textWidth(t, size, { literal: true, font: 'bold' }) > SW - 4 && size > 20) size--;
+        // white on the cluster's dark grey, with a soft dark edge so it reads over the map too
+        for (const d of [[-2, 0], [2, 0], [0, -2], [0, 2]]) cv.text(t, cx + d[0], oy - 10 + d[1], size, [0, 0, 0, 150], { literal: true, font: 'bold', align: 'center' });
+        cv.text(t, cx, oy - 10, size, WHITE, { literal: true, font: 'bold', align: 'center' });
     }
     return cv;
 }
@@ -111,4 +112,4 @@ function slot(what, cv) {
 /** A stable text for a slot, to redraw only when it changes. */
 function key(what) { return what ? what.kind + ':' + (what.kmh || '') + ':' + distText(what.dist) : ''; }
 
-module.exports = { slot, key, distText, width, SW, SH, SWD, speedLimit, noOvertaking, stop, giveWay, signals };
+module.exports = { slot, key, distText, top, SW, SH, TOP, speedLimit, noOvertaking, stop, giveWay, signals };

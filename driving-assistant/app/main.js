@@ -188,7 +188,7 @@ mgu.run({
                     else if (w.kind === 'stop') S.stop(cv, cx, cy, rr);
                     else if (w.kind === 'give_way') S.giveWay(cv, cx, cy, rr);
                     else if (w.kind === 'signals') S.signals(cv, cx, cy, rr);
-                    if (w.dist != null) cv.text(S.distText(w.dist), cx, cy + 100, 26, '#ffffff', { literal: true, font: 'bold', align: 'center' });
+                    if (w.dist != null) cv.text(S.distText(w.dist), cx, cy - 74, 30, '#ffffff', { literal: true, font: 'bold', align: 'center' });
                 });
                 if (!n) cv.text('nothing now', 1270, 250, 24, '#555555', { literal: true, align: 'center' });
                 return ui.image('MAIN_GFX', cv);
