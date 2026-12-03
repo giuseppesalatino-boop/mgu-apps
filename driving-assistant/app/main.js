@@ -160,6 +160,19 @@ mgu.run({
             cluster.setPlace({ x: Number(settings.get('posX')) || DEF.x, y: Number(settings.get('posY')) || DEF.y, scale: Number(settings.get('size')) || DEF.size });
             cluster.setSli({ x: Number(settings.get('sliX')) || SLI.x, y: Number(settings.get('sliY')) || SLI.y, scale: Number(settings.get('sliSize')) || SLI.scale });
         };
+        // once (0.3.2): the warning sign as big as the speed limit and on its line (photo of the cluster,
+        // 2026-12-03: the roundabout sign was ~3 % bigger and a few px lower); its centre stays where it was
+        const ALIGNED = path.join(ctx.dataDir, 'aligned-0.3.2');
+        if (!fs.existsSync(ALIGNED)) {
+            try {
+                const n = (k, d) => { const v = Number(settings.get(k)); return isFinite(v) && v > 0 ? v : d; };
+                const sc0 = n('size', DEF.size), sc1 = n('sliSize', SLI.scale);
+                settings.set('posX', Math.round(n('posX', DEF.x) + 128 * (sc0 - sc1) / 2));
+                settings.set('posY', Math.round(n('sliY', SLI.y)));
+                settings.set('size', String(sc1));
+                fs.writeFileSync(ALIGNED, new Date().toISOString() + '\n');
+            } catch (e) { log.warn('align: ' + e); }
+        }
         place();
         settings.onChange((k, v) => {
             if (['posX', 'posY', 'size', 'sliX', 'sliY', 'sliSize'].indexOf(k) >= 0) { place(); st.testUntil = mono() + TEST_MS; }
@@ -206,14 +219,19 @@ mgu.run({
             // two places: [0] the speed limit, in BMW's own SLI circle (for cars without SLI coded on the KAFAS);
             // [1] one warning / prohibition sign at a time: the one ahead, else no overtaking
             let list = [null, null];
-            if (st.testUntil > now) list = [{ kind: 'limit', kmh: 50 }, { kind: 'stop', dist: 120 }];
-            else if (pos) {
+            if (pos) {
                 if (settings.get('sli') === true && st.road && st.road.limit) list[0] = { kind: 'limit', kmh: st.road.limit };
                 if (settings.get('enabled') !== false) {
                     if (st.wrong) list[1] = { kind: 'no_entry' };
                     else if (st.ahead) list[1] = { kind: st.ahead.type, dist: st.ahead.dist };
                     else if (settings.get('nopass') !== false && st.road && st.road.noPass) list[1] = { kind: 'nopass' };
                 }
+            }
+            // while placing: the signs you see now stay; a demo sign only where the place being moved is empty,
+            // and none in the other place, so BMW's own SLI stays visible as the reference
+            if (st.testUntil > now) {
+                const i = st.moving === 'sli' ? 0 : 1;
+                if (!list[i]) list[i] = i === 0 ? { kind: 'limit', kmh: 50 } : { kind: 'stop', dist: 120 };
             }
             if (settings.get('test') && st.testUntil && st.testUntil <= now) { st.testUntil = 0; }
             st.shown = list;
