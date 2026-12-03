@@ -20,7 +20,7 @@ const path = require('path');
 const mgu = require('./kit/mgu');
 const G = require('./da_geo');
 const { Db } = require('./da_db');
-const { ClusterSigns } = require('./da_cluster');
+const { ClusterSigns, SLI } = require('./da_cluster');
 const S = require('./da_signs');
 const K = require('./kit/gauges');
 
@@ -32,7 +32,32 @@ const HEADING_MIN_M = 6;            // a heading from two fixes needs this much 
 const ROAD_HOLD_MS = 4000;          // a road lost for a moment (junction, GPS jump) keeps its signs this long
 const TEST_MS = 30000;
 const DEF = { x: 600, y: 608, size: 0.78 };   // right of BMW's SLI circle (G-series cluster, 1920 x 720)
-const NUDGE_PX = 8;
+const NUDGE_PX = 1;                 // the move buttons: 1 px a tap, for fine work
+const CATALOG = '/etc/oap/someip/someip-interfaces.json';     // every SOME/IP service of the car (README 4.2)
+
+/**
+ * The catalog's interfaces that may carry the car's position: those named like one, and those with a field named like
+ * one. Text search (the catalog's layout is not known here): an interface's part runs to the next interface name.
+ * Returns ['iface: field, field', ...].
+ */
+function findGpsSources() {
+    const txt = fs.readFileSync(CATALOG, 'utf8');
+    const ifaces = [], re = /"(de\.bmw\.[A-Za-z0-9_.]+)"/g;
+    let m;
+    while ((m = re.exec(txt))) ifaces.push([m.index, m[1]]);
+    const KEY = /(position|location|latitude|longitude|gnss|gps|coordinat|geo)/i, out = {};
+    ifaces.forEach((f, i) => {
+        const part = txt.slice(f[0], i + 1 < ifaces.length ? ifaces[i + 1][0] : txt.length);
+        const fields = {}, fr = /"([A-Za-z][A-Za-z0-9_]{2,60})"/g;
+        let k;
+        while ((k = fr.exec(part))) if (KEY.test(k[1])) fields[k[1]] = 1;
+        const named = KEY.test(f[1].split('.').slice(-2).join('.'));
+        if (!named && !Object.keys(fields).length) return;
+        const o = out[f[1]] || (out[f[1]] = {});
+        Object.keys(fields).forEach((x) => { o[x] = 1; });
+    });
+    return Object.keys(out).sort().map((n) => n + ': ' + Object.keys(out[n]).join(', '));
+}
 const LABEL = { stop: 'Stop', give_way: 'Give way', signals: 'Traffic lights', crossing_gates: 'Level crossing', crossing_open: 'Level crossing, no barriers', roundabout: 'Roundabout' };
 const WRONG_MS = 3000;              // wrong way on a motorway this long, above WRONG_KMH, before the warning (GPS jumps)
 const WRONG_KMH = 20;
@@ -49,7 +74,7 @@ mgu.run({
 
         /* ---------- position, speed, heading ---------- */
         const st = { fix: null, fixAt: 0, heading: null, speed: null, raw: null, rawAt: 0, enc: null, fixes: 0,
-            road: null, roadAt: 0, ahead: null, shown: [], testUntil: 0, sub: 'starting' };
+            road: null, roadAt: 0, ahead: null, shown: [], testUntil: 0, sub: 'starting', moving: 'sign', gps: null };
         const PROBE = path.join(ctx.dataDir, 'position-probe.log');
         let probes = 0;
         const probe = (v) => {
@@ -114,10 +139,13 @@ mgu.run({
         };
 
         /* ---------- every tick: where the car is, what's ahead, what the cluster shows ---------- */
-        const place = () => cluster.setPlace({ x: Number(settings.get('posX')) || DEF.x, y: Number(settings.get('posY')) || DEF.y, scale: Number(settings.get('size')) || DEF.size });
+        const place = () => {
+            cluster.setPlace({ x: Number(settings.get('posX')) || DEF.x, y: Number(settings.get('posY')) || DEF.y, scale: Number(settings.get('size')) || DEF.size });
+            cluster.setSli({ x: Number(settings.get('sliX')) || SLI.x, y: Number(settings.get('sliY')) || SLI.y, scale: Number(settings.get('sliSize')) || SLI.scale });
+        };
         place();
         settings.onChange((k, v) => {
-            if (k === 'posX' || k === 'posY' || k === 'size') { place(); st.testUntil = mono() + TEST_MS; }
+            if (['posX', 'posY', 'size', 'sliX', 'sliY', 'sliSize'].indexOf(k) >= 0) { place(); st.testUntil = mono() + TEST_MS; }
             if (k === 'test') st.testUntil = v ? mono() + TEST_MS : 0;
             if (k === 'demo') { demo = v === 'on' ? startDemo() : null; if (!demo) { st.fix = null; lastFix = null; } }
         });
@@ -173,13 +201,25 @@ mgu.run({
             // for 30 s (settings.onChange above), so you see where they land
             const num = (k, d) => { const v = Number(settings.get(k)); return isFinite(v) && v > 0 ? v : d; };
             const nudge = (k, d, lo, hi, def) => settings.set(k, Math.max(lo, Math.min(hi, Math.round((num(k, def) + d) * 100) / 100)));
-            ui.onClick('BTN_UP', () => nudge('posY', -NUDGE_PX, 20, 700, DEF.y));
-            ui.onClick('BTN_DOWN', () => nudge('posY', NUDGE_PX, 20, 700, DEF.y));
-            ui.onClick('BTN_LEFT', () => nudge('posX', -NUDGE_PX, 0, 1900, DEF.x));
-            ui.onClick('BTN_RIGHT', () => nudge('posX', NUDGE_PX, 0, 1900, DEF.x));
-            ui.onClick('BTN_BIGGER', () => settings.set('size', String(Math.min(1.5, Math.round((num('size', DEF.size) + 0.05) * 100) / 100))));
-            ui.onClick('BTN_SMALLER', () => settings.set('size', String(Math.max(0.3, Math.round((num('size', DEF.size) - 0.05) * 100) / 100))));
-            ui.onClick('BTN_RESET', () => { settings.set('posX', DEF.x); settings.set('posY', DEF.y); settings.set('size', String(DEF.size)); });
+            // the buttons move the warning sign or the speed limit (Move: sign / SLI)
+            const tgt = () => (st.moving === 'sli' ? { x: 'sliX', y: 'sliY', s: 'sliSize', d: { x: SLI.x, y: SLI.y, size: SLI.scale } } : { x: 'posX', y: 'posY', s: 'size', d: DEF });
+            ui.onClick('BTN_UP', () => { const g = tgt(); nudge(g.y, -NUDGE_PX, 20, 700, g.d.y); });
+            ui.onClick('BTN_DOWN', () => { const g = tgt(); nudge(g.y, NUDGE_PX, 20, 700, g.d.y); });
+            ui.onClick('BTN_LEFT', () => { const g = tgt(); nudge(g.x, -NUDGE_PX, 0, 1900, g.d.x); });
+            ui.onClick('BTN_RIGHT', () => { const g = tgt(); nudge(g.x, NUDGE_PX, 0, 1900, g.d.x); });
+            ui.onClick('BTN_BIGGER', () => { const g = tgt(); settings.set(g.s, String(Math.min(1.5, Math.round((num(g.s, g.d.size) + 0.01) * 100) / 100))); });
+            ui.onClick('BTN_SMALLER', () => { const g = tgt(); settings.set(g.s, String(Math.max(0.3, Math.round((num(g.s, g.d.size) - 0.01) * 100) / 100))); });
+            ui.onClick('BTN_TARGET', () => { st.moving = st.moving === 'sli' ? 'sign' : 'sli'; st.testUntil = mono() + TEST_MS; });
+            ui.onClick('BTN_RESET', () => { const g = tgt(); settings.set(g.x, g.d.x); settings.set(g.y, g.d.y); settings.set(g.s, String(g.d.size)); });
+            ui.onClick('BTN_GPS', () => {
+                if (st.gps) { st.gps = null; return; }
+                try {
+                    const list = findGpsSources();
+                    st.gps = list.length ? list : ['nothing named like a position in ' + CATALOG];
+                    fs.writeFileSync(path.join(ctx.dataDir, 'gps-sources.log'), list.join('\n') + '\n');
+                    log.info('gps sources: ' + list.length);
+                } catch (e) { st.gps = ['catalog: ' + e.message]; }
+            });
             const fmt = (x, n) => (x == null ? '-' : Number(x).toFixed(n));
             function render() {
                 const now = mono();
@@ -201,15 +241,26 @@ mgu.run({
                 const ix = db && db.index;
                 L('Map data', ix && ix.region ? ix.region + ', OSM ' + String(ix.osm).slice(0, 10) + ', ' + (ix.tiles || []).length + ' tiles' : 'missing', y, ix && ix.region ? null : t.crit); y += 37;
                 L('Covered here', st.pos && db ? (db.covers(st.pos[0], st.pos[1]) ? 'yes' : 'no: outside the map data') : '-', y); y += 37;
-                L('Sign place', 'x ' + (Number(settings.get('posX')) || DEF.x) + ', y ' + (Number(settings.get('posY')) || DEF.y) + ', size ' + (Number(settings.get('size')) || DEF.size).toFixed(2), y); y += 37;
+                const pl = (x, yy, sz, d, on) => (on ? '> ' : '') + (Number(settings.get(x)) || d.x) + ',' + (Number(settings.get(yy)) || d.y) + ' x' + (Number(settings.get(sz)) || d.size).toFixed(2);
+                L('Place: SLI | sign', pl('sliX', 'sliY', 'sliSize', { x: SLI.x, y: SLI.y, size: SLI.scale }, st.moving === 'sli') + '  |  ' + pl('posX', 'posY', 'size', DEF, st.moving === 'sign'), y); y += 37;
                 L('Cluster', cluster.available() ? cluster.state : 'Cluster renderer not installed', y, cluster.available() ? null : t.warn); y += 37;
                 cv.text('Map data (c) OpenStreetMap contributors, ODbL', P.x + 22, P.y + P.h - 22, 17, t.dim, { literal: true });
                 // the cluster's two places: the speed limit (BMW's SLI circle) and the warning / prohibition sign
+                if (st.gps) {
+                    // Find GPS source: the car's services that may carry the position (tap again to close)
+                    const R = K.panel(cv, t, 800, 56, 776, 456, 'GPS sources in the car (' + st.gps.length + ')');
+                    const rows = [];
+                    st.gps.forEach((ln) => { const txt = ln.replace(/^de\.bmw\.(infotainment\.)?/, ''); for (let k = 0; k < txt.length; k += 64) rows.push((k ? '    ' : '') + txt.slice(k, k + 64)); });
+                    rows.slice(0, 16).forEach((txt, i) => cv.text(txt, R.x + 18, R.y + 74 + i * 23, 17, t.text, { literal: true }));
+                    if (rows.length > 16) cv.text('+ ' + (rows.length - 16) + ' more lines in gps-sources.log', R.x + 18, R.y + R.h - 16, 17, t.dim, { literal: true });
+                    return ui.image('MAIN_GFX', cv);
+                }
                 const R = K.panel(cv, t, 800, 56, 776, 456, st.testUntil > now ? 'On the cluster (test)' : 'On the cluster');
                 const places = [['Speed limit', settings.get('sli') === true], ['Warning sign', settings.get('enabled') !== false]];
                 places.forEach((pl, i) => {
                     const cx = R.x + 200 + i * 380, cy = R.y + 250, rr = 70, w = st.shown[i];
-                    cv.text(pl[0], cx, R.y + 100, 22, t.dim, { literal: true, align: 'center' });
+                    const mv = (i === 0) === (st.moving === 'sli');
+                    cv.text(pl[0] + (mv ? ' (moving)' : ''), cx, R.y + 100, 22, mv ? t.warn : t.dim, { literal: true, align: 'center' });
                     if (!pl[1] && !(st.testUntil > now)) { cv.text('off', cx, cy + 8, 26, t.dim, { literal: true, align: 'center' }); return; }
                     if (!w) { cv.circle(cx, cy, rr, t.track); cv.text('-', cx, cy + 10, 30, t.dim, { literal: true, align: 'center' }); return; }
                     S.draw(cv, w, cx, cy, rr);

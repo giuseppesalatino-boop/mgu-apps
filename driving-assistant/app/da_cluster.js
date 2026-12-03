@@ -15,7 +15,7 @@ const PANEL_W = 1920, PANEL_H = 720;
 const Z = 20;
 const GAP = 10;
 const SLOTS = 2;          // [0] the speed limit, in BMW's SLI circle; [1] one warning / prohibition sign
-const SLI = { x: 541, y: 608, scale: 0.78 };   // centre and size of BMW's SLI circle (G-series cluster, measured on a photo)
+const SLI = { x: 541, y: 625, scale: 0.78 };   // centre and size of BMW's SLI circle (G-series cluster, measured on photos)
 
 class ClusterSigns {
     constructor(log) {
@@ -26,12 +26,19 @@ class ClusterSigns {
         this.keys = [];          // per slot: what its pixels show
         this.want = [];          // per slot: what it should show (null: hidden)
         this.place = { x: 600, y: 608, scale: 0.78 };
+        this.sli = Object.assign({}, SLI);
         this.state = 'off';
         this.cv = null;
     }
 
     note(s) { if (this.log) this.log.info('cluster: ' + s); }
     available() { return fs.existsSync(DEFAULT_PATH); }
+
+    /** sli: { x, y } the speed limit's centre on the cluster (px), scale of the slot size. */
+    setSli(p) {
+        this.sli = { x: p.x, y: p.y, scale: p.scale };
+        if (this.cr && this.cr.ready) { this.relayout(true); }
+    }
 
     /** place: { x, y } the row's left edge and vertical centre on the cluster (px), scale of the slot size. */
     setPlace(p) {
@@ -80,7 +87,7 @@ class ClusterSigns {
     }
 
     rect(i) {
-        const p = i === 0 ? SLI : this.place;
+        const p = i === 0 ? this.sli : this.place;
         const z = S.size(this.want[i], p.scale || 1), w = z.w, h = z.h;
         // [0] centred on BMW's SLI circle; [1] its left edge at place.x, right of that circle;
         // y: the sign's centre (as BMW's SLI circle's); a distance stands above its sign
@@ -113,4 +120,4 @@ class ClusterSigns {
     }
 }
 
-module.exports = { ClusterSigns, PANEL_W, PANEL_H };
+module.exports = { ClusterSigns, SLI, PANEL_W, PANEL_H };

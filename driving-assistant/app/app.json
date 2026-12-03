@@ -49,8 +49,16 @@
           "Smaller"
         ],
         [
+          "BTN_TARGET",
+          "Move: sign / SLI"
+        ],
+        [
           "BTN_RESET",
           "Reset place"
+        ],
+        [
+          "BTN_GPS",
+          "Find GPS source"
         ],
         [
           "BTN_SETTINGS",
@@ -253,6 +261,32 @@
           "Large"
         ]
       ]
+    },
+    {
+      "key": "sliX",
+      "label": "Speed limit: centre, x",
+      "group": "Place on the cluster",
+      "type": "number",
+      "unit": "px",
+      "default": 541,
+      "steps": [521, 531, 536, 541, 546, 551, 561]
+    },
+    {
+      "key": "sliY",
+      "label": "Speed limit: centre, y",
+      "group": "Place on the cluster",
+      "type": "number",
+      "unit": "px",
+      "default": 625,
+      "steps": [605, 615, 620, 625, 630, 635, 645]
+    },
+    {
+      "key": "sliSize",
+      "label": "Speed limit: size",
+      "group": "Place on the cluster",
+      "type": "choice",
+      "default": "0.78",
+      "options": [["0.7", "Smaller"], ["0.78", "As BMW's SLI circle"], ["0.85", "Larger"]]
     },
     {
       "key": "test",
