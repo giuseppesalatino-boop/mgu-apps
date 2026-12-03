@@ -2,7 +2,7 @@
 /**
  * da_cluster.js - the signs on the instrument cluster, through the Store's "Cluster renderer" tool
  * (cluster-render, Robert Nisipeanu): up to three small image layers on the "panel" target (the whole
- * cluster, 1920 x 720), side by side in this order: speed limit, no overtaking, the sign ahead with its distance.
+ * cluster, 1920 x 720), side by side from the left in this order: speed limit, no overtaking, the sign ahead with its distance.
  * Each layer gets new pixels only when its sign changes (the distance in 10 / 50 m steps), so the cluster
  * link carries a few small pictures a second at most. Nothing is drawn when the renderer isn't installed.
  * Node 8: no ?., ??, object spread or optional catch binding.
@@ -21,9 +21,10 @@ class ClusterSigns {
         this.log = log;
         this.cr = null;
         this.refs = [];          // per slot: layer ref
+        this.iws = [];           // per slot: its picture's width
         this.keys = [];          // per slot: what its pixels show
         this.want = [];          // per slot: what it should show (null: hidden)
-        this.place = { x: 960, y: 140, scale: 1 };
+        this.place = { x: 600, y: 608, scale: 0.6 };
         this.state = 'off';
         this.cv = null;
     }
@@ -31,7 +32,7 @@ class ClusterSigns {
     note(s) { if (this.log) this.log.info('cluster: ' + s); }
     available() { return fs.existsSync(DEFAULT_PATH); }
 
-    /** place: { x, y } the row's centre on the cluster (px), scale of the slot size. */
+    /** place: { x, y } the row's left edge and vertical centre on the cluster (px), scale of the slot size. */
     setPlace(p) {
         this.place = { x: p.x, y: p.y, scale: p.scale };
         if (this.cr && this.cr.ready) { this.relayout(true); }
@@ -44,7 +45,7 @@ class ClusterSigns {
         cr.on('ready', () => {
             if (this.cr !== cr) return;
             this.state = 'connected';
-            this.refs = []; this.keys = [];
+            this.refs = []; this.keys = []; this.iws = [];
             this.note('ready');
             this.relayout(true);
         });
@@ -56,7 +57,7 @@ class ClusterSigns {
 
     close() {
         const cr = this.cr;
-        this.cr = null; this.refs = []; this.keys = []; this.state = 'off';
+        this.cr = null; this.refs = []; this.keys = []; this.iws = []; this.state = 'off';
         if (cr) { try { cr.close(); } catch (e) { /* gone */ } }
     }
 
@@ -77,10 +78,13 @@ class ClusterSigns {
         this.refs.forEach((r) => { if (r) this.cr.set(r, { visible: false }); });
     }
 
-    rect(i, n) {
-        const sc = this.place.scale || 1, w = Math.round(S.SW * sc), h = Math.round(S.SH * sc);
-        const total = n * w + (n - 1) * GAP;
-        let x = Math.round(this.place.x - total / 2 + i * (w + GAP)), y = Math.round(this.place.y - h / 2);
+    rect(i) {
+        const sc = this.place.scale || 1, w = Math.round(S.width(this.want[i]) * sc), h = Math.round(S.SH * sc);
+        // the row starts at place.x and grows to the right (away from BMW's own SLI circle, left of it);
+        // place.y: the signs' centre (as BMW's SLI circle's)
+        let x = Math.round(this.place.x);
+        for (let j = 0; j < i; j++) x += Math.round(S.width(this.want[j]) * sc) + GAP;
+        let y = Math.round(this.place.y - h / 2);
         x = Math.max(0, Math.min(PANEL_W - w, x)); y = Math.max(0, Math.min(PANEL_H - h, y));
         return { x: x, y: y, w: w, h: h };
     }
@@ -88,14 +92,14 @@ class ClusterSigns {
     relayout(move) {
         const cr = this.cr;
         if (!cr || !cr.ready) return;
-        const n = this.want.length;
         for (let i = 0; i < SLOTS; i++) {
             const w = this.want[i];
             if (!w) { if (this.refs[i]) cr.set(this.refs[i], { visible: false }); continue; }
-            const r = this.rect(i, n);
+            const r = this.rect(i), iw = S.width(w);
+            if (this.refs[i] && this.iws[i] !== iw) { cr.drop(this.refs[i]); this.refs[i] = 0; }    // a sign with / without distance: another size
             if (!this.refs[i]) {
-                this.refs[i] = cr.image({ target: 'panel', klass: 'content', z: Z, x: r.x, y: r.y, w: r.w, h: r.h, iw: S.SW, ih: S.SH, visible: true });
-                this.keys[i] = '';
+                this.refs[i] = cr.image({ target: 'panel', klass: 'content', z: Z, x: r.x, y: r.y, w: r.w, h: r.h, iw: iw, ih: S.SH, visible: true });
+                this.iws[i] = iw; this.keys[i] = '';
             } else if (move) cr.set(this.refs[i], { x: r.x, y: r.y, w: r.w, h: r.h, visible: true });
             const k = S.key(w);
             if (k !== this.keys[i]) {

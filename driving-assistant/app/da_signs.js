@@ -7,7 +7,8 @@
  */
 const { Canvas } = require('./kit/canvas');
 
-const SW = 128, SH = 160;           // a slot: the sign (128 x 128) and the distance under it
+const SW = 128, SH = 128;           // a slot: the sign
+const SWD = 300;                    // a sign ahead: the sign and its distance on its right (nothing under it: BMW's warning lights are there)
 const RED = '#d0021b', WHITE = '#ffffff', BLACK = '#111111', AMBER = '#ffb000', GREEN = '#21c45a';
 
 function poly(n, cx, cy, r, rot) {
@@ -85,8 +86,10 @@ function distText(m) {
 }
 
 /** One slot's picture. what: { kind: 'limit', kmh } | { kind: 'nopass' } | { kind: 'stop'|'give_way'|'signals', dist }. */
+function width(what) { return what && what.dist != null ? SWD : SW; }
+
 function slot(what, cv) {
-    cv = cv || new Canvas(SW, SH);
+    if (!cv || cv.w !== width(what)) cv = new Canvas(width(what), SH);
     cv.clear([0, 0, 0, 0]);
     const cx = SW / 2, cy = SW / 2, r = SW / 2 - 8;
     if (what.kind === 'limit') speedLimit(cv, cx, cy, r, what.kmh);
@@ -95,10 +98,12 @@ function slot(what, cv) {
     else if (what.kind === 'give_way') giveWay(cv, cx, cy, r);
     else if (what.kind === 'signals') signals(cv, cx, cy, r);
     if (what.dist != null) {
-        const s = distText(what.dist);
-        const w = cv.textWidth(s, 26, { literal: true, font: 'bold' });
-        cv.roundRect(cx - w / 2 - 10, SW + 2, w + 20, 30, 10, [0, 0, 0, 190]);
-        cv.text(s, cx, SW + 26, 26, WHITE, { literal: true, font: 'bold', align: 'center' });
+        const t = distText(what.dist);
+        let size = 64;
+        while (cv.textWidth(t, size, { literal: true, font: 'bold' }) > SWD - SW - 20 && size > 24) size--;
+        const w = cv.textWidth(t, size, { literal: true, font: 'bold' });
+        cv.roundRect(SW + 4, cy - 40, w + 24, 80, 16, [0, 0, 0, 200]);
+        cv.text(t, SW + 16, cy + size * 0.36, size, WHITE, { literal: true, font: 'bold' });
     }
     return cv;
 }
@@ -106,4 +111,4 @@ function slot(what, cv) {
 /** A stable text for a slot, to redraw only when it changes. */
 function key(what) { return what ? what.kind + ':' + (what.kmh || '') + ':' + distText(what.dist) : ''; }
 
-module.exports = { slot, key, distText, SW, SH, speedLimit, noOvertaking, stop, giveWay, signals };
+module.exports = { slot, key, distText, width, SW, SH, SWD, speedLimit, noOvertaking, stop, giveWay, signals };

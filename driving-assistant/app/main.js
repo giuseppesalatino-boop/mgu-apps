@@ -109,7 +109,7 @@ mgu.run({
         };
 
         /* ---------- every tick: where the car is, what's ahead, what the cluster shows ---------- */
-        const place = () => cluster.setPlace({ x: Number(settings.get('posX')) || 960, y: Number(settings.get('posY')) || 140, scale: Number(settings.get('size')) || 1 });
+        const place = () => cluster.setPlace({ x: Number(settings.get('posX')) || 600, y: Number(settings.get('posY')) || 608, scale: Number(settings.get('size')) || 0.6 });
         place();
         settings.onChange((k, v) => {
             if (k === 'posX' || k === 'posY' || k === 'size') { place(); st.testUntil = mono() + TEST_MS; }

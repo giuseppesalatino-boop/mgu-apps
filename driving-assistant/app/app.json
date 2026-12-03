@@ -20,29 +20,222 @@
       "kind": "canvas",
       "title": "Driving Assistant",
       "buttons": [
-        ["BTN_TEST", "Show on cluster (30 s)"],
-        ["BTN_SETTINGS", "Settings"]
+        [
+          "BTN_TEST",
+          "Show on cluster (30 s)"
+        ],
+        [
+          "BTN_SETTINGS",
+          "Settings"
+        ]
       ]
     }
   ],
   "settings": [
-    {"key": "enabled", "label": "Signs on the cluster", "type": "bool", "default": true},
-    {"key": "stop", "label": "Stop ahead", "group": "Signs", "type": "bool", "default": true},
-    {"key": "give_way", "label": "Give way ahead", "group": "Signs", "type": "bool", "default": true},
-    {"key": "signals", "label": "Traffic lights ahead", "group": "Signs", "type": "bool", "default": true},
-    {"key": "nopass", "label": "No overtaking", "group": "Signs", "type": "bool", "default": true},
-    {"key": "sli", "label": "Speed limit (for cars without SLI)", "group": "Signs", "type": "bool", "default": false},
-    {"key": "range", "label": "Show signs ahead from", "group": "Signs", "type": "number", "unit": "m", "default": 250,
-     "steps": [100, 150, 200, 250, 300, 400]},
-    {"key": "posX", "label": "Position: across", "group": "Place on the cluster", "type": "number", "unit": "px", "default": 960,
-     "steps": [240, 360, 480, 600, 720, 840, 960, 1080, 1200, 1320, 1440, 1560, 1680]},
-    {"key": "posY", "label": "Position: height", "group": "Place on the cluster", "type": "number", "unit": "px", "default": 140,
-     "steps": [80, 120, 140, 160, 200, 240, 280, 320, 360, 400, 440, 480, 520, 560, 600, 640]},
-    {"key": "size", "label": "Size", "group": "Place on the cluster", "type": "choice", "default": "1",
-     "options": [["0.6", "Small"], ["0.8", "Medium"], ["1", "Normal"], ["1.2", "Large"]]},
-    {"key": "test", "label": "Show every sign for 30 s (to place them)", "group": "Place on the cluster", "type": "bool", "default": false},
-    {"key": "demo", "label": "Demo drive (no car needed)", "group": "Diagnostics", "type": "choice", "default": "off",
-     "options": [["off", "Off"], ["on", "On"]]},
-    {"key": "probe", "label": "Log every position value to position-probe.log", "group": "Diagnostics", "type": "bool", "default": false}
+    {
+      "key": "enabled",
+      "label": "Signs on the cluster",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "stop",
+      "label": "Stop ahead",
+      "group": "Signs",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "give_way",
+      "label": "Give way ahead",
+      "group": "Signs",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "signals",
+      "label": "Traffic lights ahead",
+      "group": "Signs",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "nopass",
+      "label": "No overtaking",
+      "group": "Signs",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "sli",
+      "label": "Speed limit (for cars without SLI)",
+      "group": "Signs",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "key": "range",
+      "label": "Show signs ahead from",
+      "group": "Signs",
+      "type": "number",
+      "unit": "m",
+      "default": 250,
+      "steps": [
+        100,
+        150,
+        200,
+        250,
+        300,
+        400
+      ]
+    },
+    {
+      "key": "posX",
+      "label": "Position: left edge",
+      "group": "Place on the cluster",
+      "type": "number",
+      "unit": "px",
+      "default": 600,
+      "steps": [
+        200,
+        240,
+        280,
+        320,
+        360,
+        400,
+        440,
+        480,
+        520,
+        560,
+        600,
+        640,
+        680,
+        720,
+        760,
+        800,
+        840,
+        880,
+        920,
+        960,
+        1000,
+        1040,
+        1080,
+        1120,
+        1160,
+        1200,
+        1240,
+        1280,
+        1320,
+        1360,
+        1400,
+        1440,
+        1480,
+        1520,
+        1560,
+        1600,
+        1640,
+        1680,
+        1720
+      ]
+    },
+    {
+      "key": "posY",
+      "label": "Position: height (centre)",
+      "group": "Place on the cluster",
+      "type": "number",
+      "unit": "px",
+      "default": 608,
+      "steps": [
+        48,
+        68,
+        88,
+        108,
+        128,
+        148,
+        168,
+        188,
+        208,
+        228,
+        248,
+        268,
+        288,
+        308,
+        328,
+        348,
+        368,
+        388,
+        408,
+        428,
+        448,
+        468,
+        488,
+        508,
+        528,
+        548,
+        568,
+        588,
+        608,
+        628,
+        648,
+        668,
+        688
+      ]
+    },
+    {
+      "key": "size",
+      "label": "Size",
+      "group": "Place on the cluster",
+      "type": "choice",
+      "default": "0.6",
+      "options": [
+        [
+          "0.5",
+          "Small"
+        ],
+        [
+          "0.6",
+          "As BMW's SLI circle"
+        ],
+        [
+          "0.8",
+          "Medium"
+        ],
+        [
+          "1",
+          "Large"
+        ]
+      ]
+    },
+    {
+      "key": "test",
+      "label": "Show every sign for 30 s (to place them)",
+      "group": "Place on the cluster",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "key": "demo",
+      "label": "Demo drive (no car needed)",
+      "group": "Diagnostics",
+      "type": "choice",
+      "default": "off",
+      "options": [
+        [
+          "off",
+          "Off"
+        ],
+        [
+          "on",
+          "On"
+        ]
+      ]
+    },
+    {
+      "key": "probe",
+      "label": "Log every position value to position-probe.log",
+      "group": "Diagnostics",
+      "type": "bool",
+      "default": false
+    }
   ]
 }
