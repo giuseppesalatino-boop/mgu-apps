@@ -49,10 +49,15 @@ test('maxspeed and oneway parsing', () => {
     assert.strictEqual(X.onewayOf({ highway: 'motorway' }), 1);
     assert.strictEqual(X.onewayOf({ highway: 'primary', oneway: '-1' }), -1);
     assert.strictEqual(X.onewayOf({ highway: 'primary', junction: 'roundabout' }), 1);
+    assert.strictEqual(X.signType({ highway: 'stop' }), 1);
+    assert.strictEqual(X.signType({ railway: 'level_crossing' }), 4);
+    assert.strictEqual(X.signType({ railway: 'level_crossing', 'crossing:barrier': 'no' }), 5);
+    assert.strictEqual(X.signType({ railway: 'crossing' }), 0);
 });
 
 /* a made-up map around (45.05, 7.65): a north-south road (70 forward / 50 backward, no overtaking going north),
-   a stop 150 m north for northbound cars, a give way 100 m north for southbound cars, lights 80 m east */
+   a stop 150 m north for northbound cars, a give way 100 m north for southbound cars, lights 80 m east,
+   a level crossing 120 m west for westbound cars; 200 m east a motorway: northbound carriageway, southbound 15 m east of it */
 const LAT = 45.05, LON = 7.65, E5 = (x) => Math.round(x * 1e5);
 const north = (m) => LAT + m / 111195, east = (m) => LON + m / (111195 * Math.cos(LAT * G.RAD));
 const tileData = {
@@ -60,8 +65,11 @@ const tileData = {
         [E5(north(150)), E5(LON), 1, [0]],
         [E5(north(100)), E5(LON), 2, [180]],
         [E5(LAT), E5(east(80)), 3, []],
+        [E5(LAT), E5(east(-120)), 4, [270]],
     ],
-    w: [[70, 50, 1, 0, 0, E5(north(-500)), E5(LON), E5(north(500)), E5(LON)]],
+    w: [[70, 50, 1, 0, 0, E5(north(-500)), E5(LON), E5(north(500)), E5(LON)],
+        [130, 0, 0, 0, 2, E5(north(-500)), E5(east(200)), E5(north(500)), E5(east(200))],
+        [130, 0, 0, 0, 2, E5(north(500)), E5(east(215)), E5(north(-500)), E5(east(215))]],
 };
 const key = X.tileKey(LAT, LON);
 const files = { 'index.json': { region: 'TEST', tiles: [key], bbox: [45, 7.6, 45.1, 7.7] } };
@@ -87,6 +95,18 @@ test('ahead: only signs for the way the car goes', () => {
     assert.strictEqual(c.type, 'signals'); near(c.dist, 80, 1);       // lights with no known approach: any direction
     assert.strictEqual(db.ahead(north(160), LON, 0, 250), null);     // passed
     assert.strictEqual(db.ahead(LAT, LON, 0, 250, { give_way: true }), null);
+    const lc = db.ahead(LAT, LON, 270, 250);
+    assert.strictEqual(lc.type, 'crossing_gates'); near(lc.dist, 120, 1);
+});
+
+test('wrong way: only against a motorway carriageway', () => {
+    assert.strictEqual(db.wrongWay(LAT, east(200), 0), false);       // northbound on the northbound carriageway
+    assert.strictEqual(db.wrongWay(LAT, east(201), 180), true);      // southbound on it
+    assert.strictEqual(db.wrongWay(LAT, east(215), 180), false);     // southbound on the southbound one
+    assert.strictEqual(db.wrongWay(LAT, east(214), 0), true);        // northbound on it
+    assert.strictEqual(db.wrongWay(LAT, east(207), 180), false);     // between the two: GPS error, no warning
+    assert.strictEqual(db.wrongWay(LAT, LON, 180), false);           // a two-way road
+    assert.strictEqual(db.road(LAT, east(200), 0).limit, 130);
 });
 
 console.log('\n' + passed + ' passed, ' + failed + ' failed');

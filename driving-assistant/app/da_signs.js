@@ -1,8 +1,8 @@
 'use strict';
 /**
- * da_signs.js - the road signs, drawn (no pictures): speed limit, no overtaking, stop, give way and the
- * traffic-light warning, in the shapes of the Vienna convention as used in Italy, plus the distance under a
- * sign ahead. Each slot is one picture of SW x SH (RGBA) for its own cluster layer.
+ * da_signs.js - the road signs, drawn (no pictures): speed limit, no overtaking, no entry, stop, give way and
+ * the traffic-light and level-crossing warnings, in the shapes of the Italian Codice della Strada, plus the
+ * distance (or a word) above a sign. Each slot is one picture of SW x SH (RGBA) for its own cluster layer.
  * Node 8: no ?., ??, object spread or optional catch binding.
  */
 const { Canvas } = require('./kit/canvas');
@@ -88,27 +88,58 @@ function signals(cv, cx, cy, r) {
     cv.circle(cx, y + h * 0.8, lr, GREEN);
 }
 
+/** CdS fig. II 47, no entry (senso vietato): red disc, white bar. Shown when driving the wrong way on a motorway. */
+function noEntry(cv, cx, cy, r) {
+    cv.circle(cx, cy, r + 3, [0, 0, 0, 160]);
+    cv.circle(cx, cy, r, RED);
+    cv.roundRect(cx - r * 0.62, cy - r * 0.15, r * 1.24, r * 0.3, r * 0.03, WHITE);
+}
+
+/** CdS fig. II 7, level crossing with barriers: a black fence in the danger triangle. */
+function crossingGates(cv, cx, cy, r) {
+    triangle(cv, cx, cy, r, true);
+    const t = r * 0.065;
+    for (let i = 0; i < 5; i++) cv.roundRect(cx - r * 0.33 + i * r * 0.165 - t / 2, cy - r * 0.02, t, r * 0.42, t * 0.3, BLACK);
+    cv.roundRect(cx - r * 0.38, cy + r * 0.07, r * 0.76, t, t * 0.3, BLACK);
+    cv.roundRect(cx - r * 0.38, cy + r * 0.25, r * 0.76, t, t * 0.3, BLACK);
+}
+
+/** CdS fig. II 8, level crossing without barriers: a steam engine, facing left, in the danger triangle. */
+function crossingOpen(cv, cx, cy, r) {
+    triangle(cv, cx, cy, r, true);
+    cv.roundRect(cx - r * 0.38, cy + r * 0.06, r * 0.5, r * 0.2, r * 0.04, BLACK);         // boiler
+    cv.roundRect(cx + r * 0.06, cy - r * 0.08, r * 0.22, r * 0.34, r * 0.03, BLACK);       // cab
+    cv.roundRect(cx + r * 0.11, cy - r * 0.03, r * 0.11, r * 0.09, r * 0.02, WHITE);       // its window
+    cv.roundRect(cx - r * 0.3, cy - r * 0.06, r * 0.1, r * 0.14, r * 0.02, BLACK);         // chimney
+    cv.roundRect(cx - r * 0.42, cy + r * 0.26, r * 0.72, r * 0.05, r * 0.02, BLACK);       // frame
+    for (const x of [-0.27, -0.07, 0.17]) cv.circle(cx + r * x, cy + r * 0.35, r * 0.075, BLACK);
+}
+
 function distText(m) {
     if (m == null) return '';
     if (m < 100) return Math.max(10, Math.round(m / 10) * 10) + ' m';
     return Math.round(m / 50) * 50 + ' m';
 }
 
-/** One slot's picture. what: { kind: 'limit', kmh } | { kind: 'nopass' } | { kind: 'stop'|'give_way'|'signals', dist }. */
-function top(what) { return what && what.dist != null ? TOP : 0; }
+/** One slot's picture. what: { kind: 'limit', kmh } | { kind: 'nopass' } | { kind: 'no_entry', text }
+ *  | { kind: 'stop'|'give_way'|'signals'|'crossing_gates'|'crossing_open', dist }. */
+function top(what) { return what && (what.dist != null || what.text) ? TOP : 0; }
+
+/** The sign alone, centred on cx, cy, radius r: for the cluster's slots and the app's own screen. */
+function draw(cv, what, cx, cy, r) {
+    const f = { limit: speedLimit, nopass: noOvertaking, no_entry: noEntry, stop: stop, give_way: giveWay, signals: signals,
+        crossing_gates: crossingGates, crossing_open: crossingOpen }[what.kind];
+    if (f) f(cv, cx, cy, r, what.kmh);
+}
 
 function slot(what, cv) {
     const oy = top(what);
     if (!cv || cv.h !== SH + oy) cv = new Canvas(SW, SH + oy);
     cv.clear([0, 0, 0, 0]);
     const cx = SW / 2, cy = oy + SW / 2, r = SW / 2 - 8;
-    if (what.kind === 'limit') speedLimit(cv, cx, cy, r, what.kmh);
-    else if (what.kind === 'nopass') noOvertaking(cv, cx, cy, r);
-    else if (what.kind === 'stop') stop(cv, cx, cy, r);
-    else if (what.kind === 'give_way') giveWay(cv, cx, cy, r);
-    else if (what.kind === 'signals') signals(cv, cx, cy, r);
-    if (what.dist != null) {
-        const t = distText(what.dist);
+    draw(cv, what, cx, cy, r);
+    const t = what.text || (what.dist != null ? distText(what.dist) : '');
+    if (t) {
         let size = 44;
         while (cv.textWidth(t, size, { literal: true, font: 'bold' }) > SW - 4 && size > 20) size--;
         // white on the cluster's dark grey, with a soft dark edge so it reads over the map too
@@ -119,6 +150,6 @@ function slot(what, cv) {
 }
 
 /** A stable text for a slot, to redraw only when it changes. */
-function key(what) { return what ? what.kind + ':' + (what.kmh || '') + ':' + distText(what.dist) : ''; }
+function key(what) { return what ? what.kind + ':' + (what.kmh || '') + ':' + distText(what.dist) + ':' + (what.text || '') : ''; }
 
-module.exports = { slot, key, distText, top, SW, SH, TOP, speedLimit, noOvertaking, stop, giveWay, signals };
+module.exports = { slot, draw, key, distText, top, SW, SH, TOP, speedLimit, noOvertaking, noEntry, stop, giveWay, signals, crossingGates, crossingOpen };

@@ -8,9 +8,11 @@
  * --from reads Overpass answers saved earlier (nodes first, then ways) instead of downloading.
  *
  * What is kept (app/osm/README.md has the format):
- *   nodes  highway=stop / give_way / traffic_signals, with the travel bearings each one applies to
+ *   nodes  highway=stop / give_way / traffic_signals and railway=level_crossing (with or without barriers),
+ *          with the travel bearings each one applies to
  *          (from direction=forward/backward on its way, else every approach to the node)
- *   ways   car roads with maxspeed or overtaking tags (and every motorway, 130 by default), as polylines
+ *   ways   car roads with maxspeed or overtaking tags (and every motorway, 130 by default), as polylines,
+ *          oneway 2 / -2 on a motorway (for the wrong-way warning)
  * in tiles of 0.1 x 0.1 degrees, coordinates in 1e-5 degrees (about 1 m).
  *
  * Data (c) OpenStreetMap contributors, ODbL 1.0: app/osm/LICENSE.
@@ -27,6 +29,12 @@ const UA = 'mgu-apps-driving-assistant-extract/0.1';
 const CAR_ROADS = 'motorway|trunk|primary|secondary|tertiary|unclassified|residential|living_street|service|road|' +
     'motorway_link|trunk_link|primary_link|secondary_link|tertiary_link';
 const TYPES = { stop: 1, give_way: 2, traffic_signals: 3 };
+/** A node's sign type (da_db TYPE), or 0. Level crossings: barriers unless crossing:barrier=no (CdS fig. II 7 / II 8). */
+function signType(t) {
+    if (TYPES[t.highway]) return TYPES[t.highway];
+    if (t.railway === 'level_crossing') return t['crossing:barrier'] === 'no' ? 5 : 4;
+    return 0;
+}
 const MAX_SEG_M = 1500;            // longer segments are split, so each tile holds a vertex of every road crossing it
 
 const arg = (name, def) => { const i = process.argv.indexOf('--' + name); return i > 0 ? process.argv[i + 1] : def; };
@@ -77,7 +85,7 @@ function main() {
         waysAns = JSON.parse(fs.readFileSync(f[1], 'utf8'));
     } else {
         nodesAns = overpass('[out:json][timeout:600];' + area +
-            'node(area.a)[highway~"^(stop|give_way|traffic_signals)$"]->.n;.n out body;' +
+            '(node(area.a)[highway~"^(stop|give_way|traffic_signals)$"];node(area.a)[railway=level_crossing];)->.n;.n out body;' +
             'way(bn.n)[highway~"^(' + CAR_ROADS + ')$"];out body geom;', path.join(tmp, region + '-nodes.json'));
         waysAns = overpass('[out:json][timeout:900];' + area +
             '(way(area.a)[highway~"^(' + CAR_ROADS + ')$"][~"^(maxspeed|maxspeed:forward|maxspeed:backward|overtaking|overtaking:forward|overtaking:backward)$"~"."];' +
@@ -116,7 +124,7 @@ function main() {
     let nSigns = 0;
     for (const n of nodeEls) {
         const t = n.tags || {};
-        const type = TYPES[t.highway];
+        const type = signType(t);
         if (!type) continue;
         let ax = approaches[n.id] || [];
         const deg = Number(t.direction);
@@ -145,7 +153,7 @@ function main() {
             }
             pts.push([p.lat, p.lon]);
         });
-        const ow = onewayOf(t);
+        const ow = onewayOf(t) * (t.highway === 'motorway' ? 2 : 1);
         let cur = null, curKey = null;
         for (let i = 0; i < pts.length; i++) {
             const k = tileKey(pts[i][0], pts[i][1]);
@@ -183,5 +191,5 @@ function main() {
         (bytes / 1e6).toFixed(1) + ' MB (OSM ' + stamp + ')');
 }
 
-module.exports = { speed, onewayOf, tileKey };
+module.exports = { speed, onewayOf, signType, tileKey };
 if (require.main === module) main();
