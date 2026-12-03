@@ -326,11 +326,27 @@ mgu.run({
                     // Cluster slots (diagnostics): each slot, its content, class and map state (1 shown, 0 not mapped, 3 hidden)
                     const sl = cluster.slots(), ours = st.shown.some((w) => !!w);
                     const R = K.panel(cv, t, 800, 56, 776, 456, 'Cluster slots (' + sl.length + '), our signs ' + (ours ? 'ON' : 'off'));
+<<<<<<< HEAD
+                    // the slot rows short, in two columns (34 rows on a G-series cluster): '0x200 2 1000500/0/m1'
+                    const rows = [];
+                    sl.forEach((ln) => {
+                        const m = /slot (0x[0-9a-f]+) status (\d+):\s*(.*)$/i.exec(ln);
+                        if (!m) return;
+                        const c = m[3].split(',').map((x) => x.trim().replace(/^0x0?1?0*(?=[0-9a-f])/i, (h) => (h.length > 2 ? '' : h)).replace(/\s*class\s*/i, '/').replace(/\s*map\s*/i, '/m')).join(' ');
+                        rows.push(m[1] + ' ' + m[2] + ' ' + c);
+                    });
+                    if (!rows.length) rows.push(cluster.available() ? 'asking the Cluster renderer...' : 'Cluster renderer not installed');
+                    rows.slice(0, 36).forEach((txt, i) => {
+                        const col = i < 18 ? 0 : 1, r = i % 18;
+                        cv.text(txt.slice(0, 32), R.x + 14 + col * 380, R.y + 66 + r * 21, 16, /^0x20[03] /.test(txt) ? t.warn : t.text, { literal: true });
+                    });
+=======
                     const rows = [];
                     sl.forEach((ln) => { for (let k = 0; k < ln.length; k += 64) rows.push((k ? '    ' : '') + ln.slice(k, k + 64)); });
                     if (!rows.length) rows.push(cluster.available() ? 'asking the Cluster renderer...' : 'Cluster renderer not installed');
                     rows.slice(0, 16).forEach((txt, i) => cv.text(txt, R.x + 18, R.y + 74 + i * 23, 17, /0x200|0x203/.test(txt) ? t.warn : t.text, { literal: true }));
                     if (rows.length > 16) cv.text('+ ' + (rows.length - 16) + ' more lines in cluster-slots.log', R.x + 18, R.y + R.h - 16, 17, t.dim, { literal: true });
+>>>>>>> origin/main
                     return ui.image('MAIN_GFX', cv);
                 }
                 const R = K.panel(cv, t, 800, 56, 776, 456, st.testUntil > now ? 'On the cluster (test)' : 'On the cluster');
