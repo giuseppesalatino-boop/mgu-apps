@@ -96,7 +96,12 @@ function main() {
             '(way(area.a)[highway~"^(' + CAR_ROADS + ')$"][~"^(maxspeed|maxspeed:forward|maxspeed:backward|overtaking|overtaking:forward|overtaking:backward)$"~"."];' +
             'way(area.a)[highway=motorway];);out tags geom;', path.join(tmp, region + '-ways.json'));
     }
+    build(nodesAns, waysAns, region, arg('out', '') || OUT);
+}
 
+/** Overpass-shaped answers (signs and their roads; roads with limits) -> app/osm/ (also used by tools/extract-pbf.js). */
+function build(nodesAns, waysAns, region, out) {
+    out = out || OUT;
     const tiles = {};
     const tile = (k) => tiles[k] || (tiles[k] = { n: [], w: [] });
     const E5 = (x) => Math.round(x * 1e5);
@@ -189,20 +194,20 @@ function main() {
     }
 
     /* ---------- write ---------- */
-    fs.rmSync(path.join(OUT, 't'), { recursive: true, force: true });
-    fs.mkdirSync(path.join(OUT, 't'), { recursive: true });
+    fs.rmSync(path.join(out, 't'), { recursive: true, force: true });
+    fs.mkdirSync(path.join(out, 't'), { recursive: true });
     let bytes = 0, lat0 = 90, lat1 = -90, lon0 = 180, lon1 = -180;
     const keys = Object.keys(tiles).sort();
     for (const k of keys) {
         const s = JSON.stringify(T.encode(tiles[k]));
         bytes += s.length;
-        fs.writeFileSync(path.join(OUT, 't', k + '.json'), s);
+        fs.writeFileSync(path.join(out, 't', k + '.json'), s);
         const a = k.split('_').map(Number);
         lat0 = Math.min(lat0, a[0] / 10); lat1 = Math.max(lat1, (a[0] + 1) / 10);
         lon0 = Math.min(lon0, a[1] / 10); lon1 = Math.max(lon1, (a[1] + 1) / 10);
     }
     const stamp = (nodesAns.osm3s && nodesAns.osm3s.timestamp_osm_base) || new Date().toISOString();
-    fs.writeFileSync(path.join(OUT, 'index.json'), JSON.stringify({
+    fs.writeFileSync(path.join(out, 'index.json'), JSON.stringify({
         region, fmt: 2, osm: stamp, built: new Date().toISOString().slice(0, 10),
         bbox: [lat0, lon0, lat1, lon1], tiles: keys, signs: nSigns, ways: nWays,
     }, null, 1) + '\n');
@@ -210,5 +215,5 @@ function main() {
         (bytes / 1e6).toFixed(1) + ' MB (OSM ' + stamp + ')');
 }
 
-module.exports = { speed, onewayOf, signType, tileKey };
+module.exports = { speed, onewayOf, signType, tileKey, build, CAR_ROADS, isRound };
 if (require.main === module) main();
