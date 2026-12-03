@@ -22,6 +22,7 @@ const G = require('./da_geo');
 const { Db } = require('./da_db');
 const { ClusterSigns } = require('./da_cluster');
 const S = require('./da_signs');
+const K = require('./kit/gauges');
 
 const W = 1600, H = 520;
 const TICK_MS = 250;
@@ -140,13 +141,16 @@ mgu.run({
                 st.ahead = db.ahead(pos[0], pos[1], st.heading, Number(settings.get('range')) || 250, types);
             } else { st.road = null; st.ahead = null; }
 
-            let list = [];
-            if (st.testUntil > now) list = [{ kind: 'stop', dist: 120 }];
-            else if (settings.get('enabled') !== false && pos) {
-                if (settings.get('sli') === true && st.road && st.road.limit) list.push({ kind: 'limit', kmh: st.road.limit });
-                if (settings.get('nopass') !== false && st.road && st.road.noPass) list.push({ kind: 'nopass' });
-                if (st.ahead) list.push({ kind: st.ahead.type, dist: st.ahead.dist });
-                list = list.slice(-1);      // one sign at a time: the one ahead, else no overtaking, else the limit
+            // two places: [0] the speed limit, in BMW's own SLI circle (for cars without SLI coded on the KAFAS);
+            // [1] one warning / prohibition sign at a time: the one ahead, else no overtaking
+            let list = [null, null];
+            if (st.testUntil > now) list = [{ kind: 'limit', kmh: 50 }, { kind: 'stop', dist: 120 }];
+            else if (pos) {
+                if (settings.get('sli') === true && st.road && st.road.limit) list[0] = { kind: 'limit', kmh: st.road.limit };
+                if (settings.get('enabled') !== false) {
+                    if (st.ahead) list[1] = { kind: st.ahead.type, dist: st.ahead.dist };
+                    else if (settings.get('nopass') !== false && st.road && st.road.noPass) list[1] = { kind: 'nopass' };
+                }
             }
             if (settings.get('test') && st.testUntil && st.testUntil <= now) { st.testUntil = 0; }
             st.shown = list;
@@ -172,40 +176,42 @@ mgu.run({
             const fmt = (x, n) => (x == null ? '-' : Number(x).toFixed(n));
             function render() {
                 const now = mono();
-                const cv = view.canvas(W, H).clear('#000000');
-                const L = (label, value, x, y, c) => {
-                    cv.text(label, x, y, 22, '#8c8c8c', { literal: true });
-                    cv.text(String(value), x + 250, y, 24, c || '#ffffff', { literal: true });
+                const t = view.theme();            // the kit's colour theme: M Tricolour (the kit's default; this app has no theme setting)
+                const cv = view.canvas(W, H).clear(t.bg);
+                const P = K.panel(cv, t, 24, 56, 760, 456, demo ? 'Status (demo drive)' : 'Status');
+                const L = (label, value, y, c) => {
+                    cv.text(label, P.x + 22, y, 21, t.dim, { literal: true });
+                    cv.text(String(value), P.x + 260, y, 23, c || t.text, { literal: true });
                 };
-                cv.text('Driving Assistant', 40, 70, 34, '#ffffff', { literal: true });
-                cv.text(demo ? 'DEMO DRIVE' : '', 400, 70, 22, '#ffb000', { literal: true });
-                let y = 120;
+                let y = P.y + 92;
                 const age = st.fix ? Math.round((now - st.fixAt) / 1000) : null;
-                L('Position', st.pos ? fmt(st.pos[0], 5) + ', ' + fmt(st.pos[1], 5) : (st.raw ? 'value without coordinates' : 'waiting (' + st.sub + ')'), 40, y, st.pos ? null : '#ffb000'); y += 40;
-                L('Last fix', age == null ? '-' : age + ' s ago (' + st.fixes + ')', 40, y); y += 40;
-                L('Heading, speed', fmt(st.heading, 0) + '°  ' + fmt(st.speed, 0) + ' km/h', 40, y); y += 40;
+                L('Position', st.pos ? fmt(st.pos[0], 5) + ', ' + fmt(st.pos[1], 5) : (st.raw ? 'value without coordinates' : 'waiting (' + st.sub + ')'), y, st.pos ? null : t.warn); y += 37;
+                L('Last fix', age == null ? '-' : age + ' s ago (' + st.fixes + ')', y); y += 37;
+                L('Heading, speed', fmt(st.heading, 0) + '°  ' + fmt(st.speed, 0) + ' km/h', y); y += 37;
                 const r = st.road;
-                L('Road', r ? (r.limit ? r.limit + ' km/h' : 'no limit in map') + (r.noPass ? ', no overtaking' : '') + '  (' + fmt(r.dist, 0) + ' m)' : '-', 40, y); y += 40;
-                L('Ahead', st.ahead ? LABEL[st.ahead.type] + ' in ' + S.distText(st.ahead.dist) : '-', 40, y); y += 40;
+                L('Road', r ? (r.limit ? r.limit + ' km/h' : 'no limit in map') + (r.noPass ? ', no overtaking' : '') + '  (' + fmt(r.dist, 0) + ' m)' : '-', y); y += 37;
+                L('Ahead', st.ahead ? LABEL[st.ahead.type] + ' in ' + S.distText(st.ahead.dist) : '-', y); y += 37;
                 const ix = db && db.index;
-                L('Map data', ix && ix.region ? ix.region + ', OSM ' + String(ix.osm).slice(0, 10) + ', ' + (ix.tiles || []).length + ' tiles' : 'missing', 40, y, ix && ix.region ? null : '#ff5a14'); y += 40;
-                L('Covered here', st.pos && db ? (db.covers(st.pos[0], st.pos[1]) ? 'yes' : 'no: outside the map data') : '-', 40, y); y += 40;
-                L('Place on cluster', 'x ' + (Number(settings.get('posX')) || DEF.x) + ', y ' + (Number(settings.get('posY')) || DEF.y) + ', size ' + (Number(settings.get('size')) || DEF.size).toFixed(2), 40, y); y += 40;
-                L('Cluster', cluster.available() ? cluster.state : 'Cluster renderer not installed', 40, y, cluster.available() ? null : '#ffb000'); y += 40;
-                cv.text('Map data (c) OpenStreetMap contributors, ODbL', 40, 500, 18, '#555555', { literal: true });
-                // the signs as on the cluster
-                cv.text(st.testUntil > now ? 'On the cluster (test)' : 'On the cluster', 1000, 120, 22, '#8c8c8c', { literal: true });
-                const n = st.shown.length;
-                st.shown.forEach((w, i) => {
-                    const cx = 1270 + (i - (n - 1) / 2) * 150, cy = 240, rr = 58;
+                L('Map data', ix && ix.region ? ix.region + ', OSM ' + String(ix.osm).slice(0, 10) + ', ' + (ix.tiles || []).length + ' tiles' : 'missing', y, ix && ix.region ? null : t.crit); y += 37;
+                L('Covered here', st.pos && db ? (db.covers(st.pos[0], st.pos[1]) ? 'yes' : 'no: outside the map data') : '-', y); y += 37;
+                L('Sign place', 'x ' + (Number(settings.get('posX')) || DEF.x) + ', y ' + (Number(settings.get('posY')) || DEF.y) + ', size ' + (Number(settings.get('size')) || DEF.size).toFixed(2), y); y += 37;
+                L('Cluster', cluster.available() ? cluster.state : 'Cluster renderer not installed', y, cluster.available() ? null : t.warn); y += 37;
+                cv.text('Map data (c) OpenStreetMap contributors, ODbL', P.x + 22, P.y + P.h - 22, 17, t.dim, { literal: true });
+                // the cluster's two places: the speed limit (BMW's SLI circle) and the warning / prohibition sign
+                const R = K.panel(cv, t, 800, 56, 776, 456, st.testUntil > now ? 'On the cluster (test)' : 'On the cluster');
+                const places = [['Speed limit', settings.get('sli') === true], ['Warning sign', settings.get('enabled') !== false]];
+                places.forEach((pl, i) => {
+                    const cx = R.x + 200 + i * 380, cy = R.y + 250, rr = 70, w = st.shown[i];
+                    cv.text(pl[0], cx, R.y + 100, 22, t.dim, { literal: true, align: 'center' });
+                    if (!pl[1] && !(st.testUntil > now)) { cv.text('off', cx, cy + 8, 26, t.dim, { literal: true, align: 'center' }); return; }
+                    if (!w) { cv.circle(cx, cy, rr, t.track); cv.text('-', cx, cy + 10, 30, t.dim, { literal: true, align: 'center' }); return; }
                     if (w.kind === 'limit') S.speedLimit(cv, cx, cy, rr, w.kmh);
                     else if (w.kind === 'nopass') S.noOvertaking(cv, cx, cy, rr);
                     else if (w.kind === 'stop') S.stop(cv, cx, cy, rr);
                     else if (w.kind === 'give_way') S.giveWay(cv, cx, cy, rr);
                     else if (w.kind === 'signals') S.signals(cv, cx, cy, rr);
-                    if (w.dist != null) cv.text(S.distText(w.dist), cx, cy - 74, 30, '#ffffff', { literal: true, font: 'bold', align: 'center' });
+                    if (w.dist != null) cv.text(S.distText(w.dist), cx, cy - rr - 22, 30, t.text, { literal: true, font: 'bold', align: 'center' });
                 });
-                if (!n) cv.text('nothing now', 1270, 250, 24, '#555555', { literal: true, align: 'center' });
                 return ui.image('MAIN_GFX', cv);
             }
             view.loop('MAIN', 4, render);

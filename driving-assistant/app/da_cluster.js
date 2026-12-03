@@ -14,7 +14,8 @@ const S = require('./da_signs');
 const PANEL_W = 1920, PANEL_H = 720;
 const Z = 20;
 const GAP = 10;
-const SLOTS = 1;          // one sign at a time (main.js picks it)
+const SLOTS = 2;          // [0] the speed limit, in BMW's SLI circle; [1] one warning / prohibition sign
+const SLI = { x: 541, y: 608, scale: 0.78 };   // centre and size of BMW's SLI circle (G-series cluster, measured on a photo)
 
 class ClusterSigns {
     constructor(log) {
@@ -61,14 +62,14 @@ class ClusterSigns {
         if (cr) { try { cr.close(); } catch (e) { /* gone */ } }
     }
 
-    /** list: up to 3 { kind, kmh?, dist? } in order (null entries are skipped). */
+    /** list: [speed limit or null, sign or null], each { kind, kmh?, dist? }. */
     show(list) {
-        const want = (list || []).filter(Boolean).slice(0, SLOTS);
-        const same = want.length === this.want.length && want.every((w, i) => S.key(w) === S.key(this.want[i]));
+        const want = [0, 1].map((i) => (list && list[i]) || null);
+        const same = want.every((w, i) => S.key(w) === S.key(this.want[i]));
         if (same && this.cr) return;
-        const layoutChanged = want.length !== this.want.length || want.some((w, i) => !this.want[i] || w.kind !== this.want[i].kind);
+        const layoutChanged = want.some((w, i) => !w !== !this.want[i] || (w && w.kind !== this.want[i].kind));
         this.want = want;
-        if (!want.length) { this.hideAll(); return; }
+        if (!want[0] && !want[1]) { this.hideAll(); return; }
         if (!this.cr) { this.open(); return; }          // 'ready' draws
         if (this.cr.ready) this.relayout(layoutChanged);
     }
@@ -79,11 +80,12 @@ class ClusterSigns {
     }
 
     rect(i) {
-        const sc = this.place.scale || 1, top = S.top(this.want[i]), w = Math.round(S.SW * sc), h = Math.round((S.SH + top) * sc);
-        // the row starts at place.x and grows to the right (away from BMW's own SLI circle, left of it);
-        // place.y: the signs' centre (as BMW's SLI circle's); a distance stands above its sign
-        let x = Math.round(this.place.x + i * (w + GAP));
-        let y = Math.round(this.place.y - (top + S.SW / 2) * sc);
+        const p = i === 0 ? SLI : this.place;
+        const sc = p.scale || 1, top = S.top(this.want[i]), w = Math.round(S.SW * sc), h = Math.round((S.SH + top) * sc);
+        // [0] centred on BMW's SLI circle; [1] its left edge at place.x, right of that circle;
+        // y: the sign's centre (as BMW's SLI circle's); a distance stands above its sign
+        let x = Math.round(i === 0 ? p.x - w / 2 : p.x);
+        let y = Math.round(p.y - (top + S.SW / 2) * sc);
         x = Math.max(0, Math.min(PANEL_W - w, x)); y = Math.max(0, Math.min(PANEL_H - h, y));
         return { x: x, y: y, w: w, h: h };
     }
