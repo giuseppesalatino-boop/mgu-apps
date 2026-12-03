@@ -14,7 +14,7 @@ const S = require('./da_signs');
 const PANEL_W = 1920, PANEL_H = 720;
 const Z = 20;
 const GAP = 10;
-const SLOTS = 3;
+const SLOTS = 1;          // one sign at a time (main.js picks it)
 
 class ClusterSigns {
     constructor(log) {

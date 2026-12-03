@@ -141,11 +141,12 @@ mgu.run({
             } else { st.road = null; st.ahead = null; }
 
             let list = [];
-            if (st.testUntil > now) list = [{ kind: 'limit', kmh: 50 }, { kind: 'nopass' }, { kind: 'stop', dist: 120 }];
+            if (st.testUntil > now) list = [{ kind: 'stop', dist: 120 }];
             else if (settings.get('enabled') !== false && pos) {
                 if (settings.get('sli') === true && st.road && st.road.limit) list.push({ kind: 'limit', kmh: st.road.limit });
                 if (settings.get('nopass') !== false && st.road && st.road.noPass) list.push({ kind: 'nopass' });
                 if (st.ahead) list.push({ kind: st.ahead.type, dist: st.ahead.dist });
+                list = list.slice(-1);      // one sign at a time: the one ahead, else no overtaking, else the limit
             }
             if (settings.get('test') && st.testUntil && st.testUntil <= now) { st.testUntil = 0; }
             st.shown = list;
