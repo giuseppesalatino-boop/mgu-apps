@@ -66,7 +66,7 @@ test('maxspeed and oneway parsing', () => {
 
 /* a made-up map around (45.05, 7.65): a north-south road (70 forward / 50 backward, no overtaking going north),
    a stop 150 m north for northbound cars, a give way 100 m north for southbound cars, lights 80 m east,
-   a level crossing 120 m west for westbound cars; 200 m east a motorway: northbound carriageway, southbound 15 m east of it */
+   a level crossing 120 m west for westbound cars, a roundabout 30 m past the give way; 200 m east a motorway: northbound carriageway, southbound 15 m east of it */
 const LAT = 45.05, LON = 7.65, E5 = (x) => Math.round(x * 1e5);
 const north = (m) => LAT + m / 111195, east = (m) => LON + m / (111195 * Math.cos(LAT * G.RAD));
 const tileData = {
@@ -75,6 +75,7 @@ const tileData = {
         [E5(north(100)), E5(LON), 2, [180]],
         [E5(LAT), E5(east(80)), 3, []],
         [E5(LAT), E5(east(-120)), 4, [270]],
+        [E5(north(70)), E5(LON), 6, [180]],
     ],
     w: [[70, 50, 1, 0, 0, E5(north(-500)), E5(LON), E5(north(500)), E5(LON)],
         [130, 0, 0, 0, 2, E5(north(-500)), E5(east(200)), E5(north(500)), E5(east(200))],
@@ -98,7 +99,9 @@ test('ahead: only signs for the way the car goes', () => {
     const a = db.ahead(LAT, LON, 0, 250);
     assert.strictEqual(a.type, 'stop'); near(a.dist, 150, 1);
     const b = db.ahead(north(200), LON, 180, 250);
-    assert.strictEqual(b.type, 'give_way'); near(b.dist, 100, 1);
+    assert.strictEqual(b.type, 'roundabout'); near(b.dist, 130, 1);  // its entry's give way: the roundabout
+    const g = db.ahead(north(200), LON, 180, 250, { give_way: true });
+    assert.strictEqual(g.type, 'give_way'); near(g.dist, 100, 1);
     assert.strictEqual(db.ahead(LAT, LON, 0, 100), null);            // the stop is farther than the range
     const c = db.ahead(LAT, LON, 90, 250);
     assert.strictEqual(c.type, 'signals'); near(c.dist, 80, 1);       // lights with no known approach: any direction
