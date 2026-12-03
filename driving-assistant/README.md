@@ -3,7 +3,7 @@
 Road signs on the instrument cluster of a BMW with iDrive 7 (MGU, **ID7 only**), from OpenStreetMap data kept on the head unit: no network, no BMW function turned on.
 
 - **Speed limit** (Settings, **off by default**): drawn in the cluster's own SLI circle, the one with "---" on cars without Speed Limit Info coded on the KAFAS camera. Leave it off if your car shows the limits already.
-- **Warning and no-overtaking signs** (Settings, **on by default**): stop, give way and traffic lights ahead with their distance above (as BMW's cluster does), else no overtaking; one at a time, beside the SLI circle. Each kind can be switched off.
+- **Warning and no-overtaking signs** (Settings, **on by default**): stop, give way, traffic lights and level crossings (with or without barriers) ahead with their distance above (as BMW's cluster does), else no overtaking; one at a time, beside the SLI circle, in the shapes of the Italian Codice della Strada. **Wrong way on a motorway**: after 3 s against the carriageway above 20 km/h, the no-entry sign with "CONTROMANO" takes the place over any other. Each kind can be switched off.
 - **Place:** the app's screen moves (Up / Down / Left / Right, 8 px) and resizes (Bigger / Smaller) the warning sign; each tap saves and shows the signs on the cluster for 30 s. *Show on cluster (30 s)* shows both places.
 - **Status screen** (M Tricolour): position, heading, speed, the road's limit, the sign ahead, the map data and the cluster link.
 
@@ -13,7 +13,7 @@ The position comes from the navigation (`NavigationStatus.currentLocation`); its
 
 ## Map data
 
-`app/osm/`: Piemonte (IT-21), stop / give way / traffic signals with the directions they apply to, and roads with `maxspeed` or `overtaking` tags (motorways 130 by default), in 0.1° tiles. Rebuilt from the Overpass API with
+`app/osm/`: Piemonte (IT-21), stop / give way / traffic signals / level crossings with the directions they apply to, and roads with `maxspeed` or `overtaking` tags (motorways 130 by default, and marked as such for the wrong-way warning), in 0.1° tiles. Rebuilt from the Overpass API with
 
 ```
 npm run extract

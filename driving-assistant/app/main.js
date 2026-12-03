@@ -33,7 +33,9 @@ const ROAD_HOLD_MS = 4000;          // a road lost for a moment (junction, GPS j
 const TEST_MS = 30000;
 const DEF = { x: 600, y: 608, size: 0.78 };   // right of BMW's SLI circle (G-series cluster, 1920 x 720)
 const NUDGE_PX = 8;
-const LABEL = { stop: 'Stop', give_way: 'Give way', signals: 'Traffic lights' };
+const LABEL = { stop: 'Stop', give_way: 'Give way', signals: 'Traffic lights', crossing_gates: 'Level crossing', crossing_open: 'Level crossing, no barriers' };
+const WRONG_MS = 3000;              // wrong way on a motorway this long, above WRONG_KMH, before the warning (GPS jumps)
+const WRONG_KMH = 20;
 
 mgu.run({
     async background(ctx) {
@@ -137,9 +139,13 @@ mgu.run({
                 const r = db.road(pos[0], pos[1], st.heading);
                 if (r) { st.road = r; st.roadAt = now; }
                 else if (now - st.roadAt > ROAD_HOLD_MS) st.road = null;
-                const types = { stop: settings.get('stop') !== false, give_way: settings.get('give_way') !== false, signals: settings.get('signals') !== false };
+                const lc = settings.get('level_crossing') !== false;
+                const types = { stop: settings.get('stop') !== false, give_way: settings.get('give_way') !== false, signals: settings.get('signals') !== false, crossing_gates: lc, crossing_open: lc };
                 st.ahead = db.ahead(pos[0], pos[1], st.heading, Number(settings.get('range')) || 250, types);
-            } else { st.road = null; st.ahead = null; }
+                const wrong = !demo && st.speed > WRONG_KMH && settings.get('wrongway') !== false && db.wrongWay(pos[0], pos[1], st.heading);
+                st.wrongSince = wrong ? st.wrongSince || now : 0;
+            } else { st.road = null; st.ahead = null; st.wrongSince = 0; }
+            st.wrong = !!st.wrongSince && now - st.wrongSince >= WRONG_MS;
 
             // two places: [0] the speed limit, in BMW's own SLI circle (for cars without SLI coded on the KAFAS);
             // [1] one warning / prohibition sign at a time: the one ahead, else no overtaking
@@ -148,7 +154,8 @@ mgu.run({
             else if (pos) {
                 if (settings.get('sli') === true && st.road && st.road.limit) list[0] = { kind: 'limit', kmh: st.road.limit };
                 if (settings.get('enabled') !== false) {
-                    if (st.ahead) list[1] = { kind: st.ahead.type, dist: st.ahead.dist };
+                    if (st.wrong) list[1] = { kind: 'no_entry', text: 'CONTROMANO' };
+                    else if (st.ahead) list[1] = { kind: st.ahead.type, dist: st.ahead.dist };
                     else if (settings.get('nopass') !== false && st.road && st.road.noPass) list[1] = { kind: 'nopass' };
                 }
             }
@@ -190,7 +197,7 @@ mgu.run({
                 L('Heading, speed', fmt(st.heading, 0) + '°  ' + fmt(st.speed, 0) + ' km/h', y); y += 37;
                 const r = st.road;
                 L('Road', r ? (r.limit ? r.limit + ' km/h' : 'no limit in map') + (r.noPass ? ', no overtaking' : '') + '  (' + fmt(r.dist, 0) + ' m)' : '-', y); y += 37;
-                L('Ahead', st.ahead ? LABEL[st.ahead.type] + ' in ' + S.distText(st.ahead.dist) : '-', y); y += 37;
+                L('Ahead', st.wrong ? 'WRONG WAY (motorway)' : st.ahead ? LABEL[st.ahead.type] + ' in ' + S.distText(st.ahead.dist) : '-', y); y += 37;
                 const ix = db && db.index;
                 L('Map data', ix && ix.region ? ix.region + ', OSM ' + String(ix.osm).slice(0, 10) + ', ' + (ix.tiles || []).length + ' tiles' : 'missing', y, ix && ix.region ? null : t.crit); y += 37;
                 L('Covered here', st.pos && db ? (db.covers(st.pos[0], st.pos[1]) ? 'yes' : 'no: outside the map data') : '-', y); y += 37;
@@ -205,12 +212,9 @@ mgu.run({
                     cv.text(pl[0], cx, R.y + 100, 22, t.dim, { literal: true, align: 'center' });
                     if (!pl[1] && !(st.testUntil > now)) { cv.text('off', cx, cy + 8, 26, t.dim, { literal: true, align: 'center' }); return; }
                     if (!w) { cv.circle(cx, cy, rr, t.track); cv.text('-', cx, cy + 10, 30, t.dim, { literal: true, align: 'center' }); return; }
-                    if (w.kind === 'limit') S.speedLimit(cv, cx, cy, rr, w.kmh);
-                    else if (w.kind === 'nopass') S.noOvertaking(cv, cx, cy, rr);
-                    else if (w.kind === 'stop') S.stop(cv, cx, cy, rr);
-                    else if (w.kind === 'give_way') S.giveWay(cv, cx, cy, rr);
-                    else if (w.kind === 'signals') S.signals(cv, cx, cy, rr);
-                    if (w.dist != null) cv.text(S.distText(w.dist), cx, cy - rr - 22, 30, t.text, { literal: true, font: 'bold', align: 'center' });
+                    S.draw(cv, w, cx, cy, rr);
+                    const above = w.text || (w.dist != null ? S.distText(w.dist) : '');
+                    if (above) cv.text(above, cx, cy - rr - 22, 30, w.text ? t.crit : t.text, { literal: true, font: 'bold', align: 'center' });
                 });
                 return ui.image('MAIN_GFX', cv);
             }
