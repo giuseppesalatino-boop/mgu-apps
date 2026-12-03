@@ -4,7 +4,7 @@
  * two questions the app asks it:
  *
  *   road(lat, lon, heading)          the road the car is on: { limit, noPass, dist } or null
- *   ahead(lat, lon, heading, range)  the nearest stop / give way / traffic lights / level crossing ahead: { type, dist } or null
+ *   ahead(lat, lon, heading, range)  the nearest stop / give way / traffic lights / level crossing / roundabout ahead: { type, dist } or null
  *   wrongWay(lat, lon, heading)      true: on a motorway carriageway, against its direction
  *
  * Tiles are 0.1 x 0.1 degrees; only the 3 x 3 around the car are kept in memory.
@@ -13,7 +13,7 @@
 const path = require('path');
 const G = require('./da_geo');
 
-const TYPE = { 1: 'stop', 2: 'give_way', 3: 'signals', 4: 'crossing_gates', 5: 'crossing_open' };
+const TYPE = { 1: 'stop', 2: 'give_way', 3: 'signals', 4: 'crossing_gates', 5: 'crossing_open', 6: 'roundabout' };
 const ROAD_MAX_M = 20;          // farther from every road: no match
 const ROAD_ANGLE = 35;          // the road's direction against the heading
 const SIGN_LATERAL_M = 18;      // a sign this far beside the car's line still counts (junctions, wide roads)

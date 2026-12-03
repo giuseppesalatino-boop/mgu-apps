@@ -53,6 +53,7 @@ test('maxspeed and oneway parsing', () => {
     assert.strictEqual(X.signType({ railway: 'level_crossing' }), 4);
     assert.strictEqual(X.signType({ railway: 'level_crossing', 'crossing:barrier': 'no' }), 5);
     assert.strictEqual(X.signType({ railway: 'crossing' }), 0);
+    assert.strictEqual(X.signType({ highway: 'mini_roundabout' }), 6);
 });
 
 /* a made-up map around (45.05, 7.65): a north-south road (70 forward / 50 backward, no overtaking going north),
