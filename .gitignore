@@ -13,3 +13,5 @@ ecu-live-data/emu/dde-*.json
 # ECU Live Data: emulator bundle and Node 8 download (app/boostline-core.js IS committed: the Store builds without npm)
 ecu-live-data/build/
 ecu-live-data/.cache/
+# Driving Assistant: raw Overpass answers (tools/extract-osm.js); app/osm/ IS committed
+driving-assistant/.cache/

@@ -69,6 +69,29 @@
         ],
         "output": "vendor/idrive7-apps/dist/{id}@{version}.tgz"
       }
+    },
+    {
+      "id": "driving_assistant",
+      "kind": "app",
+      "path": "driving-assistant/app",
+      "title": "Driving Assistant",
+      "description": "Road signs on the instrument cluster from OpenStreetMap, offline (Piemonte): stop, give way, traffic lights, no overtaking and, for cars without SLI, the speed limit",
+      "mguHmi": [
+        "ID7"
+      ],
+      "icon": "icon.png",
+      "build": {
+        "python": "tools/build_unit.py",
+        "args": [
+          "{id}",
+          "{dir}"
+        ],
+        "sdk": "vendor/idrive7-apps/oap-sdk",
+        "shared": [
+          "vendor/idrive7-apps"
+        ],
+        "output": "vendor/idrive7-apps/dist/{id}@{version}.tgz"
+      }
     }
   ]
 }
