@@ -30,7 +30,7 @@ const DR_MAX_MS = 3000;             // dead reckoning past the last fix at most 
 const HEADING_MIN_M = 6;            // a heading from two fixes needs this much movement
 const ROAD_HOLD_MS = 4000;          // a road lost for a moment (junction, GPS jump) keeps its signs this long
 const TEST_MS = 30000;
-const DEF = { x: 600, y: 608, size: 0.6 };   // right of BMW's SLI circle (G-series cluster, 1920 x 720)
+const DEF = { x: 600, y: 608, size: 0.78 };   // right of BMW's SLI circle (G-series cluster, 1920 x 720)
 const NUDGE_PX = 8;
 const LABEL = { stop: 'Stop', give_way: 'Give way', signals: 'Traffic lights' };
 

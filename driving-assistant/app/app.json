@@ -214,7 +214,7 @@
       "label": "Size",
       "group": "Place on the cluster",
       "type": "choice",
-      "default": "0.6",
+      "default": "0.78",
       "options": [
         [
           "0.5",
@@ -222,11 +222,11 @@
         ],
         [
           "0.6",
-          "As BMW's SLI circle"
+          "Smaller than BMW's"
         ],
         [
-          "0.8",
-          "Medium"
+          "0.78",
+          "As BMW's SLI circle"
         ],
         [
           "1",

@@ -24,7 +24,7 @@ class ClusterSigns {
         this.iws = [];           // per slot: its picture's height
         this.keys = [];          // per slot: what its pixels show
         this.want = [];          // per slot: what it should show (null: hidden)
-        this.place = { x: 600, y: 608, scale: 0.6 };
+        this.place = { x: 600, y: 608, scale: 0.78 };
         this.state = 'off';
         this.cv = null;
     }
