@@ -22,7 +22,7 @@ class ClusterSigns {
         this.log = log;
         this.cr = null;
         this.refs = [];          // per slot: layer ref
-        this.iws = [];           // per slot: its picture's height
+        this.iws = [];           // per slot: its picture's size, 'w x h'
         this.keys = [];          // per slot: what its pixels show
         this.want = [];          // per slot: what it should show (null: hidden)
         this.place = { x: 600, y: 608, scale: 0.78 };
@@ -81,13 +81,13 @@ class ClusterSigns {
 
     rect(i) {
         const p = i === 0 ? SLI : this.place;
-        const sc = p.scale || 1, top = S.top(this.want[i]), w = Math.round(S.SW * sc), h = Math.round((S.SH + top) * sc);
+        const z = S.size(this.want[i], p.scale || 1), w = z.w, h = z.h;
         // [0] centred on BMW's SLI circle; [1] its left edge at place.x, right of that circle;
         // y: the sign's centre (as BMW's SLI circle's); a distance stands above its sign
         let x = Math.round(i === 0 ? p.x - w / 2 : p.x);
-        let y = Math.round(p.y - (top + S.SW / 2) * sc);
+        let y = Math.round(p.y - z.oy - w / 2);
         x = Math.max(0, Math.min(PANEL_W - w, x)); y = Math.max(0, Math.min(PANEL_H - h, y));
-        return { x: x, y: y, w: w, h: h };
+        return { x: x, y: y, w: w, h: h, sc: z.sc };
     }
 
     relayout(move) {
@@ -96,15 +96,16 @@ class ClusterSigns {
         for (let i = 0; i < SLOTS; i++) {
             const w = this.want[i];
             if (!w) { if (this.refs[i]) cr.set(this.refs[i], { visible: false }); continue; }
-            const r = this.rect(i), ih = S.SH + S.top(w);
-            if (this.refs[i] && this.iws[i] !== ih) { cr.drop(this.refs[i]); this.refs[i] = 0; }    // a sign with / without distance: another size
+            const r = this.rect(i), dim = r.w + 'x' + r.h;
+            // drawn at its size on the cluster (sharp, no resampling): a new size (with / without distance, bigger / smaller) needs a new image
+            if (this.refs[i] && this.iws[i] !== dim) { cr.drop(this.refs[i]); this.refs[i] = 0; }
             if (!this.refs[i]) {
-                this.refs[i] = cr.image({ target: 'panel', klass: 'content', z: Z, x: r.x, y: r.y, w: r.w, h: r.h, iw: S.SW, ih: ih, visible: true });
-                this.iws[i] = ih; this.keys[i] = '';
+                this.refs[i] = cr.image({ target: 'panel', klass: 'content', z: Z, x: r.x, y: r.y, w: r.w, h: r.h, iw: r.w, ih: r.h, visible: true });
+                this.iws[i] = dim; this.keys[i] = '';
             } else if (move) cr.set(this.refs[i], { x: r.x, y: r.y, w: r.w, h: r.h, visible: true });
             const k = S.key(w);
             if (k !== this.keys[i]) {
-                this.cv = S.slot(w, this.cv);
+                this.cv = S.slot(w, this.cv, r.sc);
                 if (cr.pixels(this.refs[i], null, Buffer.from(this.cv.d))) this.keys[i] = k;
                 cr.set(this.refs[i], { visible: true });
             }

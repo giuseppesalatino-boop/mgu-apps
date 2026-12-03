@@ -148,19 +148,27 @@ function draw(cv, what, cx, cy, r) {
     if (f) f(cv, cx, cy, r, what.kmh);
 }
 
-function slot(what, cv) {
-    const oy = top(what);
-    if (!cv || cv.h !== SH + oy) cv = new Canvas(SW, SH + oy);
+/** A slot's picture size at scale sc, in cluster pixels: drawn at that size, so the renderer shows it 1:1, not resampled. */
+function size(what, sc) {
+    sc = sc || 1;
+    const w = Math.round(SW * sc), oy = Math.round(top(what) * sc);
+    return { w: w, h: Math.round(SH * sc) + oy, oy: oy, sc: sc };
+}
+
+function slot(what, cv, sc) {
+    const z = size(what, sc);
+    if (!cv || cv.w !== z.w || cv.h !== z.h) cv = new Canvas(z.w, z.h);
     cv.clear([0, 0, 0, 0]);
-    const cx = SW / 2, cy = oy + SW / 2, r = SW / 2 - 8;
+    const cx = z.w / 2, cy = z.oy + z.w / 2, r = z.w / 2 - 8 * z.sc;
     draw(cv, what, cx, cy, r);
     const t = what.text || (what.dist != null ? distText(what.dist) : '');
     if (t) {
-        let size = 44;
-        while (cv.textWidth(t, size, { literal: true, font: 'bold' }) > SW - 4 && size > 20) size--;
+        let fs = 44 * z.sc;
+        while (cv.textWidth(t, fs, { literal: true, font: 'bold' }) > z.w - 4 && fs > 20 * z.sc) fs--;
         // white on the cluster's dark grey, with a soft dark edge so it reads over the map too
-        for (const d of [[-2, 0], [2, 0], [0, -2], [0, 2]]) cv.text(t, cx + d[0], oy - 10 + d[1], size, [0, 0, 0, 150], { literal: true, font: 'bold', align: 'center' });
-        cv.text(t, cx, oy - 10, size, WHITE, { literal: true, font: 'bold', align: 'center' });
+        const ty = z.oy - 10 * z.sc, e = Math.max(1, 2 * z.sc);
+        for (const d of [[-e, 0], [e, 0], [0, -e], [0, e]]) cv.text(t, cx + d[0], ty + d[1], fs, [0, 0, 0, 150], { literal: true, font: 'bold', align: 'center' });
+        cv.text(t, cx, ty, fs, WHITE, { literal: true, font: 'bold', align: 'center' });
     }
     return cv;
 }
@@ -168,4 +176,4 @@ function slot(what, cv) {
 /** A stable text for a slot, to redraw only when it changes. */
 function key(what) { return what ? what.kind + ':' + (what.kmh || '') + ':' + distText(what.dist) + ':' + (what.text || '') : ''; }
 
-module.exports = { slot, draw, key, distText, top, SW, SH, TOP, speedLimit, noOvertaking, noEntry, stop, giveWay, signals, crossingGates, crossingOpen, roundabout };
+module.exports = { slot, size, draw, key, distText, top, SW, SH, TOP, speedLimit, noOvertaking, noEntry, stop, giveWay, signals, crossingGates, crossingOpen, roundabout };
