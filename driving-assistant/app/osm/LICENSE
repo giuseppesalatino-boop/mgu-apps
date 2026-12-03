@@ -1,0 +1,8 @@
+Map data (c) OpenStreetMap contributors, https://www.openstreetmap.org/copyright
+
+This folder is a derived database of OpenStreetMap data, made available under the
+Open Database License 1.0 (ODbL): https://opendatacommons.org/licenses/odbl/1-0/
+
+It is built by tools/extract-osm.js (Overpass API query in that file) and holds only:
+stop, give way and traffic-signal nodes with their approach bearings, and road
+polylines with their maxspeed / overtaking tags, cut into 0.1 x 0.1 degree tiles.

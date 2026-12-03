@@ -1,0 +1,93 @@
+'use strict';
+/**
+ * Driving Assistant's tests: geometry, the position read from the head unit, maxspeed parsing and the
+ * two map questions (road under the car, sign ahead) on a small made-up map.
+ *
+ *   node test/run.js
+ */
+const assert = require('assert');
+const path = require('path');
+const G = require(path.join(__dirname, '..', 'app', 'da_geo'));
+const { Db } = require(path.join(__dirname, '..', 'app', 'da_db'));
+const X = require(path.join(__dirname, '..', 'tools', 'extract-osm'));
+
+let failed = 0, passed = 0;
+function test(name, fn) {
+    try { fn(); passed++; console.log('  ok  ' + name); } catch (e) { failed++; console.log('  FAIL ' + name + '\n       ' + (e.stack || e).toString().split('\n').slice(0, 3).join('\n       ')); }
+}
+const near = (a, b, tol) => assert.ok(Math.abs(a - b) <= tol, a + ' not within ' + tol + ' of ' + b);
+
+test('distance and bearing', () => {
+    near(G.dist(45, 7.6, 45.001, 7.6), 111.2, 0.5);
+    near(G.bearing(45, 7.6, 45.001, 7.6), 0, 0.01);
+    near(G.bearing(45, 7.6, 45, 7.601), 90, 0.01);
+    near(G.angleDiff(350, 10), 20, 1e-9);
+    const m = G.move(45, 7.6, 90, 100);
+    near(G.dist(45, 7.6, m[0], m[1]), 100, 0.2);
+});
+
+test('position: degrees, 1e-6, 1e-7, 2^32 and wrapped values', () => {
+    const c = [45.07, 7.68];
+    near(G.findFix({ position: { latitude: 45.0712, longitude: 7.6861 } }, c).lat, 45.0712, 1e-9);
+    near(G.findFix({ wgs84: { lat: 45071200, lon: 7686100 } }, c).lon, 7.6861, 1e-9);
+    near(G.findFix({ a: { b: { latitude: 450712000, longitude: 76861000 } } }, c).lat, 45.0712, 1e-9);
+    const t = 4294967296 / 360;
+    near(G.findFix({ latitude: Math.round(45.0712 * t), longitude: Math.round(7.6861 * t) }, c).lon, 7.6861, 1e-6);
+    near(G.findFix({ coord: { latitude: { valid: true, value: 45.1 }, longitude: { value: 7.7 } }, heading: 3 }, c).lat, 45.1, 1e-9);
+    assert.strictEqual(G.findFix({ address: { street: { text: 'Via Roma' } } }, c), null);
+    assert.strictEqual(G.findFix({ latitude: 0, longitude: 0 }, c), null);
+    assert.strictEqual(G.findFix({ p: { latitude: 45.2, longitude: 7.7, heading: 181 } }, c).heading, 181);
+});
+
+test('maxspeed and oneway parsing', () => {
+    assert.strictEqual(X.speed('50', 'primary'), 50);
+    assert.strictEqual(X.speed('IT:urban', 'residential'), 50);
+    assert.strictEqual(X.speed('IT:rural', 'secondary'), 90);
+    assert.strictEqual(X.speed(undefined, 'motorway'), 130);
+    assert.strictEqual(X.speed('30 mph', 'primary'), 48);
+    assert.strictEqual(X.speed('none', 'primary'), null);
+    assert.strictEqual(X.onewayOf({ highway: 'motorway' }), 1);
+    assert.strictEqual(X.onewayOf({ highway: 'primary', oneway: '-1' }), -1);
+    assert.strictEqual(X.onewayOf({ highway: 'primary', junction: 'roundabout' }), 1);
+});
+
+/* a made-up map around (45.05, 7.65): a north-south road (70 forward / 50 backward, no overtaking going north),
+   a stop 150 m north for northbound cars, a give way 100 m north for southbound cars, lights 80 m east */
+const LAT = 45.05, LON = 7.65, E5 = (x) => Math.round(x * 1e5);
+const north = (m) => LAT + m / 111195, east = (m) => LON + m / (111195 * Math.cos(LAT * G.RAD));
+const tileData = {
+    n: [
+        [E5(north(150)), E5(LON), 1, [0]],
+        [E5(north(100)), E5(LON), 2, [180]],
+        [E5(LAT), E5(east(80)), 3, []],
+    ],
+    w: [[70, 50, 1, 0, 0, E5(north(-500)), E5(LON), E5(north(500)), E5(LON)]],
+};
+const key = X.tileKey(LAT, LON);
+const files = { 'index.json': { region: 'TEST', tiles: [key], bbox: [45, 7.6, 45.1, 7.7] } };
+files['t/' + key + '.json'] = tileData;
+const db = new Db(null, { json: (n) => files[n] || null });
+
+test('road: limit and no overtaking by direction', () => {
+    const n = db.road(LAT, east(5), 2);
+    assert.strictEqual(n.limit, 70); assert.strictEqual(n.noPass, true); near(n.dist, 5, 0.5);
+    const s = db.road(LAT, east(-4), 178);
+    assert.strictEqual(s.limit, 50); assert.strictEqual(s.noPass, false);
+    assert.strictEqual(db.road(LAT, LON, 90), null);                 // across the road
+    assert.strictEqual(db.road(LAT, east(40), 0), null);             // too far from it
+});
+
+test('ahead: only signs for the way the car goes', () => {
+    const a = db.ahead(LAT, LON, 0, 250);
+    assert.strictEqual(a.type, 'stop'); near(a.dist, 150, 1);
+    const b = db.ahead(north(200), LON, 180, 250);
+    assert.strictEqual(b.type, 'give_way'); near(b.dist, 100, 1);
+    assert.strictEqual(db.ahead(LAT, LON, 0, 100), null);            // the stop is farther than the range
+    const c = db.ahead(LAT, LON, 90, 250);
+    assert.strictEqual(c.type, 'signals'); near(c.dist, 80, 1);       // lights with no known approach: any direction
+    assert.strictEqual(db.ahead(north(160), LON, 0, 250), null);     // passed
+    assert.strictEqual(db.ahead(LAT, LON, 0, 250, { give_way: true }), null);
+});
+
+console.log('\n' + passed + ' passed, ' + failed + ' failed');
+process.exit(failed ? 1 : 0);

@@ -1,0 +1,204 @@
+'use strict';
+/**
+ * Driving Assistant - road signs on the instrument cluster from OpenStreetMap (offline, osm/), for cars
+ * whose cluster doesn't show them: stop, give way and traffic lights ahead with their distance, no
+ * overtaking on the road you're on, and (optional, for cars without SLI) the speed limit.
+ *
+ * Runs in the background from the car's start (app.json "autostart"):
+ *   position   NavigationStatus.currentLocation (BMW's navigation, map-matched; read every second),
+ *              moved on between readings with the car's speed (Vehicle2.statusCarSpeed2) and heading
+ *   heading    the fix's own when it has one, else from the last two fixes
+ *   signs      da_db.js: the road under the car (limit, no overtaking) and the nearest sign ahead
+ *   cluster    da_cluster.js, through the Store's Cluster renderer tool
+ * The screen shows what the app sees (fix, road, sign ahead, data, cluster) and the signs as on the cluster.
+ *
+ * Read-only: it only reads values the car already provides and draws its own layers on the cluster.
+ * Node 8: no ?., ??, object spread or optional catch binding.
+ */
+const fs = require('fs');
+const path = require('path');
+const mgu = require('./kit/mgu');
+const G = require('./da_geo');
+const { Db } = require('./da_db');
+const { ClusterSigns } = require('./da_cluster');
+const S = require('./da_signs');
+
+const W = 1600, H = 520;
+const TICK_MS = 250;
+const FIX_STALE_MS = 6000;          // no position for this long: nothing on the cluster
+const DR_MAX_MS = 3000;             // dead reckoning past the last fix at most this long
+const HEADING_MIN_M = 6;            // a heading from two fixes needs this much movement
+const ROAD_HOLD_MS = 4000;          // a road lost for a moment (junction, GPS jump) keeps its signs this long
+const TEST_MS = 30000;
+const LABEL = { stop: 'Stop', give_way: 'Give way', signals: 'Traffic lights' };
+
+mgu.run({
+    async background(ctx) {
+        const { settings, log } = ctx;
+        const mono = () => { const h = process.hrtime(); return h[0] * 1000 + h[1] / 1e6; };
+        let db = null;
+        try { db = new Db(path.join(__dirname, 'osm')); log.info('osm: ' + JSON.stringify(Object.assign({}, db.index, { tiles: (db.index.tiles || []).length }))); }
+        catch (e) { log.warn('osm: ' + e.message); }
+        const cluster = new ClusterSigns(log);
+        process.on('exit', () => cluster.close());
+
+        /* ---------- position, speed, heading ---------- */
+        const st = { fix: null, fixAt: 0, heading: null, speed: null, raw: null, rawAt: 0, enc: null, fixes: 0,
+            road: null, roadAt: 0, ahead: null, shown: [], testUntil: 0, sub: 'starting' };
+        const PROBE = path.join(ctx.dataDir, 'position-probe.log');
+        let probes = 0;
+        const probe = (v) => {
+            if (!settings.get('probe') && probes >= 3) return;          // the first three always, to see the structure
+            probes++;
+            try { fs.appendFileSync(PROBE, new Date().toISOString() + ' ' + JSON.stringify(v).slice(0, 2000) + '\n'); } catch (e) { /* full */ }
+        };
+        let lastFix = null;
+        let demo = null;                // the demo drive (setting demo = on), else null
+        const onFix = (lat, lon, heading) => {
+            const now = mono();
+            if (heading != null) st.heading = heading;
+            else if (lastFix && G.dist(lastFix[0], lastFix[1], lat, lon) >= HEADING_MIN_M) st.heading = G.bearing(lastFix[0], lastFix[1], lat, lon);
+            if (!lastFix || G.dist(lastFix[0], lastFix[1], lat, lon) >= HEADING_MIN_M || heading != null) lastFix = [lat, lon];
+            st.fix = [lat, lon]; st.fixAt = now; st.fixes++;
+        };
+        ctx.signals.watch('de.bmw.infotainment.navigation.navigationstatus.NavigationStatus', '1', {
+            currentLocation: (v) => {
+                if (demo) return;
+                st.raw = v; st.rawAt = mono();
+                probe(v);
+                const f = G.findFix(v, st.fix || (db && db.centre()));
+                if (!f) return;
+                if (st.enc !== f.enc) { st.enc = f.enc; log.info('position: read as ' + f.enc + ' degrees per unit'); }
+                onFix(f.lat, f.lon, f.heading);
+            },
+        }, log, { pollMs: 1000 }).then((s) => { st.sub = s.available ? 'subscribed' : 'not available' + (s.error ? ' (' + s.error + ')' : ''); log.info('position: ' + st.sub); },
+            (e) => { st.sub = 'failed: ' + e.message; log.warn('position: ' + e.message); });
+        ctx.signals.watch('de.bmw.infotainment.vehicle.Vehicle2', '1', {
+            statusCarSpeed2: (v) => {
+                if (demo) return;
+                const k = v && v.speedVehicleCentreOfGravity;
+                if (typeof k === 'number' && k !== 65535) st.speed = k * 0.015625;
+            },
+        }, log, { pollMs: 1000 }).catch((e) => log.warn('speed: ' + e.message));
+
+        /* ---------- demo: a drive along a road of the data ---------- */
+        const startDemo = () => {
+            if (!db || !db.ready) return null;
+            const c = db.centre(), t = db.around(c[0], c[1]).concat(db.index.tiles.slice(0, 40).map((k) => db.tile(k)));
+            let best = null;
+            t.forEach((tl) => { if (tl) tl.w.forEach((w) => { if (w[0] && (!best || w.length > best.length)) best = w; }); });
+            if (!best) return null;
+            const pts = [];
+            for (let i = 5; i + 1 < best.length; i += 2) pts.push([best[i] / 1e5, best[i + 1] / 1e5]);
+            log.info('demo: driving ' + pts.length + ' points at 50 km/h');
+            return { pts: pts, i: 0, u: 0, dir: 1 };
+        };
+        const demoStep = (dt) => {
+            const d = demo, kmh = 50;
+            let left = kmh / 3.6 * dt;
+            while (left > 0) {
+                const a = d.pts[d.i], b = d.pts[d.i + d.dir];
+                if (!b) { d.dir = -d.dir; continue; }
+                const seg = G.dist(a[0], a[1], b[0], b[1]), rest = seg * (1 - d.u);
+                if (left < rest) { d.u += left / (seg || 1); left = 0; }
+                else { left -= rest; d.i += d.dir; d.u = 0; }
+            }
+            const a = d.pts[d.i], b = d.pts[d.i + d.dir] || a;
+            st.speed = kmh;
+            onFix(a[0] + (b[0] - a[0]) * d.u, a[1] + (b[1] - a[1]) * d.u, G.bearing(a[0], a[1], b[0], b[1]));
+        };
+
+        /* ---------- every tick: where the car is, what's ahead, what the cluster shows ---------- */
+        const place = () => cluster.setPlace({ x: Number(settings.get('posX')) || 960, y: Number(settings.get('posY')) || 140, scale: Number(settings.get('size')) || 1 });
+        place();
+        settings.onChange((k, v) => {
+            if (k === 'posX' || k === 'posY' || k === 'size') { place(); st.testUntil = mono() + TEST_MS; }
+            if (k === 'test') st.testUntil = v ? mono() + TEST_MS : 0;
+            if (k === 'demo') { demo = v === 'on' ? startDemo() : null; if (!demo) { st.fix = null; lastFix = null; } }
+        });
+        if (settings.get('demo') === 'on') demo = startDemo();
+        let last = mono();
+        const tick = () => {
+            const now = mono(), dt = (now - last) / 1000;
+            last = now;
+            if (demo) demoStep(dt);
+            const fresh = st.fix && now - st.fixAt < FIX_STALE_MS;
+            let pos = null;
+            if (fresh) {
+                pos = st.fix;
+                const ahead = Math.min(now - st.fixAt, DR_MAX_MS) / 1000;
+                if (!demo && st.heading != null && st.speed > 3 && ahead > 0) pos = G.move(pos[0], pos[1], st.heading, st.speed / 3.6 * ahead);
+            }
+            st.pos = pos;
+            if (pos && db && db.ready) {
+                const r = db.road(pos[0], pos[1], st.heading);
+                if (r) { st.road = r; st.roadAt = now; }
+                else if (now - st.roadAt > ROAD_HOLD_MS) st.road = null;
+                const types = { stop: settings.get('stop') !== false, give_way: settings.get('give_way') !== false, signals: settings.get('signals') !== false };
+                st.ahead = db.ahead(pos[0], pos[1], st.heading, Number(settings.get('range')) || 250, types);
+            } else { st.road = null; st.ahead = null; }
+
+            let list = [];
+            if (st.testUntil > now) list = [{ kind: 'limit', kmh: 50 }, { kind: 'nopass' }, { kind: 'stop', dist: 120 }];
+            else if (settings.get('enabled') !== false && pos) {
+                if (settings.get('sli') === true && st.road && st.road.limit) list.push({ kind: 'limit', kmh: st.road.limit });
+                if (settings.get('nopass') !== false && st.road && st.road.noPass) list.push({ kind: 'nopass' });
+                if (st.ahead) list.push({ kind: st.ahead.type, dist: st.ahead.dist });
+            }
+            if (settings.get('test') && st.testUntil && st.testUntil <= now) { st.testUntil = 0; }
+            st.shown = list;
+            try { cluster.show(list); } catch (e) { log.warn('cluster: ' + (e.stack || e)); }
+        };
+        setInterval(() => { try { tick(); } catch (e) { log.warn('tick: ' + (e.stack || e)); } }, TICK_MS);
+
+        return { attach(view) {
+            const ui = view.ui;
+            if (view.settingsRow) view.settingsRow({ label: 'Cluster renderer', value: () => cluster.available() ? cluster.state : 'not installed' });
+            ui.onClick('BTN_TEST', () => { st.testUntil = mono() + TEST_MS; });
+            const fmt = (x, n) => (x == null ? '-' : Number(x).toFixed(n));
+            function render() {
+                const now = mono();
+                const cv = view.canvas(W, H).clear('#000000');
+                const L = (label, value, x, y, c) => {
+                    cv.text(label, x, y, 22, '#8c8c8c', { literal: true });
+                    cv.text(String(value), x + 250, y, 24, c || '#ffffff', { literal: true });
+                };
+                cv.text('Driving Assistant', 40, 70, 34, '#ffffff', { literal: true });
+                cv.text(demo ? 'DEMO DRIVE' : '', 400, 70, 22, '#ffb000', { literal: true });
+                let y = 120;
+                const age = st.fix ? Math.round((now - st.fixAt) / 1000) : null;
+                L('Position', st.pos ? fmt(st.pos[0], 5) + ', ' + fmt(st.pos[1], 5) : (st.raw ? 'value without coordinates' : 'waiting (' + st.sub + ')'), 40, y, st.pos ? null : '#ffb000'); y += 40;
+                L('Last fix', age == null ? '-' : age + ' s ago (' + st.fixes + ')', 40, y); y += 40;
+                L('Heading, speed', fmt(st.heading, 0) + '°  ' + fmt(st.speed, 0) + ' km/h', 40, y); y += 40;
+                const r = st.road;
+                L('Road', r ? (r.limit ? r.limit + ' km/h' : 'no limit in map') + (r.noPass ? ', no overtaking' : '') + '  (' + fmt(r.dist, 0) + ' m)' : '-', 40, y); y += 40;
+                L('Ahead', st.ahead ? LABEL[st.ahead.type] + ' in ' + S.distText(st.ahead.dist) : '-', 40, y); y += 40;
+                const ix = db && db.index;
+                L('Map data', ix && ix.region ? ix.region + ', OSM ' + String(ix.osm).slice(0, 10) + ', ' + (ix.tiles || []).length + ' tiles' : 'missing', 40, y, ix && ix.region ? null : '#ff5a14'); y += 40;
+                L('Covered here', st.pos && db ? (db.covers(st.pos[0], st.pos[1]) ? 'yes' : 'no: outside the map data') : '-', 40, y); y += 40;
+                L('Cluster', cluster.available() ? cluster.state : 'Cluster renderer not installed', 40, y, cluster.available() ? null : '#ffb000'); y += 40;
+                cv.text('Map data (c) OpenStreetMap contributors, ODbL', 40, 500, 18, '#555555', { literal: true });
+                // the signs as on the cluster
+                cv.text(st.testUntil > now ? 'On the cluster (test)' : 'On the cluster', 1000, 120, 22, '#8c8c8c', { literal: true });
+                const n = st.shown.length;
+                st.shown.forEach((w, i) => {
+                    const cx = 1270 + (i - (n - 1) / 2) * 150, cy = 240, rr = 58;
+                    if (w.kind === 'limit') S.speedLimit(cv, cx, cy, rr, w.kmh);
+                    else if (w.kind === 'nopass') S.noOvertaking(cv, cx, cy, rr);
+                    else if (w.kind === 'stop') S.stop(cv, cx, cy, rr);
+                    else if (w.kind === 'give_way') S.giveWay(cv, cx, cy, rr);
+                    else if (w.kind === 'signals') S.signals(cv, cx, cy, rr);
+                    if (w.dist != null) cv.text(S.distText(w.dist), cx, cy + 100, 26, '#ffffff', { literal: true, font: 'bold', align: 'center' });
+                });
+                if (!n) cv.text('nothing now', 1270, 250, 24, '#555555', { literal: true, align: 'center' });
+                return ui.image('MAIN_GFX', cv);
+            }
+            view.loop('MAIN', 4, render);
+            render().catch((e) => log.warn('first render: ' + e));
+        } };
+    },
+    async start(ctx) {
+        const engine = ctx.background || await this.background(ctx);
+        engine.attach(ctx);
+    },
+});
