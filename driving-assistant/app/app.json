@@ -2,13 +2,19 @@
   "id": "driving_assistant",
   "title": "Driving Assistant",
   "description": "Road signs on the instrument cluster from OpenStreetMap, offline. Two independent switches: the speed limit in BMW's own SLI circle (for cars without SLI coded), and stop, give way, traffic lights, level crossings and roundabouts ahead with their distance, no overtaking, or a wrong-way warning on motorways, one at a time beside it. Map data: Piemonte. Needs the Cluster renderer tool from the Store",
-  "version": "0.2.2",
+  "version": "0.3.0",
   "vendor": "custom",
   "loggingId": "OAB9",
   "autostart": true,
   "signals": {
-    "de.bmw.infotainment.navigation.navigationstatus.NavigationStatus": {
+    "de.bmw.infotainment.navigation.positioning.Positioning": {
+      "_optional": "the navigation's position; without it the GPS position alone",
+      "_instances": "Main_Instance",
       "currentLocation": "rs"
+    },
+    "de.bmw.infotainment.GPSData": {
+      "_optional": "the GPS position; without it the navigation's position alone",
+      "GPSPositionCAN": "rs"
     },
     "de.bmw.infotainment.vehicle.Vehicle2": {
       "statusCarSpeed2": "rs"

@@ -9,7 +9,7 @@ Road signs on the instrument cluster of a BMW with iDrive 7 (MGU, **ID7 only**),
 
 Needs **Cluster renderer** (Robert Nisipeanu's cluster-render) from the MGU Store: without it nothing is drawn on the cluster.
 
-The position comes from the navigation (`NavigationStatus.currentLocation`); its format is not yet confirmed in a car: the app writes its first values to `position-probe.log` in its data folder (Settings > Diagnostics logs every value). *Demo drive* runs a drive on the map data without a car. If the position stays *waiting (not available)*, the app lists by itself (and **GPS** again) the car's services that may carry it (from the unit's SOME/IP catalog; also written to `gps-sources.log`).
+The position comes from the navigation's positioning (`navigation.positioning.Positioning`, `Main_Instance`, `currentLocation`: degrees, with the car's dead reckoning), else from the GPS receiver on the CAN (`GPSData.GPSPositionCAN`); these interfaces and the CAN conversion were found by [metil31/idrive7-speed-limit-romania](https://github.com/metil31/idrive7-speed-limit-romania). The first values go to `position-probe.log` in the app's data folder (Settings > Diagnostics logs every value). *Demo drive* runs a drive on the map data without a car. If the position stays *waiting*, the app lists by itself (and **GPS** again) the car's services that may carry it (from the unit's SOME/IP catalog; also written to `gps-sources.log`).
 
 ## Map data
 

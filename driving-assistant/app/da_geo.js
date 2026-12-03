@@ -86,4 +86,10 @@ function num(x) {
     return null;
 }
 
-module.exports = { dist, bearing, angleDiff, local, move, findFix, num, RAD };
+/** GPSData's CAN coordinate -> degrees (null: no value). deg = (0.001 * raw - 2147483.648) / 3600. */
+function canDeg(raw) {
+    if (typeof raw !== 'number' || raw >= 4294967293 || raw === 2147483647) return null;
+    return (0.001 * raw - 2147483.648) / 3600;
+}
+
+module.exports = { dist, bearing, angleDiff, local, move, findFix, num, canDeg, RAD };
