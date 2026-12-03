@@ -20,6 +20,14 @@ function poly(n, cx, cy, r, rot) {
     return out;
 }
 
+/** A convex polygon from quads fanned from its first corner: the kit's screen recorder has quad but no convex. */
+function fill(cv, pts, c) {
+    for (let i = 1; i + 1 < pts.length; i += 2) {
+        const d = pts[i + 2] || pts[i + 1];
+        cv.quad([pts[0], pts[i], pts[i + 1], d], c);
+    }
+}
+
 function ring(cv, cx, cy, r, c) {
     cv.circle(cx, cy, r + 3, [0, 0, 0, 160]);     // a dark edge, readable on any cluster colour
     cv.circle(cx, cy, r, RED);
@@ -51,9 +59,9 @@ function noOvertaking(cv, cx, cy, r) {
 }
 
 function stop(cv, cx, cy, r) {
-    cv.convex(poly(8, cx, cy, r + 3, 22.5), [0, 0, 0, 160]);
-    cv.convex(poly(8, cx, cy, r, 22.5), WHITE);
-    cv.convex(poly(8, cx, cy, r * 0.9, 22.5), RED);
+    fill(cv, poly(8, cx, cy, r + 3, 22.5), [0, 0, 0, 160]);
+    fill(cv, poly(8, cx, cy, r, 22.5), WHITE);
+    fill(cv, poly(8, cx, cy, r * 0.9, 22.5), RED);
     let size = r * 0.62;
     while (cv.textWidth('STOP', size, { literal: true, font: 'bold' }) > r * 1.6 && size > 10) size--;
     cv.text('STOP', cx, cy + size * 0.36, size, WHITE, { literal: true, font: 'bold', align: 'center' });
@@ -62,9 +70,9 @@ function stop(cv, cx, cy, r) {
 /** A triangle with rounded look: dark edge, red border, white inside. up: point up (danger), else down (give way). */
 function triangle(cv, cx, cy, r, up) {
     const rot = up ? 0 : 180, oy = up ? r * 0.12 : -r * 0.12;
-    cv.convex(poly(3, cx, cy + oy, r * 1.12 + 4, rot), [0, 0, 0, 160]);
-    cv.convex(poly(3, cx, cy + oy, r * 1.12, rot), RED);
-    cv.convex(poly(3, cx, cy + oy, r * 0.72, rot), WHITE);
+    fill(cv, poly(3, cx, cy + oy, r * 1.12 + 4, rot), [0, 0, 0, 160]);
+    fill(cv, poly(3, cx, cy + oy, r * 1.12, rot), RED);
+    fill(cv, poly(3, cx, cy + oy, r * 0.72, rot), WHITE);
 }
 
 function giveWay(cv, cx, cy, r) { triangle(cv, cx, cy, r, false); }

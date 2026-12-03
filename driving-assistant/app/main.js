@@ -30,6 +30,8 @@ const DR_MAX_MS = 3000;             // dead reckoning past the last fix at most 
 const HEADING_MIN_M = 6;            // a heading from two fixes needs this much movement
 const ROAD_HOLD_MS = 4000;          // a road lost for a moment (junction, GPS jump) keeps its signs this long
 const TEST_MS = 30000;
+const DEF = { x: 600, y: 608, size: 0.6 };   // right of BMW's SLI circle (G-series cluster, 1920 x 720)
+const NUDGE_PX = 8;
 const LABEL = { stop: 'Stop', give_way: 'Give way', signals: 'Traffic lights' };
 
 mgu.run({
@@ -109,7 +111,7 @@ mgu.run({
         };
 
         /* ---------- every tick: where the car is, what's ahead, what the cluster shows ---------- */
-        const place = () => cluster.setPlace({ x: Number(settings.get('posX')) || 600, y: Number(settings.get('posY')) || 608, scale: Number(settings.get('size')) || 0.6 });
+        const place = () => cluster.setPlace({ x: Number(settings.get('posX')) || DEF.x, y: Number(settings.get('posY')) || DEF.y, scale: Number(settings.get('size')) || DEF.size });
         place();
         settings.onChange((k, v) => {
             if (k === 'posX' || k === 'posY' || k === 'size') { place(); st.testUntil = mono() + TEST_MS; }
@@ -155,6 +157,17 @@ mgu.run({
             const ui = view.ui;
             if (view.settingsRow) view.settingsRow({ label: 'Cluster renderer', value: () => cluster.available() ? cluster.state : 'not installed' });
             ui.onClick('BTN_TEST', () => { st.testUntil = mono() + TEST_MS; });
+            // moving the signs from the app's screen, as ETA Bar does: each tap saves the place and shows every sign
+            // for 30 s (settings.onChange above), so you see where they land
+            const num = (k, d) => { const v = Number(settings.get(k)); return isFinite(v) && v > 0 ? v : d; };
+            const nudge = (k, d, lo, hi, def) => settings.set(k, Math.max(lo, Math.min(hi, Math.round((num(k, def) + d) * 100) / 100)));
+            ui.onClick('BTN_UP', () => nudge('posY', -NUDGE_PX, 20, 700, DEF.y));
+            ui.onClick('BTN_DOWN', () => nudge('posY', NUDGE_PX, 20, 700, DEF.y));
+            ui.onClick('BTN_LEFT', () => nudge('posX', -NUDGE_PX, 0, 1900, DEF.x));
+            ui.onClick('BTN_RIGHT', () => nudge('posX', NUDGE_PX, 0, 1900, DEF.x));
+            ui.onClick('BTN_BIGGER', () => settings.set('size', String(Math.min(1.5, Math.round((num('size', DEF.size) + 0.05) * 100) / 100))));
+            ui.onClick('BTN_SMALLER', () => settings.set('size', String(Math.max(0.3, Math.round((num('size', DEF.size) - 0.05) * 100) / 100))));
+            ui.onClick('BTN_RESET', () => { settings.set('posX', DEF.x); settings.set('posY', DEF.y); settings.set('size', String(DEF.size)); });
             const fmt = (x, n) => (x == null ? '-' : Number(x).toFixed(n));
             function render() {
                 const now = mono();
@@ -176,6 +189,7 @@ mgu.run({
                 const ix = db && db.index;
                 L('Map data', ix && ix.region ? ix.region + ', OSM ' + String(ix.osm).slice(0, 10) + ', ' + (ix.tiles || []).length + ' tiles' : 'missing', 40, y, ix && ix.region ? null : '#ff5a14'); y += 40;
                 L('Covered here', st.pos && db ? (db.covers(st.pos[0], st.pos[1]) ? 'yes' : 'no: outside the map data') : '-', 40, y); y += 40;
+                L('Place on cluster', 'x ' + (Number(settings.get('posX')) || DEF.x) + ', y ' + (Number(settings.get('posY')) || DEF.y) + ', size ' + (Number(settings.get('size')) || DEF.size).toFixed(2), 40, y); y += 40;
                 L('Cluster', cluster.available() ? cluster.state : 'Cluster renderer not installed', 40, y, cluster.available() ? null : '#ffb000'); y += 40;
                 cv.text('Map data (c) OpenStreetMap contributors, ODbL', 40, 500, 18, '#555555', { literal: true });
                 // the signs as on the cluster

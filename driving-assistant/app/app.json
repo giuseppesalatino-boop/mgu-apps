@@ -25,6 +25,34 @@
           "Show on cluster (30 s)"
         ],
         [
+          "BTN_UP",
+          "Up"
+        ],
+        [
+          "BTN_DOWN",
+          "Down"
+        ],
+        [
+          "BTN_LEFT",
+          "Left"
+        ],
+        [
+          "BTN_RIGHT",
+          "Right"
+        ],
+        [
+          "BTN_BIGGER",
+          "Bigger"
+        ],
+        [
+          "BTN_SMALLER",
+          "Smaller"
+        ],
+        [
+          "BTN_RESET",
+          "Reset place"
+        ],
+        [
           "BTN_SETTINGS",
           "Settings"
         ]
