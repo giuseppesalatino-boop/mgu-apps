@@ -8,6 +8,7 @@ Apps for the BMW iDrive 7 (MGU) head unit by [giuseppesalatino-boop](https://git
 | **ECU Live Data** | [`ecu-live-data/`](ecu-live-data) | Live engine data from the DDE (diesel) or DME (petrol), CSV logs, road dyno and drag timer, read-only. A fork of [boostline-idrive](https://github.com/clucraft/boostline-idrive) (MIT) |
 | **DPF Monitoring** | [`dpf-monitoring/`](dpf-monitoring) | The diesel particulate filter in the iDrive 7 look: soot and ash load, regenerations, differential pressure and exhaust temperatures from the DDE, read-only. [sas46's DPF Monitor](https://github.com/sas46/idrive7_dpf_app) (MIT) |
 | **Driving Assistant** | [`driving-assistant/`](driving-assistant) | Road signs on the instrument cluster from OpenStreetMap, offline (ID7): the speed limit in the cluster's SLI circle for cars without SLI, and stop, give way, traffic lights, level crossings, roundabouts ahead (with their distance), no overtaking and a wrong-way warning on motorways beside it. Map data: Piemonte. Needs the Store's Cluster renderer |
+| **Cockpit+** | [`cockpit-plus/`](cockpit-plus) | The CarPlay / Android Auto map on the instrument cluster (FullView, center or stock), GPU speedometer, BC cards (media, trip, tyres, charging) and an enhanced HUD, read-only. Italian / English edition of [Hyperionism's Cockpit+](https://github.com/Hyperionism/idrive7-cockpit-plus) (GPL-3.0). Needs cluster-render 2.9.9 and waze-on-cluster 2.9.5 (see its README) |
 
 ## Install from the MGU Store
 
@@ -33,9 +34,10 @@ true-time/            True Time: app/, tools/ (setup, emu, build-car), test/, RE
 ecu-live-data/        ECU Live Data: app/, core/, emu/, tools/, test/, README
 dpf-monitoring/       DPF Monitoring: app/, tools/ (setup, emu, build-car), README
 driving-assistant/    Driving Assistant: app/ (with osm/, the map data), tools/ (extract-osm, setup, emu, build-car), test/, README
+cockpit-plus/         Cockpit+: apps/id7_cockpit_plus, tools/cockpit-fullview (its companion tool), its own kit in vendor/, test/, bench/, README
 ```
 
-Each app is worked on from its own folder, as before: `cd true-time` (or `ecu-live-data`, `dpf-monitoring`, `driving-assistant`), then `npm install` (ECU Live Data only), `npm run emu`, `npm test`, `npm run build:car`. See each app's README.
+Each app is worked on from its own folder, as before: `cd true-time` (or `ecu-live-data`, `dpf-monitoring`, `driving-assistant`), then `npm install` (ECU Live Data only), `npm run emu`, `npm test`, `npm run build:car`. See each app's README. Cockpit+ keeps its own build and tests (`cd cockpit-plus`, `npm run build:stub`, `npm test`): see its README.
 
 **No BMW software in this repository.** BMW's oap-sdk, built car packages (`.mgu`, `dist/`) and BMW's DME data (`bmw-dme-data.json`) are never committed (see `.gitignore`).
 
@@ -53,4 +55,4 @@ Each app is worked on from its own folder, as before: `cd true-time` (or `ecu-li
 
 ## Licence
 
-MIT ([LICENSE](LICENSE)). Each app keeps its own LICENSE in its folder (ECU Live Data keeps Boostline's original copyright); the vendored kit and Boostline keep theirs. Driving Assistant's map data is (c) OpenStreetMap contributors, ODbL 1.0 (`driving-assistant/app/osm/LICENSE`). Not affiliated with or endorsed by BMW. All trademarks belong to their owners.
+MIT ([LICENSE](LICENSE)). Each app keeps its own LICENSE in its folder (ECU Live Data keeps Boostline's original copyright); the vendored kit and Boostline keep theirs. Cockpit+ is GPL-3.0-only (`cockpit-plus/LICENSE`), with its kit (MIT) and its other parts under their own licences. Driving Assistant's map data is (c) OpenStreetMap contributors, ODbL 1.0 (`driving-assistant/app/osm/LICENSE`). Not affiliated with or endorsed by BMW. All trademarks belong to their owners.
