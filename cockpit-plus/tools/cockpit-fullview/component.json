@@ -1,21 +1,253 @@
 {
   "id": "cockpit-fullview",
   "kind": "tool",
-  "version": "1.1.0",
+  "version": "1.2.0",
+  "license": "GPL-3.0-or-later",
   "title": "Cockpit+ FullView Companion",
-  "description": "Configures waze-on-cluster for pure 1632x720 FullView CarPlay/AMAP/Baidu map projection alongside Cockpit+ by disabling overlapping C++ speed/guidance/trip pods cleanly and reversibly",
-  "author": "Hyperionism",
-  "mguHmi": ["ID7"],
+  "description": "Runs the FullView (1632x720) builds of cluster-render and waze-on-cluster for Cockpit+ next to the stock tools, which stay installed, and sets waze-on-cluster up for FullView. Removing it brings back the stock programs at the next head-unit start.",
+  "author": "Hyperionism, giuseppesalatino-boop",
+  "mguHmi": [
+    "ID7"
+  ],
   "uninstallable": true,
+  "requires": {
+    "cluster-render": "0.8.23",
+    "waze-on-cluster": "0.14.28"
+  },
   "files": [
     {
       "path": "cockpit_fullview.js",
-      "mode": "0755",
-      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+      "from": "files/cockpit_fullview.js",
+      "mode": "0755"
+    },
+    {
+      "path": "cluster-render",
+      "from": "files/cluster-render",
+      "mode": "0755"
+    },
+    {
+      "path": "cluster-render-idrive7",
+      "from": "files/cluster-render-idrive7",
+      "mode": "0755"
+    },
+    {
+      "path": "cluster-render-idrive8",
+      "from": "files/cluster-render-idrive8",
+      "mode": "0755"
+    },
+    {
+      "path": "cluster-render.conf",
+      "from": "files/cluster-render.conf",
+      "mode": "0644"
+    },
+    {
+      "path": "waze-on-cluster",
+      "from": "files/waze-on-cluster",
+      "mode": "0755"
+    },
+    {
+      "path": "woc-aa-relays",
+      "from": "files/woc-aa-relays",
+      "mode": "0755"
+    },
+    {
+      "path": "waze-on-cluster.conf",
+      "from": "files/waze-on-cluster.conf",
+      "mode": "0644"
+    },
+    {
+      "path": "carplay_patch.js",
+      "from": "files/carplay_patch.js",
+      "mode": "0644"
+    },
+    {
+      "path": "carplay_locate.js",
+      "from": "files/carplay_locate.js",
+      "mode": "0644"
+    },
+    {
+      "path": "aapd_patch.js",
+      "from": "files/aapd_patch.js",
+      "mode": "0644"
+    },
+    {
+      "path": "aapd_locate.js",
+      "from": "files/aapd_locate.js",
+      "mode": "0644"
+    },
+    {
+      "path": "x86_flow.js",
+      "from": "files/x86_flow.js",
+      "mode": "0644"
+    },
+    {
+      "path": "aapd_conf.js",
+      "from": "files/aapd_conf.js",
+      "mode": "0644"
+    },
+    {
+      "path": "coding.js",
+      "from": "files/coding.js",
+      "mode": "0644"
+    },
+    {
+      "path": "patchd.js",
+      "from": "files/patchd.js",
+      "mode": "0644"
+    },
+    {
+      "path": "recovery.js",
+      "from": "files/recovery.js",
+      "mode": "0644"
+    },
+    {
+      "path": "inmem.js",
+      "from": "files/inmem.js",
+      "mode": "0644"
+    },
+    {
+      "path": "libwocpatch.so",
+      "from": "files/libwocpatch.so",
+      "mode": "0644"
+    },
+    {
+      "path": "patch_record.js",
+      "from": "files/patch_record.js",
+      "mode": "0644"
+    },
+    {
+      "path": "file_mode.js",
+      "from": "files/file_mode.js",
+      "mode": "0644"
+    },
+    {
+      "path": "remount_lock.js",
+      "from": "files/remount_lock.js",
+      "mode": "0644"
+    },
+    {
+      "path": "recmgr_list.js",
+      "from": "files/recmgr_list.js",
+      "mode": "0644"
+    },
+    {
+      "path": "head_unit.js",
+      "from": "files/head_unit.js",
+      "mode": "0644"
+    },
+    {
+      "path": "boot_id.js",
+      "from": "files/boot_id.js",
+      "mode": "0644"
+    },
+    {
+      "path": "shutdown_mark.sh",
+      "from": "files/shutdown_mark.sh",
+      "mode": "0755"
+    },
+    {
+      "path": "woc-patch.sh",
+      "from": "files/woc-patch.sh",
+      "mode": "0755"
+    },
+    {
+      "path": "dlt_capture.js",
+      "from": "files/dlt_capture.js",
+      "mode": "0644"
+    },
+    {
+      "path": "journal_keep.js",
+      "from": "files/journal_keep.js",
+      "mode": "0644"
+    },
+    {
+      "path": "logs.js",
+      "from": "files/logs.js",
+      "mode": "0644"
+    },
+    {
+      "path": "logs_fw.js",
+      "from": "files/logs_fw.js",
+      "mode": "0644"
+    },
+    {
+      "path": "logs_extra.js",
+      "from": "files/logs_extra.js",
+      "mode": "0644"
+    },
+    {
+      "path": "wifi_band.js",
+      "from": "files/wifi_band.js",
+      "mode": "0644"
+    },
+    {
+      "path": "group_dir.js",
+      "from": "files/group_dir.js",
+      "mode": "0644"
+    },
+    {
+      "path": "collect-logs.sh",
+      "from": "files/collect-logs.sh",
+      "mode": "0755"
+    },
+    {
+      "path": "LICENSE-cluster-render",
+      "from": "files/LICENSE-cluster-render",
+      "mode": "0644"
+    },
+    {
+      "path": "LICENSE-cluster-render-MPL-2.0",
+      "from": "files/LICENSE-cluster-render-MPL-2.0",
+      "mode": "0644"
+    },
+    {
+      "path": "LICENSE-waze-on-cluster",
+      "from": "files/LICENSE-waze-on-cluster",
+      "mode": "0644"
     }
   ],
   "units": [],
+  "dropins": [
+    {
+      "unit": "cluster-render.service",
+      "name": "50-cockpit-fullview.conf",
+      "from": "dropins/cluster-render.service.d/50-cockpit-fullview.conf"
+    },
+    {
+      "unit": "waze-on-cluster.service",
+      "name": "50-cockpit-fullview.conf",
+      "from": "dropins/waze-on-cluster.service.d/50-cockpit-fullview.conf"
+    },
+    {
+      "unit": "waze-on-cluster-patchd.service",
+      "name": "50-cockpit-fullview.conf",
+      "from": "dropins/waze-on-cluster-patchd.service.d/50-cockpit-fullview.conf"
+    },
+    {
+      "unit": "waze-on-cluster-boot.service",
+      "name": "50-cockpit-fullview.conf",
+      "from": "dropins/waze-on-cluster-boot.service.d/50-cockpit-fullview.conf"
+    },
+    {
+      "unit": "waze-on-cluster-aa-boot.service",
+      "name": "50-cockpit-fullview.conf",
+      "from": "dropins/waze-on-cluster-aa-boot.service.d/50-cockpit-fullview.conf"
+    },
+    {
+      "unit": "waze-on-cluster-recovery.service",
+      "name": "50-cockpit-fullview.conf",
+      "from": "dropins/waze-on-cluster-recovery.service.d/50-cockpit-fullview.conf"
+    }
+  ],
   "restart": [],
-  "activate": ["node", "cockpit_fullview.js", "activate"],
-  "deactivate": ["node", "cockpit_fullview.js", "deactivate"]
+  "activate": [
+    "node",
+    "cockpit_fullview.js",
+    "activate"
+  ],
+  "deactivate": [
+    "node",
+    "cockpit_fullview.js",
+    "deactivate"
+  ]
 }
