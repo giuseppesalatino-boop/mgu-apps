@@ -92,6 +92,48 @@
         ],
         "output": "vendor/idrive7-apps/dist/{id}@{version}.tgz"
       }
+    },
+    {
+      "id": "cockpit-fullview",
+      "kind": "tool",
+      "path": "cockpit-plus/tools/cockpit-fullview",
+      "title": "Cockpit+ FullView Companion",
+      "description": "Companion tool of Cockpit+: reversibly repairs conflicting cluster-render.local.conf overrides and disables overlapping native pods",
+      "mguHmi": [
+        "ID7"
+      ]
+    },
+    {
+      "id": "id7_cockpit_plus",
+      "kind": "app",
+      "path": "cockpit-plus/apps/id7_cockpit_plus",
+      "title": "Cockpit+",
+      "description": "CarPlay / Android Auto map on the instrument cluster (FullView, center or stock), GPU speedometer, BC cards (media, trip, tyres, charging) and enhanced HUD, read-only. Italian / English. Needs cluster-render 2.9.9 and waze-on-cluster 2.9.5",
+      "mguHmi": [
+        "ID7"
+      ],
+      "icon": "icon.png",
+      "requires": {
+        "cluster-render": "2.9.9",
+        "waze-on-cluster": "2.9.5",
+        "cockpit-fullview": "1.1.0"
+      },
+      "build": {
+        "python": "cockpit-plus/vendor/cauliflowermossgrape-idrive7-apps/kit/tools/build.py",
+        "args": [
+          "--app-root",
+          "cockpit-plus",
+          "--language",
+          "it",
+          "--omit-sdk",
+          "id7_cockpit_plus"
+        ],
+        "shared": [
+          "cockpit-plus/vendor/cauliflowermossgrape-idrive7-apps",
+          "cockpit-plus/LICENSE"
+        ],
+        "output": "cockpit-plus/dist/id7_cockpit_plus@{version}.tgz"
+      }
     }
   ]
 }
