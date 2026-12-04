@@ -94,6 +94,36 @@
       }
     },
     {
+      "id": "cluster-render",
+      "kind": "tool",
+      "path": "cockpit-plus/deps/cluster-render",
+      "title": "Cluster renderer",
+      "description": "Draws the apps' layers on the instrument cluster and the HUD (Hyperionism's 2.9.9 build for Cockpit+ FullView)",
+      "requires": {
+        "mgu-deploy": "0.4.0"
+      },
+      "uninstallable": true,
+      "mguHmi": [
+        "ID7",
+        "ID8"
+      ]
+    },
+    {
+      "id": "waze-on-cluster",
+      "kind": "tool",
+      "path": "cockpit-plus/deps/waze-on-cluster",
+      "title": "Maps on cluster",
+      "description": "Runs the CarPlay / Android Auto map on the cluster in the background (Hyperionism's 2.9.5 FullView build for Cockpit+)",
+      "requires": {
+        "mgu-deploy": "0.7.17",
+        "cluster-render": "2.9.9"
+      },
+      "uninstallable": true,
+      "mguHmi": [
+        "ID7"
+      ]
+    },
+    {
       "id": "cockpit-fullview",
       "kind": "tool",
       "path": "cockpit-plus/tools/cockpit-fullview",

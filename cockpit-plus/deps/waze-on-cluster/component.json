@@ -1,0 +1,318 @@
+{
+  "id": "waze-on-cluster",
+  "kind": "tool",
+  "version": "2.9.5",
+  "title": "Maps on cluster",
+  "description": "Runs the cluster map in the background. It is installed with the Maps on cluster app, which you use to control it.",
+  "files": [
+    {
+      "path": "waze-on-cluster",
+      "mode": "0755",
+      "sha256": "abdb7a9395ad37834d01c1fb57563f7e3fc17cd7c5801312b37c25e76a1cc601",
+      "from": "files/waze-on-cluster"
+    },
+    {
+      "path": "waze-on-cluster.conf",
+      "mode": "0644",
+      "sha256": "92715afe494021ef4b0b9bc54c7b237753a7b9fe4dbfe5e213edd4a9f843a0fe",
+      "from": "files/waze-on-cluster.conf"
+    },
+    {
+      "path": "carplay_patch.js",
+      "mode": "0644",
+      "sha256": "32fdb31d0dce31a55457998478bf306504b680f1023d00a198033569e857722b",
+      "from": "files/carplay_patch.js"
+    },
+    {
+      "path": "carplay_locate.js",
+      "mode": "0644",
+      "sha256": "1dd532de33e72af854fb353f793fb1f41a8a95bdb91f12eb032b673b87d9d303",
+      "from": "files/carplay_locate.js"
+    },
+    {
+      "path": "aapd_patch.js",
+      "mode": "0644",
+      "sha256": "99df206197f741304569e9f3c9125f4720800ca523544e0246829e31d8c83cf4",
+      "from": "files/aapd_patch.js"
+    },
+    {
+      "path": "aapd_locate.js",
+      "mode": "0644",
+      "sha256": "9f6a71b80fa900aedc2cafc5cb44cb86feac0d39178841367815bcaffbd6feaf",
+      "from": "files/aapd_locate.js"
+    },
+    {
+      "path": "x86_flow.js",
+      "mode": "0644",
+      "sha256": "31ef0d1d7963f2f7de5d0417f6d79abe0be62db2802e7e5fbf6c6fe6f70132d1",
+      "from": "files/x86_flow.js"
+    },
+    {
+      "path": "aapd_conf.js",
+      "mode": "0644",
+      "sha256": "a4f7de3b7b47de0830c47be1f5be29b388d44a1dce3499845a9fa944ca9dc2d8",
+      "from": "files/aapd_conf.js"
+    },
+    {
+      "path": "patchd.js",
+      "mode": "0644",
+      "sha256": "ce35d78c9caafa0a499365286d287c2b3be79fac57f7bc26bf6a6db5b97ef743",
+      "from": "files/patchd.js"
+    },
+    {
+      "path": "recovery.js",
+      "mode": "0644",
+      "sha256": "bb2f09d2fb85363738398aa574cafa02138e64e56dfbdcce319da0d882a8deca",
+      "from": "files/recovery.js"
+    },
+    {
+      "path": "inmem.js",
+      "mode": "0644",
+      "sha256": "4020e2cd469b5e3ce34431cb07da1a371aa7987cd1964cfd231034a575d83b68",
+      "from": "files/inmem.js"
+    },
+    {
+      "path": "libwocpatch.so",
+      "mode": "0644",
+      "sha256": "7a17aa5ae0892c570b1d66dafcc7969d617f5e702034e66e810247377cea865e",
+      "from": "files/libwocpatch.so"
+    },
+    {
+      "path": "patch_record.js",
+      "mode": "0644",
+      "sha256": "6dea15b4c388b56ab3c540380e7ad459113847042f4b11848cd17ce7b9443cb4",
+      "from": "files/patch_record.js"
+    },
+    {
+      "path": "file_mode.js",
+      "mode": "0644",
+      "sha256": "3141b9e61bd98f3c2d3b0aa3dfbe3fac7f92a95c2e49828063f2db9327467716",
+      "from": "files/file_mode.js"
+    },
+    {
+      "path": "remount_lock.js",
+      "mode": "0644",
+      "sha256": "3b149a4d2845d88c2c5529235a69a32360ec27cd69f9be8c859cabdca0f8bf0f",
+      "from": "files/remount_lock.js"
+    },
+    {
+      "path": "recmgr_list.js",
+      "mode": "0644",
+      "sha256": "22eb46ce703589131c9236563e238dae8ee75c23164ee0bee099a3c2af6100ef",
+      "from": "files/recmgr_list.js"
+    },
+    {
+      "path": "head_unit.js",
+      "mode": "0644",
+      "sha256": "d8bcf679a4786ac81031252deea68d4da0c6bad16d1e99aab8981497a1bd975f",
+      "from": "files/head_unit.js"
+    },
+    {
+      "path": "boot_id.js",
+      "mode": "0644",
+      "sha256": "046b24b939aa831947b2523688e3dc87b0e692d715a1eac150f8bd8760d006ba",
+      "from": "files/boot_id.js"
+    },
+    {
+      "path": "shutdown_mark.sh",
+      "mode": "0755",
+      "sha256": "ddf7dc96334d023eb35efb29e0861e9dd19bd7de7e63cd4694ccacded4a5a858",
+      "from": "files/shutdown_mark.sh"
+    },
+    {
+      "path": "woc-patch.sh",
+      "mode": "0755",
+      "sha256": "9e6e0e5f6590e9b7251edae7e77779a3d44a0c1ffd525230e9100d13f2e3d14e",
+      "from": "files/woc-patch.sh"
+    },
+    {
+      "path": "dlt_capture.js",
+      "mode": "0644",
+      "sha256": "7fe01f77e30a46b62248fa77a468983f813aaef6c53512a8651f6954674cd0b8",
+      "from": "files/dlt_capture.js"
+    },
+    {
+      "path": "journal_keep.js",
+      "mode": "0644",
+      "sha256": "126595e9c95f825c71ad3e2db02921c3b105f34b2906867bda45e942f9ad83cb",
+      "from": "files/journal_keep.js"
+    },
+    {
+      "path": "logs.js",
+      "mode": "0644",
+      "sha256": "a21db02222e14907bf916cf77729b77234ae805047f94e820fd761c2111f5988",
+      "from": "files/logs.js"
+    },
+    {
+      "path": "logs_fw.js",
+      "mode": "0644",
+      "sha256": "9cc11611449ad4ba6a7176a6e04fa8a53c0b9e0ce2f0b6dfa62c10c6a158b813",
+      "from": "files/logs_fw.js"
+    },
+    {
+      "path": "logs_extra.js",
+      "mode": "0644",
+      "sha256": "3fac56b916d5500c62637f26e201c1112b31b2a913ee2a25342fb5f998c5bd4c",
+      "from": "files/logs_extra.js"
+    },
+    {
+      "path": "wifi_band.js",
+      "mode": "0644",
+      "sha256": "8e35a71ddda94834a7cc62c0c9d3dd4613f204adfb60482cc648b89746e5daa0",
+      "from": "files/wifi_band.js"
+    },
+    {
+      "path": "group_dir.js",
+      "mode": "0644",
+      "sha256": "06e1fa946670bfd4969a595a4ed217ceda69836612bfbc618dfee4e457a7a9a2",
+      "from": "files/group_dir.js"
+    },
+    {
+      "path": "collect-logs.sh",
+      "mode": "0755",
+      "sha256": "b462b70d8457b33a0e4057d4c2dcaf377b190dfc6b9b14c57f2d9311d1893a9b",
+      "from": "files/collect-logs.sh"
+    },
+    {
+      "path": "LICENSE",
+      "mode": "0644",
+      "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+      "from": "files/LICENSE"
+    }
+  ],
+  "units": [
+    {
+      "name": "waze-on-cluster.socket",
+      "from": "units/waze-on-cluster.socket"
+    },
+    {
+      "name": "waze-on-cluster.service",
+      "from": "units/waze-on-cluster.service"
+    },
+    {
+      "name": "waze-on-cluster-patchd.service",
+      "from": "units/waze-on-cluster-patchd.service"
+    },
+    {
+      "name": "waze-on-cluster-boot.service",
+      "runsInSafeMode": true,
+      "from": "units/waze-on-cluster-boot.service"
+    },
+    {
+      "name": "waze-on-cluster-aa-boot.service",
+      "runsInSafeMode": true,
+      "from": "units/waze-on-cluster-aa-boot.service"
+    },
+    {
+      "name": "waze-on-cluster-recovery.service",
+      "runsInSafeMode": true,
+      "from": "units/waze-on-cluster-recovery.service"
+    },
+    {
+      "name": "waze-on-cluster-journal.service",
+      "from": "units/waze-on-cluster-journal.service"
+    },
+    {
+      "name": "waze-on-cluster-journal.timer",
+      "from": "units/waze-on-cluster-journal.timer"
+    },
+    {
+      "name": "waze-on-cluster-logs.socket",
+      "from": "units/waze-on-cluster-logs.socket"
+    },
+    {
+      "name": "waze-on-cluster-logs.service",
+      "from": "units/waze-on-cluster-logs.service"
+    },
+    {
+      "name": "waze-on-cluster-logs-fw.service",
+      "from": "units/waze-on-cluster-logs-fw.service"
+    }
+  ],
+  "enable": [
+    {
+      "unit": "waze-on-cluster.socket",
+      "target": "sockets.target"
+    },
+    {
+      "unit": "waze-on-cluster.service",
+      "target": "multi-user.target"
+    },
+    {
+      "unit": "waze-on-cluster-patchd.service",
+      "target": "multi-user.target"
+    },
+    {
+      "unit": "waze-on-cluster-boot.service",
+      "target": "multi-user.target"
+    },
+    {
+      "unit": "waze-on-cluster-aa-boot.service",
+      "target": "multi-user.target"
+    },
+    {
+      "unit": "waze-on-cluster-recovery.service",
+      "target": "multi-user.target"
+    },
+    {
+      "unit": "waze-on-cluster-journal.timer",
+      "target": "timers.target"
+    },
+    {
+      "unit": "waze-on-cluster-logs.socket",
+      "target": "sockets.target"
+    }
+  ],
+  "recmgr": [
+    "carplay",
+    "aapd",
+    "waze-on-cluster",
+    "waze-on-cluster-patchd",
+    "waze-on-cluster-boot",
+    "waze-on-cluster-aa-boot",
+    "waze-on-cluster-recovery",
+    "waze-on-cluster-capture",
+    "waze-on-cluster-journal",
+    "waze-on-cluster-logs",
+    "waze-on-cluster-logs-fw"
+  ],
+  "restart": [
+    "waze-on-cluster.service",
+    "waze-on-cluster-patchd.service",
+    "waze-on-cluster-recovery.service",
+    "waze-on-cluster-journal.service"
+  ],
+  "dropins": [
+    {
+      "unit": "var-opt-ro.service",
+      "name": "50-waze-on-cluster.conf",
+      "from": "dropins/var-opt-ro.service.d/50-waze-on-cluster.conf"
+    },
+    {
+      "unit": "carplay.service",
+      "name": "50-waze-on-cluster.conf",
+      "from": "dropins/carplay.service.d/50-waze-on-cluster.conf"
+    },
+    {
+      "unit": "aapd.service",
+      "name": "50-waze-on-cluster.conf",
+      "from": "dropins/aapd.service.d/50-waze-on-cluster.conf"
+    }
+  ],
+  "mguHmi": [
+    "ID7"
+  ],
+  "crashNames": [
+    "aapd"
+  ],
+  "activate": [
+    "node",
+    "patchd.js",
+    "activate"
+  ],
+  "deactivate": [
+    "node",
+    "patchd.js",
+    "deactivate"
+  ]
+}

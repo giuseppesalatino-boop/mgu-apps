@@ -56,7 +56,7 @@ Cockpit+ porta la mappa di **CarPlay / Android Auto** sul quadro strumenti KOMBI
 Cockpit+ è nella stessa sorgente delle altre app della raccolta (`giuseppesalatino-boop/mgu-apps`): installa **Cockpit+**.
 
 > [!IMPORTANT]
-> Cockpit+ richiede **`cluster-render` 2.9.9** e **`waze-on-cluster` 2.9.5**. Sono le versioni modificate da Hyperionism per la FullView e non si trovano in questa raccolta. Se lo Store non le trova nelle sorgenti che hai, aggiungi anche la sorgente **Releases** `Hyperionism/idrive7-cockpit-plus`, che le pubblica. Quella sorgente elenca anche il suo Cockpit+ (in cinese): installa quello di questa raccolta.
+> Cockpit+ richiede **`cluster-render` 2.9.9** e **`waze-on-cluster` 2.9.5**, le versioni modificate da Hyperionism per la FullView. Sono incluse in questa raccolta ([`deps/`](deps)) e lo Store le installa da solo insieme a Cockpit+. Se uno dei due è già installato da un'altra sorgente, lo Store lo segna come bloccato: rimuovilo dallo Store, oppure disattiva quella sorgente, e reinstalla Cockpit+.
 >
 > Per gestire la proiezione di CarPlay / Android Auto installa anche **Maps on cluster** (`robertn_waze_cluster`). Il companion **`cockpit-fullview`** si installa da solo.
 >
@@ -112,7 +112,7 @@ Cockpit+ puts the **CarPlay / Android Auto** map on the KOMBI4 instrument cluste
 Cockpit+ is in the same source as the other apps of the collection (`giuseppesalatino-boop/mgu-apps`): install **Cockpit+**.
 
 > [!IMPORTANT]
-> Cockpit+ needs **`cluster-render` 2.9.9** and **`waze-on-cluster` 2.9.5**. These are Hyperionism's FullView builds and are not part of this collection. If the Store can't find them in your sources, also add the **Releases** source `Hyperionism/idrive7-cockpit-plus`, which publishes them. That source also lists its own Cockpit+ (in Chinese): install the one from this collection.
+> Cockpit+ needs **`cluster-render` 2.9.9** and **`waze-on-cluster` 2.9.5**, Hyperionism's FullView builds. They are included in this collection ([`deps/`](deps)) and the Store installs them by itself with Cockpit+. If either is already installed from another source, the Store shows it as blocked: remove it in the Store, or turn off that source, and install Cockpit+ again.
 >
 > To manage CarPlay / Android Auto projection, also install **Maps on cluster** (`robertn_waze_cluster`). The **`cockpit-fullview`** companion installs by itself.
 >
