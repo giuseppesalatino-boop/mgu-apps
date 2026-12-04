@@ -160,9 +160,9 @@ function testActivateNoOpWhenWazeAbsent() {
 
 function testAppRequiresAndSchema2Catalog() {
   const appJson = JSON.parse(fs.readFileSync(path.join(ROOT, 'apps', 'id7_cockpit_plus', 'app.json'), 'utf8'));
-  assert.strictEqual(appJson.requires['cluster-render'], '2.9.9');
-  assert.strictEqual(appJson.requires['waze-on-cluster'], '2.9.5');
-  assert.strictEqual(appJson.requires['cockpit-fullview'], '1.1.0');
+  assert.strictEqual(appJson.requires['cluster-render'], '0.8.23');
+  assert.strictEqual(appJson.requires['waze-on-cluster'], '0.14.28');
+  assert.strictEqual(appJson.requires['cockpit-fullview'], '1.2.0');
 
   const dryRes = childProcess.execFileSync(
     process.execPath,
@@ -696,6 +696,60 @@ function testSimplifiedChineseLocaleAndPackage() {
   assert.ok(litPx > 200, 'HUD Chinese road name must produce visible glyphs (got ' + litPx + ' px)');
 }
 
+/* cockpit-fullview 1.2.0: the FullView builds next to the stock tools. Every
+ * file and drop-in of component.json is in the folder (the Store packs it from
+ * "from"), and the drop-ins run only files the tool installs. */
+function testShadowToolManifest() {
+  const toolDir = path.join(ROOT, 'tools', 'cockpit-fullview');
+  const comp = JSON.parse(fs.readFileSync(path.join(toolDir, 'component.json'), 'utf8'));
+  assert.strictEqual(comp.version, '1.2.0');
+  assert.deepStrictEqual(comp.requires, { 'cluster-render': '0.8.23', 'waze-on-cluster': '0.14.28' });
+  const names = new Set();
+  for (const f of comp.files) {
+    assert.ok(f.from && fs.statSync(path.join(toolDir, f.from)).isFile(), 'missing payload for ' + f.path);
+    assert.ok(f.path.indexOf('/') < 0, 'flat path: ' + f.path);
+    assert.ok(!names.has(f.path), 'duplicate ' + f.path);
+    names.add(f.path);
+  }
+  for (const need of ['cluster-render', 'cluster-render-idrive7', 'cluster-render-idrive8', 'cluster-render.conf', 'waze-on-cluster',
+    'waze-on-cluster.conf', 'patchd.js', 'carplay_locate.js', 'carplay_patch.js', 'recovery.js', 'inmem.js', 'libwocpatch.so', 'woc-aa-relays']) {
+    assert.ok(names.has(need), 'cockpit-fullview must ship ' + need);
+  }
+  assert.ok(/^\s*tex_size\s*=\s*1632x720\b/m.test(fs.readFileSync(path.join(toolDir, 'files', 'waze-on-cluster.conf'), 'utf8')));
+  assert.ok(fs.readFileSync(path.join(toolDir, 'files', 'patchd.js'), 'utf8').includes('COCKPIT_FULLVIEW_RES'));
+  const units = [];
+  for (const d of comp.dropins) {
+    const text = fs.readFileSync(path.join(toolDir, d.from), 'utf8');
+    assert.strictEqual(d.from, 'dropins/' + d.unit + '.d/' + d.name);
+    const starts = text.split(/\r?\n/).filter((l) => /^ExecStart=/.test(l));
+    assert.strictEqual(starts[0], 'ExecStart=', d.unit + ': the stock ExecStart must be cleared first');
+    assert.strictEqual(starts.length, 2, d.unit);
+    for (const m of starts[1].matchAll(/\/var\/opt\/([a-z-]+)\/current\/([^\s]+)/g)) {
+      assert.strictEqual(m[1], 'cockpit-fullview', d.unit + ' must run its own copy');
+      assert.ok(names.has(m[2]), d.unit + ' runs ' + m[2] + ', which the tool does not install');
+    }
+    units.push(d.unit);
+  }
+  assert.deepStrictEqual(units.sort(), ['cluster-render.service', 'waze-on-cluster-aa-boot.service', 'waze-on-cluster-boot.service',
+    'waze-on-cluster-patchd.service', 'waze-on-cluster-recovery.service', 'waze-on-cluster.service']);
+
+  // the restart a change needs, on the hooks' last line
+  const tmp = mkTempDir();
+  const env = Object.assign({}, process.env, { COCKPIT_WOC_DIR: path.join(tmp, 'woc'), COCKPIT_CR_DIR: path.join(tmp, 'cr'), COCKPIT_SKIP_SYSTEMCTL: '1' });
+  for (const cmd of ['activate', 'deactivate']) {
+    const out = childProcess.execFileSync(process.execPath, [path.join(toolDir, 'files', 'cockpit_fullview.js'), cmd], { env, encoding: 'utf8' });
+    const last = JSON.parse(out.trim().split('\n').pop());
+    assert.ok(typeof last.reboot === 'string' && last.reboot.length > 0, cmd + ' must ask for a head-unit restart');
+  }
+  fs.rmSync(tmp, { recursive: true, force: true });
+
+  // the collection lists no copy of the stock tools any more
+  const mguRepo = JSON.parse(fs.readFileSync(path.join(ROOT, '..', 'mgu-repo.json'), 'utf8'));
+  const ids = mguRepo.components.map((c) => c.id);
+  assert.ok(ids.indexOf('cluster-render') < 0 && ids.indexOf('waze-on-cluster') < 0);
+  assert.ok(ids.indexOf('cockpit-fullview') >= 0);
+}
+
 function main() {
   const tests = [
     testBuildCockpitProfileDisablesPodsOnly,
@@ -705,6 +759,7 @@ function main() {
     testOverlayRendererFullviewMapHost,
     testClusterWidgetPlateToggles,
     testAppRequiresAndSchema2Catalog,
+    testShadowToolManifest,
     testFullviewUpstreamPatcherAndExtraCatalog,
     testSimplifiedChineseLocaleAndPackage
   ];

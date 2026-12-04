@@ -55,14 +55,35 @@ Cockpit+ porta la mappa di **CarPlay / Android Auto** sul quadro strumenti KOMBI
 
 Cockpit+ è nella stessa sorgente delle altre app della raccolta (`giuseppesalatino-boop/mgu-apps`): installa **Cockpit+**.
 
-> [!IMPORTANT]
-> Cockpit+ richiede **`cluster-render` 2.9.9** e **`waze-on-cluster` 2.9.5**, le versioni modificate da Hyperionism per la FullView. Sono incluse in questa raccolta ([`deps/`](deps)) e lo Store le installa da solo insieme a Cockpit+. Se uno dei due è già installato da un'altra sorgente, lo Store lo segna come bloccato: rimuovilo dallo Store, oppure disattiva quella sorgente, e reinstalla Cockpit+.
->
-> Per gestire la proiezione di CarPlay / Android Auto installa anche **Maps on cluster** (`robertn_waze_cluster`). Il companion **`cockpit-fullview`** si installa da solo.
->
-> Dopo l'installazione, riavvia l'iDrive una volta (tieni premuta la manopola del volume per circa 30 secondi). Non disinstallare mai `mgu-store` e `mgu-deploy`.
+Cockpit+ usa **Cluster renderer** (`cluster-render`) e **Maps on cluster** (`waze-on-cluster`) dello Store, dalla sorgente `robertnisipeanu/idrive-apps`: lo Store li installa da solo, se mancano. **Non serve disinstallarli.**
 
-Driving Assistant usa anch'esso `cluster-render`: con la versione 2.9.9 di Hyperionism va provato sull'auto.
+> [!IMPORTANT]
+> Dopo l'installazione **riavvia l'iDrive una volta** (tieni premuta la manopola del volume per circa 30 secondi): la mappa FullView parte dal riavvio successivo. Lo Store lo segnala con un riavvio in sospeso.
+>
+> Per gestire la proiezione di CarPlay / Android Auto installa anche l'app **Maps on cluster** (`robertn_waze_cluster`). Non disinstallare mai `mgu-store` e `mgu-deploy`.
+
+### Come funziona la FullView (`cockpit-fullview`)
+
+La mappa FullView (1632x720 con i bordi sfumati) ha bisogno di una versione modificata di `cluster-render` e di `waze-on-cluster`. Il tool **`cockpit-fullview`**, che lo Store installa insieme a Cockpit+, contiene queste versioni, compilate dagli stessi sorgenti dello Store (`cluster-render` 0.8.23, `waze-on-cluster` 0.14.28) con in più la patch FullView di Hyperionism. Le versioni originali **restano installate**:
+
+- `cockpit-fullview` mette i suoi programmi in `/var/opt/cockpit-fullview/` e aggiunge un drop-in systemd ai servizi `cluster-render` e `waze-on-cluster` (anche patchd, boot e recovery), che fa partire la sua copia al posto di quella originale;
+- configurazioni, stato e log restano quelli dei tool originali (`/var/opt/cluster-render`, `/var/opt/waze-on-cluster`);
+- **rimuovendo `cockpit-fullview`** dallo Store, i drop-in spariscono e dal riavvio successivo tornano i programmi originali.
+
+Da sapere:
+
+- Finché `cockpit-fullview` è installato, un aggiornamento di `cluster-render` o `waze-on-cluster` dallo Store si installa, ma i servizi continuano a usare la copia di Cockpit+ finché Cockpit+ non la aggiorna. Se un aggiornamento dello Store ti serve subito, rimuovi `cockpit-fullview`: Cockpit+ resta, senza FullView.
+- L'app Maps on cluster può segnalare la patch di CarPlay come **"Update needed"** (aggiornamento necessario), perché non conosce la risoluzione 1632x720. Non serve fare niente; se premi **Patch**, la patch viene rifatta uguale.
+- Driving Assistant usa anch'esso `cluster-render`: con la versione FullView va provato sull'auto.
+
+### Codice sorgente dei programmi FullView
+
+I programmi in [`tools/cockpit-fullview/files`](tools/cockpit-fullview/files) sono software libero (`cluster-render`: servizio GPL-3.0-or-later, client MPL-2.0; `waze-on-cluster`: GPL-3.0-or-later; licenze nella stessa cartella). Il sorgente corrispondente è:
+
+1. [`robertnisipeanu/idrive-apps`](https://github.com/robertnisipeanu/idrive-apps) al commit `aad627b0f4eb2e185971cb8d7adbf7e6b1021a1e`;
+2. con la patch [`native/fullview-patch.js`](native/fullview-patch.js) (`node native/fullview-patch.js --idrive-apps <checkout>`);
+3. compilato con `make target` in `native/cluster-render` e `native/waze-on-cluster` (Docker, Ubuntu 18.04);
+4. copiato nel tool con `node native/pack-fullview-tool.js --idrive-apps <checkout>`.
 
 ---
 
@@ -111,14 +132,35 @@ Cockpit+ puts the **CarPlay / Android Auto** map on the KOMBI4 instrument cluste
 
 Cockpit+ is in the same source as the other apps of the collection (`giuseppesalatino-boop/mgu-apps`): install **Cockpit+**.
 
-> [!IMPORTANT]
-> Cockpit+ needs **`cluster-render` 2.9.9** and **`waze-on-cluster` 2.9.5**, Hyperionism's FullView builds. They are included in this collection ([`deps/`](deps)) and the Store installs them by itself with Cockpit+. If either is already installed from another source, the Store shows it as blocked: remove it in the Store, or turn off that source, and install Cockpit+ again.
->
-> To manage CarPlay / Android Auto projection, also install **Maps on cluster** (`robertn_waze_cluster`). The **`cockpit-fullview`** companion installs by itself.
->
-> After installing, reboot the iDrive once (hold the volume knob for about 30 seconds). Never uninstall `mgu-store` or `mgu-deploy`.
+Cockpit+ uses the Store's **Cluster renderer** (`cluster-render`) and **Maps on cluster** (`waze-on-cluster`), from the `robertnisipeanu/idrive-apps` source: the Store installs them by itself if they are missing. **You don't need to uninstall them.**
 
-Driving Assistant also uses `cluster-render`: try it on the car with Hyperionism's 2.9.9.
+> [!IMPORTANT]
+> After installing, **reboot the iDrive once** (hold the volume knob for about 30 seconds): the FullView map starts from the next start. The Store shows it as a pending restart.
+>
+> To manage CarPlay / Android Auto projection, also install the **Maps on cluster** app (`robertn_waze_cluster`). Never uninstall `mgu-store` or `mgu-deploy`.
+
+### How FullView works (`cockpit-fullview`)
+
+The FullView map (1632x720 with feathered edges) needs a modified `cluster-render` and `waze-on-cluster`. The **`cockpit-fullview`** tool, which the Store installs with Cockpit+, holds those builds. They are built from the same source as the Store's (`cluster-render` 0.8.23, `waze-on-cluster` 0.14.28), plus Hyperionism's FullView patch. The stock tools **stay installed**:
+
+- `cockpit-fullview` puts its programs in `/var/opt/cockpit-fullview/`. It also adds a systemd drop-in to the `cluster-render` and `waze-on-cluster` services (patchd, boot and recovery too), which starts its copy in place of the stock one.
+- The settings, state and logs stay the stock tools' own (`/var/opt/cluster-render`, `/var/opt/waze-on-cluster`).
+- **When you remove `cockpit-fullview`** in the Store, the drop-ins go, and the stock programs run again from the next start.
+
+Good to know:
+
+- While `cockpit-fullview` is installed, a Store update of `cluster-render` or `waze-on-cluster` installs, but the services keep running Cockpit+'s copy until Cockpit+ updates it. If you need a Store update right away, remove `cockpit-fullview`: Cockpit+ stays, without FullView.
+- The Maps on cluster app may show the CarPlay patch as **"Update needed"**, because it doesn't know the 1632x720 size. Nothing needs doing. If you press **Patch**, it applies the same patch again.
+- Driving Assistant also uses `cluster-render`: try it on the car with the FullView build.
+
+### Source code of the FullView programs
+
+The programs in [`tools/cockpit-fullview/files`](tools/cockpit-fullview/files) are free software (`cluster-render`: service GPL-3.0-or-later, client MPL-2.0; `waze-on-cluster`: GPL-3.0-or-later; the licences are in the same folder). Their corresponding source is:
+
+1. [`robertnisipeanu/idrive-apps`](https://github.com/robertnisipeanu/idrive-apps) at commit `aad627b0f4eb2e185971cb8d7adbf7e6b1021a1e`;
+2. with the patch [`native/fullview-patch.js`](native/fullview-patch.js) (`node native/fullview-patch.js --idrive-apps <checkout>`);
+3. built with `make target` in `native/cluster-render` and `native/waze-on-cluster` (Docker, Ubuntu 18.04);
+4. copied into the tool with `node native/pack-fullview-tool.js --idrive-apps <checkout>`.
 
 ---
 

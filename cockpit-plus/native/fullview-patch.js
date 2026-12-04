@@ -15,7 +15,7 @@ const path = require('path');
 
 const UPSTREAM_PINS = {
   idriveAppsRepo: 'robertnisipeanu/idrive-apps',
-  idriveAppsCommit: '9da968c8644ef4f6bcce174b0836f9f24d8db7fb',
+  idriveAppsCommit: 'aad627b0f4eb2e185971cb8d7adbf7e6b1021a1e',
   mguStoreRepo: 'robertnisipeanu/mgu-store',
   mguStoreCommit: '37702a880f1ed5fd346f4c944127fb276920be9c',
   clusterRenderVersion: '2.9.9',
@@ -657,13 +657,12 @@ function patchIdriveApps(rootDir) {
   if (patchd.indexOf('COCKPIT_FULLVIEW_RES') === -1) {
     patchd = replaceExactOrThrow(
       patchd,
-      'function planArgs(panel, mode, unproven) {',
+      (patchd.indexOf('function planArgs(panel, mode, unproven) {') !== -1 ? 'function planArgs(panel, mode, unproven) {' : 'function planArgs(panel, mode) {'),
       [
         'function cockpitFullviewResArgs() {',
         '    try {',
-        "        var cf = fs.existsSync('/var/opt/waze-on-cluster/current/waze-on-cluster.conf')",
-        "            ? '/var/opt/waze-on-cluster/current/waze-on-cluster.conf'",
-        "            : '/var/opt/waze-on-cluster/waze-on-cluster.conf';",
+        "        var cf = [path.join(__dirname, 'waze-on-cluster.conf'), '/var/opt/waze-on-cluster/current/waze-on-cluster.conf',",
+        "            '/var/opt/waze-on-cluster/waze-on-cluster.conf'].filter(function (f) { return fs.existsSync(f); })[0];",
         "        if (fs.existsSync(cf) && /^\\s*tex_size\\s*=\\s*1632x720\\b/m.test(fs.readFileSync(cf, 'utf8'))) {",
         "            return ['--res', '1632x720', '--safe', '840x570+396+40'];",
         '        }',
@@ -671,22 +670,45 @@ function patchIdriveApps(rootDir) {
         '    return [];',
         '}',
         '/* COCKPIT_FULLVIEW_RES */',
-        'function planArgs(panel, mode, unproven) {'
+        (patchd.indexOf('function planArgs(panel, mode, unproven) {') !== -1 ? 'function planArgs(panel, mode, unproven) {' : 'function planArgs(panel, mode) {')
       ].join('\n'),
       'patch/patchd.js'
     );
-    patchd = replaceExactOrThrow(
-      patchd,
-      "    var args = ['--panel', panel, '--coding', CODING].concat(unproven ? ['--unproven'] : []);",
-      "    var args = ['--panel', panel, '--coding', CODING].concat(unproven ? ['--unproven'] : []).concat(panel === 'high' ? cockpitFullviewResArgs() : []);",
-      'patch/patchd.js args'
-    );
+    if (patchd.indexOf("    var args = ['--panel', panel, '--coding', CODING].concat(unproven ? ['--unproven'] : []);") !== -1) {
+      patchd = replaceExactOrThrow(
+        patchd,
+        "    var args = ['--panel', panel, '--coding', CODING].concat(unproven ? ['--unproven'] : []);",
+        "    var args = ['--panel', panel, '--coding', CODING].concat(unproven ? ['--unproven'] : []).concat(panel === 'high' ? cockpitFullviewResArgs() : []);",
+        'patch/patchd.js args'
+      );
+    } else {
+      // idrive-apps after 2026-11-25 (waze-on-cluster 0.14.16+): planArgs(panel, mode)
+      patchd = replaceExactOrThrow(
+        patchd,
+        "    var args = ['--panel', panel, '--coding', CODING];",
+        "    var args = ['--panel', panel, '--coding', CODING].concat(panel === 'high' ? cockpitFullviewResArgs() : []);",
+        'patch/patchd.js args'
+      );
+    }
     if (patchd.indexOf('var keep = rec && rec.enabled === true && Array.isArray(rec.args) && rec.args.length ? rec.args : null;') !== -1) {
       patchd = replaceExactOrThrow(
         patchd,
         'var keep = rec && rec.enabled === true && Array.isArray(rec.args) && rec.args.length ? rec.args : null;',
-        "var keep = rec && rec.enabled === true && Array.isArray(rec.args) && rec.args.length ? rec.args.map(function (a) { return a === '690x490+380+110' ? '840x570+396+40' : a; }) : null;",
+        "var keep = rec && rec.enabled === true && Array.isArray(rec.args) && rec.args.length ? cockpitKeepArgs(rec.args.map(function (a) { return a === '690x490+380+110' ? '840x570+396+40' : a; })) : null;",
         'patch/patchd.js keep migration'
+      );
+      // a plan kept from before FullView (high panel, no --res) is planned again at the FullView size
+      patchd = replaceExactOrThrow(
+        patchd,
+        '/* COCKPIT_FULLVIEW_RES */',
+        [
+          'function cockpitKeepArgs(args) {',
+          "    var high = args.indexOf('--panel') >= 0 && args[args.indexOf('--panel') + 1] === 'high';",
+          "    return high && args.indexOf('--res') < 0 ? args.concat(cockpitFullviewResArgs()) : args;",
+          '}',
+          '/* COCKPIT_FULLVIEW_RES */'
+        ].join('\n'),
+        'patch/patchd.js keep args'
       );
     }
     fs.writeFileSync(patchdPath, patchd, 'utf8');
@@ -706,9 +728,8 @@ function patchIdriveApps(rootDir) {
           'var COCKPIT_MAP_ONLY_SHOWUI = (function () {',
           '    try {',
           "        var _fs = require('fs');",
-          "        var cf = _fs.existsSync('/var/opt/waze-on-cluster/current/waze-on-cluster.conf')",
-          "            ? '/var/opt/waze-on-cluster/current/waze-on-cluster.conf'",
-          "            : '/var/opt/waze-on-cluster/waze-on-cluster.conf';",
+          "        var cf = [require('path').join(__dirname, 'waze-on-cluster.conf'), '/var/opt/waze-on-cluster/current/waze-on-cluster.conf',",
+          "            '/var/opt/waze-on-cluster/waze-on-cluster.conf'].filter(function (f) { return _fs.existsSync(f); })[0];",
           "        return _fs.existsSync(cf) && /^\\s*tex_size\\s*=\\s*1632x720\\b/m.test(_fs.readFileSync(cf, 'utf8'));",
           '    } catch (e) { return false; }',
           '})();',

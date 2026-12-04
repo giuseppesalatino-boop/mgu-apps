@@ -453,6 +453,10 @@ function main() {
   if (cmd === 'activate') res = activate();
   else if (cmd === 'deactivate') res = deactivate();
   else throw new Error('Unknown command: ' + cmd);
+  // The drop-ins of this tool (or their removal) take effect at the units' next start.
+  res.reboot = cmd === 'activate'
+    ? 'cluster-render and waze-on-cluster run the FullView build from the next head-unit start'
+    : 'the stock cluster-render and waze-on-cluster run again from the next head-unit start';
   process.stdout.write(JSON.stringify(res) + '\n');
 }
 
