@@ -1,7 +1,7 @@
 {
   "id": "cockpit-fullview",
   "kind": "tool",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "license": "GPL-3.0-or-later",
   "title": "Cockpit+ FullView Companion",
   "description": "Runs the FullView (1632x720) builds of cluster-render and waze-on-cluster for Cockpit+ next to the stock tools, which stay installed, and sets waze-on-cluster up for FullView. Removing it brings back the stock programs at the next head-unit start.",

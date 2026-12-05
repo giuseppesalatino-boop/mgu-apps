@@ -121,7 +121,7 @@
       "requires": {
         "cluster-render": "0.8.23",
         "waze-on-cluster": "0.14.28",
-        "cockpit-fullview": "1.2.0"
+        "cockpit-fullview": "1.2.1"
       },
       "build": {
         "python": "cockpit-plus/vendor/cauliflowermossgrape-idrive7-apps/kit/tools/build.py",
