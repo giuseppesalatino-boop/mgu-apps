@@ -160,9 +160,9 @@ function testActivateNoOpWhenWazeAbsent() {
 
 function testAppRequiresAndSchema2Catalog() {
   const appJson = JSON.parse(fs.readFileSync(path.join(ROOT, 'apps', 'id7_cockpit_plus', 'app.json'), 'utf8'));
-  assert.strictEqual(appJson.requires['cluster-render'], '2.9.9');
-  assert.strictEqual(appJson.requires['waze-on-cluster'], '2.9.5');
-  assert.strictEqual(appJson.requires['cockpit-fullview'], '1.1.0');
+  assert.strictEqual(appJson.requires['cluster-render'], '0.8.23');
+  assert.strictEqual(appJson.requires['waze-on-cluster'], '0.14.28');
+  assert.strictEqual(appJson.requires['cockpit-fullview'], '1.2.1');
 
   const dryRes = childProcess.execFileSync(
     process.execPath,
@@ -294,8 +294,17 @@ function testFullviewUpstreamPatcherAndExtraCatalog() {
     '                    ed = VideoEdge();',
     '                if (static_cast<VideoLayer *>(e.layer.get())->set_edge(ed, edge_fx_[0], edge_fx_[1])) {',
     'if (!h.shown || !h.edge.on() || x0 < h.rect.x',
-    'return lh && lh->host.edge.on() ? clamped(lh->host.edge) : VideoEdge();'
+    'return lh && lh->host.edge.on() ? clamped(lh->host.edge) : VideoEdge();',
+    '            if (e.composited) {',
+    '                if (t.composite)',
+    '                    t.composite->arrange_source(t.arr.order[pos], drawn, order);',
+    '        if (e.composited && t.composite)',
+    '            t.composite->arrange_source(t.arr.order[pos], drawn, order);',
+    '        else'
   ].join('\n'), 'utf8');
+  // The composite's view shaders, as cluster-render 2.9.9 has them (src/video_composite.cpp).
+  fs.writeFileSync(path.join(crDir, 'src', 'video_composite.cpp'), "#include \"video_composite.h\"\n#include \"yuv_atlas.h\"\n\nconst char *const kAtlasViewFragmentShader = R\"(#version 100\nprecision highp float;\nuniform sampler2D u_image;\nuniform vec2 u_size;\nuniform vec4 u_view;\nuniform float u_opacity;\nvarying vec2 v_uv;\nvoid main() {\n    vec2 l = u_view.xy + v_uv * u_view.zw;\n    vec2 inv = 1.0 / vec2(u_size.x, u_size.y * 1.5);\n    vec2 c = clamp(vec2(l.x * 0.5 + 0.25, l.y * 0.5), u_view.xy * 0.5 + 0.5, (u_view.xy + u_view.zw) * 0.5 - 0.5);\n    float cx = c.x * inv.x;\n    float cy = (u_size.y + c.y) * inv.y;\n    float y = texture2D(u_image, vec2(l.x * inv.x, clamp(l.y, u_view.y + 0.5, u_view.y + u_view.w - 0.5) * inv.y)).r;\n    float u = texture2D(u_image, vec2(cx, cy)).r - 128.0 / 255.0;\n    float v = texture2D(u_image, vec2(0.5 + cx, cy)).r - 128.0 / 255.0;\n    vec3 rgb = vec3(y + 1.402 * v, y - 0.344136 * u - 0.714136 * v, y + 1.772 * u);\n    gl_FragColor = vec4(clamp(rgb, 0.0, 1.0), u_opacity);\n})\";\n\n/* block_pack.cpp's shader over the part u_view of the canvas. */\nconst char *const kBlockViewFragmentShader = R\"(#version 100\nprecision highp float;\nuniform sampler2D u_image;\nuniform vec2 u_size;\nuniform vec4 u_view;\nuniform float u_opacity;\nvarying vec2 v_uv;\nfloat byte_of(float s) { return floor(s * 255.0 + 0.5); }\nvec3 rgb565(float lo, float hi) {\n    float r = floor(hi * 0.125);\n    float g_hi = hi - r * 8.0;\n    float g_lo = floor(lo * 0.03125);\n    float b = lo - g_lo * 32.0;\n    float g = g_hi * 8.0 + g_lo;\n    return vec3(r * (1.0 / 31.0), g * (1.0 / 63.0), b * (1.0 / 31.0));\n}\nvoid main() {\n    vec2 p = clamp(floor(u_view.xy + v_uv * u_view.zw), u_view.xy, u_view.xy + u_view.zw - 1.0);\n    vec2 blk = floor(p * 0.25);\n    vec2 q = p - blk * 4.0;\n    vec2 inv_tex = vec2(2.0, 4.0) / u_size;\n    float ty = (blk.y + 0.5) * inv_tex.y;\n    vec4 e = texture2D(u_image, vec2((blk.x * 2.0 + 0.5) * inv_tex.x, ty));\n    vec4 s = texture2D(u_image, vec2((blk.x * 2.0 + 1.5) * inv_tex.x, ty));\n    vec3 c0 = rgb565(byte_of(e.r), byte_of(e.g));\n    vec3 c1 = rgb565(byte_of(e.b), byte_of(e.a));\n    float row = byte_of(q.y < 1.0 ? s.r : q.y < 2.0 ? s.g : q.y < 3.0 ? s.b : s.a);\n    float mul = q.x < 1.0 ? 1.0 : q.x < 2.0 ? 0.25 : q.x < 3.0 ? 0.0625 : 0.015625;\n    float shifted = floor(row * mul);\n    float sel = shifted - floor(shifted * 0.25) * 4.0;\n    float w = sel < 0.5 ? 0.0 : sel < 1.5 ? 1.0 : sel < 2.5 ? (1.0 / 3.0) : (2.0 / 3.0);\n    gl_FragColor = vec4(mix(c0, c1, w), u_opacity);\n})\";\n\n    q = g->quad(blocks ? block_effect_ : atlas_effect_, r);\n    if (s.block_quad)\n        g_->uniform(s.block_quad, \"u_view\", view, 4);\n}\n    if ( !g_ || !drawn_ || !opaque_ || !s->showing || !s->drawn || !s->placed.w || opacity * fade < 1.0f)\n", 'utf8');
+  fs.writeFileSync(path.join(crDir, 'src', 'video_composite.h'), "extern const char *const kBlockViewFragmentShader;\n    void arrange_source(uint32_t id, bool drawn, int32_t order);\n        int atlas_quad = 0, block_quad = 0;\n", 'utf8');
   fs.writeFileSync(path.join(crDir, 'src', 'server.cpp'), [
     '{"host_edge", "1"},',
     '    static const char *const edge_keys[] = {"edge_top", "edge_bottom", "edge_fade", "edge_dim", "edge_blur"};',
@@ -356,6 +365,19 @@ function testFullviewUpstreamPatcherAndExtraCatalog() {
   assert.ok(fs.readFileSync(path.join(crDir, 'src', 'compositor.cpp'), 'utf8').includes('Compositor::mask_effects()'));
   assert.ok(fs.readFileSync(path.join(crDir, 'src', 'compositor.cpp'), 'utf8').includes('h.edge.any()'));
   assert.ok(fs.readFileSync(path.join(crDir, 'src', 'server.cpp'), 'utf8').includes('"host_mask"'));
+  const vcOut = fs.readFileSync(path.join(crDir, 'src', 'video_composite.cpp'), 'utf8');
+  const shaderOf = (name) => vcOut.slice(vcOut.indexOf('const char *const ' + name + ' = R"('), vcOut.indexOf('})";', vcOut.indexOf('const char *const ' + name + ' = R"(')));
+  const atlasView = shaderOf('kMaskAtlasViewFragmentShader');
+  const blockView = shaderOf('kMaskBlockViewFragmentShader');
+  assert.ok(atlasView.includes('uniform vec4 u_view;') && atlasView.includes('uniform vec4 u_mask;') && atlasView.includes('dot(rgb, vec3(0.299') &&
+    atlasView.includes('gl_FragColor = vec4(clamp(rgb, 0.0, 1.0), u_opacity * ma);') && atlasView.includes('ax < 620.0 - fPx * 1.4'));
+  assert.ok(blockView.includes('vec3 c = mix(c0, c1, w);') && blockView.includes('dot(c, vec3(0.299') && blockView.includes('gl_FragColor = vec4(c, u_opacity * ma);'));
+  assert.ok(shaderOf('kAtlasViewFragmentShader').includes('gl_FragColor = vec4(clamp(rgb, 0.0, 1.0), u_opacity);'), 'the stock view shaders stay');
+  assert.ok(vcOut.includes('CompositeVideo::set_source_mask(') && vcOut.includes('s.masked ? s.mask_fx[0] : atlas_effect_') && vcOut.includes('!s->placed.w || s->masked ||'));
+  assert.ok(fs.readFileSync(path.join(crDir, 'src', 'video_composite.h'), 'utf8').includes('bool set_source_mask('));
+  const compOut = fs.readFileSync(path.join(crDir, 'src', 'compositor.cpp'), 'utf8');
+  assert.ok(compOut.includes('kMaskAtlasViewFragmentShader') && compOut.split('composite_mask((int)ti, t, t.arr.order[pos], e);').length === 3);
+  assert.ok(fs.readFileSync(path.join(crDir, 'src', 'compositor.h'), 'utf8').includes('composite_mask_fx_[2]'));
   assert.strictEqual(JSON.parse(fs.readFileSync(path.join(crDir, 'component.json'), 'utf8')).uninstallable, true);
   assert.strictEqual(JSON.parse(fs.readFileSync(path.join(wocDir, 'component.json'), 'utf8')).uninstallable, true);
   assert.strictEqual(JSON.parse(fs.readFileSync(path.join(wocAppDir, 'package', 'package.json'), 'utf8')).version, '0.6.17');
@@ -696,6 +718,66 @@ function testSimplifiedChineseLocaleAndPackage() {
   assert.ok(litPx > 200, 'HUD Chinese road name must produce visible glyphs (got ' + litPx + ' px)');
 }
 
+/* cockpit-fullview 1.2.1: the FullView builds next to the stock tools. Every
+ * file and drop-in of component.json is in the folder (the Store packs it from
+ * "from"), and the drop-ins run only files the tool installs. */
+function testShadowToolManifest() {
+  const toolDir = path.join(ROOT, 'tools', 'cockpit-fullview');
+  const comp = JSON.parse(fs.readFileSync(path.join(toolDir, 'component.json'), 'utf8'));
+  assert.strictEqual(comp.version, '1.2.1');
+  assert.deepStrictEqual(comp.requires, { 'cluster-render': '0.8.23', 'waze-on-cluster': '0.14.28' });
+  const names = new Set();
+  for (const f of comp.files) {
+    assert.ok(f.from && fs.statSync(path.join(toolDir, f.from)).isFile(), 'missing payload for ' + f.path);
+    assert.ok(f.path.indexOf('/') < 0, 'flat path: ' + f.path);
+    assert.ok(!names.has(f.path), 'duplicate ' + f.path);
+    names.add(f.path);
+  }
+  for (const need of ['cluster-render', 'cluster-render-idrive7', 'cluster-render-idrive8', 'cluster-render.conf', 'waze-on-cluster',
+    'waze-on-cluster.conf', 'patchd.js', 'carplay_locate.js', 'carplay_patch.js', 'recovery.js', 'inmem.js', 'libwocpatch.so', 'woc-aa-relays']) {
+    assert.ok(names.has(need), 'cockpit-fullview must ship ' + need);
+  }
+  assert.ok(/^\s*tex_size\s*=\s*1632x720\b/m.test(fs.readFileSync(path.join(toolDir, 'files', 'waze-on-cluster.conf'), 'utf8')));
+  assert.ok(fs.readFileSync(path.join(toolDir, 'files', 'patchd.js'), 'utf8').includes('COCKPIT_FULLVIEW_RES'));
+  // 1.2.1: the host mask also on videos drawn through a composite (more than 2 videos on the cluster).
+  for (const bin of ['cluster-render-idrive7', 'cluster-render-idrive8']) {
+    const text = fs.readFileSync(path.join(toolDir, 'files', bin)).toString('latin1');
+    assert.ok(text.includes('uniform vec4 u_view;\nuniform float u_opacity;\nuniform vec4 u_mask;'), bin + ': masked view shaders');
+  }
+  assert.ok(fs.readFileSync(path.join(__dirname, '..', 'native', 'fullview-patch.js'), 'utf8').includes('function patchCompositeMask('));
+  const units = [];
+  for (const d of comp.dropins) {
+    const text = fs.readFileSync(path.join(toolDir, d.from), 'utf8');
+    assert.strictEqual(d.from, 'dropins/' + d.unit + '.d/' + d.name);
+    const starts = text.split(/\r?\n/).filter((l) => /^ExecStart=/.test(l));
+    assert.strictEqual(starts[0], 'ExecStart=', d.unit + ': the stock ExecStart must be cleared first');
+    assert.strictEqual(starts.length, 2, d.unit);
+    for (const m of starts[1].matchAll(/\/var\/opt\/([a-z-]+)\/current\/([^\s]+)/g)) {
+      assert.strictEqual(m[1], 'cockpit-fullview', d.unit + ' must run its own copy');
+      assert.ok(names.has(m[2]), d.unit + ' runs ' + m[2] + ', which the tool does not install');
+    }
+    units.push(d.unit);
+  }
+  assert.deepStrictEqual(units.sort(), ['cluster-render.service', 'waze-on-cluster-aa-boot.service', 'waze-on-cluster-boot.service',
+    'waze-on-cluster-patchd.service', 'waze-on-cluster-recovery.service', 'waze-on-cluster.service']);
+
+  // the restart a change needs, on the hooks' last line
+  const tmp = mkTempDir();
+  const env = Object.assign({}, process.env, { COCKPIT_WOC_DIR: path.join(tmp, 'woc'), COCKPIT_CR_DIR: path.join(tmp, 'cr'), COCKPIT_SKIP_SYSTEMCTL: '1' });
+  for (const cmd of ['activate', 'deactivate']) {
+    const out = childProcess.execFileSync(process.execPath, [path.join(toolDir, 'files', 'cockpit_fullview.js'), cmd], { env, encoding: 'utf8' });
+    const last = JSON.parse(out.trim().split('\n').pop());
+    assert.ok(typeof last.reboot === 'string' && last.reboot.length > 0, cmd + ' must ask for a head-unit restart');
+  }
+  fs.rmSync(tmp, { recursive: true, force: true });
+
+  // the collection lists no copy of the stock tools any more
+  const mguRepo = JSON.parse(fs.readFileSync(path.join(ROOT, '..', 'mgu-repo.json'), 'utf8'));
+  const ids = mguRepo.components.map((c) => c.id);
+  assert.ok(ids.indexOf('cluster-render') < 0 && ids.indexOf('waze-on-cluster') < 0);
+  assert.ok(ids.indexOf('cockpit-fullview') >= 0);
+}
+
 function main() {
   const tests = [
     testBuildCockpitProfileDisablesPodsOnly,
@@ -705,6 +787,7 @@ function main() {
     testOverlayRendererFullviewMapHost,
     testClusterWidgetPlateToggles,
     testAppRequiresAndSchema2Catalog,
+    testShadowToolManifest,
     testFullviewUpstreamPatcherAndExtraCatalog,
     testSimplifiedChineseLocaleAndPackage
   ];

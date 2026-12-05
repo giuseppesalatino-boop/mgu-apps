@@ -15,7 +15,7 @@ const path = require('path');
 
 const UPSTREAM_PINS = {
   idriveAppsRepo: 'robertnisipeanu/idrive-apps',
-  idriveAppsCommit: '9da968c8644ef4f6bcce174b0836f9f24d8db7fb',
+  idriveAppsCommit: 'aad627b0f4eb2e185971cb8d7adbf7e6b1021a1e',
   mguStoreRepo: 'robertnisipeanu/mgu-store',
   mguStoreCommit: '37702a880f1ed5fd346f4c944127fb276920be9c',
   clusterRenderVersion: '2.9.9',
@@ -574,6 +574,249 @@ function patchHostVideoMask(crDir) {
   }
 }
 
+// The mask for host videos drawn through a composite. Past CompositorLimits.videos
+// (2 video buffers per display), cluster-render draws composable videos from one
+// canvas with the view shaders of video_composite.cpp, which have no mask: the
+// FullView map then showed as a full rectangle over the dials. Each source of a
+// composite now takes its host's mask_mode / mask_feather, with masked variants
+// of the view shaders compiled together with the host mask shaders.
+//
+// La maschera per i video ospitati disegnati tramite un composito. Oltre
+// CompositorLimits.videos (2 buffer video per display), cluster-render disegna i
+// video componibili da un'unica tela con gli shader "view" di video_composite.cpp,
+// che non hanno maschera: la mappa FullView usciva come rettangolo pieno sui
+// quadranti. Ora ogni sorgente del composito prende mask_mode / mask_feather del
+// suo host, con varianti mascherate degli shader "view" compilate insieme agli
+// shader della maschera degli host.
+function maskViewShaders() {
+  const atlasMask = MASK_VIDEO_SHADERS_CPP.slice(
+    MASK_VIDEO_SHADERS_CPP.indexOf('    float ma = 1.0;'),
+    MASK_VIDEO_SHADERS_CPP.indexOf('    gl_FragColor = vec4(clamp(rgb, 0.0, 1.0), u_opacity * ma);')
+  );
+  const blockMask = atlasMask.replace('float luma = dot(rgb, ', 'float luma = dot(c, ');
+  const smin = [
+    'float smin_m(float a, float b, float k) {',
+    '    float h = clamp(0.5 + 0.5 * (b - a) / k, 0.0, 1.0);',
+    '    return mix(b, a, h) - k * h * (1.0 - h);',
+    '}'
+  ].join('\n');
+  const uniforms = 'uniform float u_opacity;\nuniform vec4 u_mask;\nuniform vec2 u_mask_sz;\nvarying vec2 v_uv;';
+  return { atlasMask, blockMask, smin, uniforms };
+}
+
+function patchCompositeMask(crDir) {
+  const src = path.join(crDir, 'src');
+  const vcPath = path.join(src, 'video_composite.cpp');
+  let vc = fs.readFileSync(vcPath, 'utf8');
+  if (vc.indexOf('kMaskAtlasViewFragmentShader') !== -1) return;
+  const m = maskViewShaders();
+
+  // 1. src/video_composite.cpp: masked view shaders, built from the stock ones.
+  const atlasStart = vc.indexOf('const char *const kAtlasViewFragmentShader = R"(');
+  const atlasEnd = vc.indexOf('})";', atlasStart) + 4;
+  const blockStart = vc.indexOf('const char *const kBlockViewFragmentShader = R"(');
+  const blockEnd = vc.indexOf('})";', blockStart) + 4;
+  if (atlasStart < 0 || blockStart < 0 || blockStart < atlasEnd) throw new Error('src/video_composite.cpp view shaders not found');
+  const withMask = (text, name, colorLine, colorDecl, colorExpr, mask, label) => {
+    let t = text.replace('const char *const ' + name.replace('Mask', '') + ' = R"(', 'const char *const ' + name + ' = R"(');
+    t = replaceExactOrThrow(t, 'uniform float u_opacity;\nvarying vec2 v_uv;', m.uniforms + '\n' + m.smin, label + ' uniforms');
+    t = replaceExactOrThrow(t, colorLine, colorDecl + mask + '    gl_FragColor = vec4(' + colorExpr + ', u_opacity * ma);', label + ' color');
+    return t;
+  };
+  const atlasMasked = withMask(vc.slice(atlasStart, atlasEnd), 'kMaskAtlasViewFragmentShader',
+    '    gl_FragColor = vec4(clamp(rgb, 0.0, 1.0), u_opacity);', '', 'clamp(rgb, 0.0, 1.0)', m.atlasMask, 'atlas view mask');
+  const blockMasked = withMask(vc.slice(blockStart, blockEnd), 'kMaskBlockViewFragmentShader',
+    '    gl_FragColor = vec4(mix(c0, c1, w), u_opacity);', '    vec3 c = mix(c0, c1, w);\n', 'c', m.blockMask, 'block view mask');
+  vc = vc.slice(0, blockEnd) + '\n\n/* COCKPIT_COMPOSITE_MASK: the view shaders with the host mask (video_layer.cpp). */\n' +
+    atlasMasked + '\n\n' + blockMasked + vc.slice(blockEnd);
+
+  vc = replaceExactOrThrow(vc,
+    '    q = g->quad(blocks ? block_effect_ : atlas_effect_, r);',
+    [
+      '    if (!lazy_block)',
+      '        s.masked = s.mask_mode && s.mask_fx[0] && s.mask_fx[1];',
+      '    q = g->quad(blocks ? (s.masked ? s.mask_fx[1] : block_effect_) : (s.masked ? s.mask_fx[0] : atlas_effect_), r);'
+    ].join('\n'),
+    'src/video_composite.cpp make_quad effect');
+  vc = replaceExactOrThrow(vc,
+    [
+      '    if (s.block_quad)',
+      '        g_->uniform(s.block_quad, "u_view", view, 4);',
+      '}'
+    ].join('\n'),
+    [
+      '    if (s.block_quad)',
+      '        g_->uniform(s.block_quad, "u_view", view, 4);',
+      '    if (!s.masked)',
+      '        return;',
+      '    /* The mask is drawn in the target\'s pixels: the quad\'s rect on it. */',
+      '    const Rect q = s.placed.w ? s.placed : clip_;',
+      '    const float mask[4] = {(float)s.mask_mode, (float)s.mask_feather, (float)q.x, (float)q.y};',
+      '    const float mask_sz[2] = {(float)q.w, (float)q.h};',
+      '    for (int quad : {s.atlas_quad, s.block_quad})',
+      '        if (quad) {',
+      '            g_->uniform(quad, "u_mask", mask, 4);',
+      '            g_->uniform(quad, "u_mask_sz", mask_sz, 2);',
+      '        }',
+      '}',
+      '',
+      'bool CompositeVideo::set_source_mask(uint32_t id, uint32_t mode, uint32_t feather, int atlas_fx, int block_fx)',
+      '{',
+      '    Source *s = find(id);',
+      '    if (!s)',
+      '        return false;',
+      '    if (!atlas_fx || !block_fx)',
+      '        mode = 0;',
+      '    if (s->mask_mode == mode && (!mode || (s->mask_feather == feather && s->mask_fx[0] == atlas_fx &&',
+      '                                           s->mask_fx[1] == block_fx)))',
+      '        return false;',
+      '    s->mask_mode = mode;',
+      '    s->mask_feather = feather;',
+      '    s->mask_fx[0] = atlas_fx;',
+      '    s->mask_fx[1] = block_fx;',
+      '    if (!g_ || !s->atlas_quad)',
+      '        return true;   /* its quads take it when they are made */',
+      '    if ((mode > 0) == s->masked) {',
+      '        view_uniforms(*s);',
+      '        return true;',
+      '    }',
+      '    /* Its quads again with the other shaders, where and as they were. */',
+      '    const Rect placed = s->placed;',
+      '    const bool showing = s->showing, moved = s->moved, composed = s->composed;',
+      '    const float quad_opacity = s->quad_opacity;',
+      '    const bool blocks = s->block_quad != 0;',
+      '    g_->drop_quad(s->atlas_quad);',
+      '    if (blocks)',
+      '        g_->drop_quad(s->block_quad);',
+      '    s->atlas_quad = s->block_quad = 0;',
+      '    bool ok = make_quad(g_, *s, false, 0);',
+      '    s->placed = placed;',
+      '    s->showing = showing;',
+      '    s->moved = moved;',
+      '    s->composed = composed;',
+      '    s->quad_opacity = quad_opacity;',
+      '    ok = ok && (!blocks || make_quad(g_, *s, true, block_buf_[block_bank_]));',
+      '    if (!ok)',
+      '        log_warn("composite: video %u: its quads not made again for the mask", id);',
+      '    if (s->atlas_quad) {',
+      '        place_quads(*s);',
+      '        source_opacity(*s);',
+      '    }',
+      '    scene_changed_ = true;',
+      '    return true;',
+      '}'
+    ].join('\n'),
+    'src/video_composite.cpp mask uniforms');
+  // A masked source covers only its mask: nothing below it is hidden.
+  vc = replaceExactOrThrow(vc,
+    '    if ( !g_ || !drawn_ || !opaque_ || !s->showing || !s->drawn || !s->placed.w || opacity * fade < 1.0f)',
+    '    if ( !g_ || !drawn_ || !opaque_ || !s->showing || !s->drawn || !s->placed.w || s->masked || opacity * fade < 1.0f)',
+    'src/video_composite.cpp occlude_source');
+  if (vc.indexOf('#include "log.h"') === -1)
+    vc = replaceExactOrThrow(vc, '#include "yuv_atlas.h"', '#include "log.h"\n#include "yuv_atlas.h"', 'src/video_composite.cpp log.h');
+  fs.writeFileSync(vcPath, vc, 'utf8');
+
+  // 2. src/video_composite.h: the declarations and each source's mask.
+  const vhPath = path.join(src, 'video_composite.h');
+  let vh = fs.readFileSync(vhPath, 'utf8');
+  vh = replaceExactOrThrow(vh,
+    'extern const char *const kBlockViewFragmentShader;',
+    'extern const char *const kBlockViewFragmentShader;\n/* The same with the host mask (u_mask, u_mask_sz: video_layer.cpp). */\nextern const char *const kMaskAtlasViewFragmentShader;\nextern const char *const kMaskBlockViewFragmentShader;',
+    'src/video_composite.h shaders');
+  vh = replaceExactOrThrow(vh,
+    '    void arrange_source(uint32_t id, bool drawn, int32_t order);',
+    '    void arrange_source(uint32_t id, bool drawn, int32_t order);\n    /* The source\'s host mask (mode 0: none) with the masked view shaders\n     * (0: none); whether it changed. */\n    bool set_source_mask(uint32_t id, uint32_t mode, uint32_t feather, int atlas_fx, int block_fx);',
+    'src/video_composite.h set_source_mask');
+  vh = replaceExactOrThrow(vh,
+    '        int atlas_quad = 0, block_quad = 0;',
+    '        int atlas_quad = 0, block_quad = 0;\n        uint32_t mask_mode = 0, mask_feather = 52;\n        int mask_fx[2] = {0, 0};\n        bool masked = false;   /* its quads have the masked shaders */',
+    'src/video_composite.h Source mask');
+  fs.writeFileSync(vhPath, vh, 'utf8');
+
+  // 3. src/compositor.h / .cpp: compile the masked view shaders with the host mask, hand each source its host's mask.
+  const chPath = path.join(src, 'compositor.h');
+  let ch = fs.readFileSync(chPath, 'utf8');
+  ch = replaceExactOrThrow(ch,
+    '    int mask_fx_[2] = {0, 0};',
+    '    int mask_fx_[2] = {0, 0};\n    int composite_mask_fx_[2] = {0, 0};   /* kMaskAtlasViewFragmentShader, kMaskBlockViewFragmentShader */\n    void composite_mask(int ti, Target &t, uint32_t id, const Entry &e);',
+    'src/compositor.h composite mask');
+  fs.writeFileSync(chPath, ch, 'utf8');
+
+  const cpPath = path.join(src, 'compositor.cpp');
+  let cp = fs.readFileSync(cpPath, 'utf8');
+  cp = replaceExactOrThrow(cp,
+    '    for (int fx : mask_fx_)\n        if (fx) gpu_->drop_effect(fx);',
+    '    for (int fx : mask_fx_)\n        if (fx) gpu_->drop_effect(fx);\n    for (int fx : composite_mask_fx_)\n        if (fx) gpu_->drop_effect(fx);',
+    'src/compositor.cpp drop composite mask');
+  cp = replaceExactOrThrow(cp,
+    [
+      '        else if (!(mask_fx_[1] = gpu_->effect(kQuadVertexShader, kMaskBlockFragmentShader, &why)))',
+      '            log_warn("compositor: no mask for hosts\' packed videos: %s", why.c_str());',
+      '    }'
+    ].join('\n'),
+    [
+      '        else if (!(mask_fx_[1] = gpu_->effect(kQuadVertexShader, kMaskBlockFragmentShader, &why)))',
+      '            log_warn("compositor: no mask for hosts\' packed videos: %s", why.c_str());',
+      '        else if (!(composite_mask_fx_[0] = gpu_->effect(kQuadVertexShader, kMaskAtlasViewFragmentShader, &why)) ||',
+      '                 !(composite_mask_fx_[1] = gpu_->effect(kQuadVertexShader, kMaskBlockViewFragmentShader, &why)))',
+      '            log_warn("compositor: no mask for hosts\' composed videos: %s", why.c_str());',
+      '    }'
+    ].join('\n'),
+    'src/compositor.cpp mask_effects composite');
+  cp = replaceExactOrThrow(cp,
+    'bool Compositor::mask_effects()\n',
+    [
+      'void Compositor::composite_mask(int ti, Target &t, uint32_t id, const Entry &e)',
+      '{',
+      '    VideoEdge ed = edge_for(ti, e);',
+      '    if (ed.has_mask() && !mask_effects())',
+      '        ed.mask_mode = 0;',
+      '    if (t.composite->set_source_mask(id, ed.mask_mode, ed.mask_feather, composite_mask_fx_[0], composite_mask_fx_[1]))',
+      '        t.dirty = true;',
+      '}',
+      '',
+      'bool Compositor::mask_effects()',
+      ''
+    ].join('\n'),
+    'src/compositor.cpp composite_mask');
+  cp = replaceExactOrThrow(cp,
+    [
+      '            if (e.composited) {',
+      '                if (t.composite)',
+      '                    t.composite->arrange_source(t.arr.order[pos], drawn, order);'
+    ].join('\n'),
+    [
+      '            if (e.composited) {',
+      '                if (t.composite) {',
+      '                    t.composite->arrange_source(t.arr.order[pos], drawn, order);',
+      '                    composite_mask((int)ti, t, t.arr.order[pos], e);',
+      '                }'
+    ].join('\n'),
+    'src/compositor.cpp arrange composite');
+  cp = replaceExactOrThrow(cp,
+    [
+      '        if (e.composited && t.composite)',
+      '            t.composite->arrange_source(t.arr.order[pos], drawn, order);',
+      '        else'
+    ].join('\n'),
+    [
+      '        if (e.composited && t.composite) {',
+      '            t.composite->arrange_source(t.arr.order[pos], drawn, order);',
+      '            composite_mask((int)ti, t, t.arr.order[pos], e);',
+      '        } else'
+    ].join('\n'),
+    'src/compositor.cpp first flush composite');
+  fs.writeFileSync(cpPath, cp, 'utf8');
+
+  // 4. test/compositor_test.cpp: the composed map keeps its mask (and loses it with the host's).
+  const tPath = path.join(crDir, 'test', 'compositor_test.cpp');
+  if (fs.existsSync(tPath)) {
+    let tc = fs.readFileSync(tPath, 'utf8');
+    tc = replaceExactOrThrow(tc, '\nint main()\n{\n', "\n/* COCKPIT_COMPOSITE_MASK: a host's mask on its video drawn through a composite. */\nstatic void composite_mask()\n{\n    Rig r;\n    std::string err;\n    const int panel = r.panel;\n    /* The scene owner's layer over the rect: the host's anchor. */\n    LayerParams ov = params(Klass::Overlay, R(0, 0, 1920, 720));\n    ov.z = 10;\n    const uint32_t img = r.comp->add_image(9, panel, ov, 8, 8, 30, Sampling::Nearest, r.now, &err);\n    std::vector<uint8_t> px(8 * 8 * 4, 0);\n    static_cast<ImageLayer *>(r.comp->layer(9, img))->update({}, px.data(), px.size(), &err);\n    const VideoParams big;   /* W x H */\n    VideoParams cam;\n    cam.w = 320;\n    cam.h = 240;\n    const std::vector<uint8_t> fbig = frame(1), small((size_t)320 * 360, 128);\n    auto video = [&](uint64_t owner, const LayerParams &lp, const VideoParams &vp, const std::vector<uint8_t> &f) {\n        const uint32_t id = r.comp->add_video(owner, panel, lp, vp, r.now, &err);\n        if (id)\n            static_cast<VideoLayer *>(r.comp->layer(owner, id))->offer(f.data(), r.now);\n        return id;\n    };\n    LayerParams mp = params(Klass::Content, R(416, 120, W, H));\n    mp.hosted = \"map\";\n    LayerParams c1 = params(Klass::Content, R(64, 64, 320, 240)), c2 = params(Klass::Content, R(1500, 400, 320, 240));\n    c1.z = 1;\n    c2.z = 2;\n    video(1, mp, big, fbig);\n    video(2, c1, cam, small);\n    video(3, c2, cam, small);\n    Host h;\n    h.rect = R(416, 120, W, H);\n    h.src = R(0, 0, W, H);\n    h.edge.mask_mode = 1;\n    h.edge.mask_feather = 60;\n    const bool hosted = r.comp->host_layers(9, panel, r.map, h, &err);\n    r.run(100);\n    r.slots.on_shown(0x01000400, r.now);\n    r.run(300);\n    const CompositeVideo *cv = r.comp->composite(panel);\n    FakeGraph *g = r.g(\"panel\");\n    std::vector<FakeQuad> masked;\n    if (g)\n        for (const auto &kv : g->shown.quads)\n            if (kv.second.uniforms.count(\"u_view\") && kv.second.uniforms.count(\"u_mask\"))\n                masked.push_back(kv.second);\n    ok(\"composite mask: the hosted map composed with two other videos, its quad drawn with the host's mask\",\n       hosted && cv && cv->sources() == 3 && !masked.empty() && masked[0].r.x == 416 && masked[0].r.w == W &&\n           masked[0].uniforms.at(\"u_mask\") == std::vector<float>({1, 60, 416, 120}) &&\n           masked[0].uniforms.at(\"u_mask_sz\") == std::vector<float>({(float)W, (float)H}));\n    h.edge.mask_mode = 0;\n    r.comp->host_layers(9, panel, r.map, h, &err);\n    r.run(300);\n    size_t still = 0, views = 0;\n    for (const auto &kv : g->shown.quads) {\n        still += kv.second.uniforms.count(\"u_mask\") && kv.second.uniforms.count(\"u_view\");\n        views += kv.second.uniforms.count(\"u_view\");\n    }\n    ok(\"composite mask: the mask off again, the composed map back on the plain view shaders\",\n       r.comp->composite(panel) && still == 0 && views >= 3);\n}\n" + '\nint main()\n{\n    composite_mask();\n', 'test/compositor_test.cpp composite_mask');
+    fs.writeFileSync(tPath, tc, 'utf8');
+  }
+}
+
 function patchNativeMapZoom(wocDir) {
   const mfPath = path.join(wocDir, 'src', 'map_feed.cpp');
   if (!fs.existsSync(mfPath)) return;
@@ -631,6 +874,7 @@ function patchIdriveApps(rootDir) {
   patchMapGeometry(crDir);
   // 1b. Embed alpha-cutout dial/bezel mask + discard directly in video shaders so KOMBI4 dials stay 100% intact
   patchHostVideoMask(crDir);
+  patchCompositeMask(crDir);
 
   // 2. Bump cluster-render SemVer cleanly (> 2.0.29 forks) & ensure uninstallable in MGU Store
   const crCompPath = path.join(crDir, 'component.json');
@@ -657,13 +901,12 @@ function patchIdriveApps(rootDir) {
   if (patchd.indexOf('COCKPIT_FULLVIEW_RES') === -1) {
     patchd = replaceExactOrThrow(
       patchd,
-      'function planArgs(panel, mode, unproven) {',
+      (patchd.indexOf('function planArgs(panel, mode, unproven) {') !== -1 ? 'function planArgs(panel, mode, unproven) {' : 'function planArgs(panel, mode) {'),
       [
         'function cockpitFullviewResArgs() {',
         '    try {',
-        "        var cf = fs.existsSync('/var/opt/waze-on-cluster/current/waze-on-cluster.conf')",
-        "            ? '/var/opt/waze-on-cluster/current/waze-on-cluster.conf'",
-        "            : '/var/opt/waze-on-cluster/waze-on-cluster.conf';",
+        "        var cf = [path.join(__dirname, 'waze-on-cluster.conf'), '/var/opt/waze-on-cluster/current/waze-on-cluster.conf',",
+        "            '/var/opt/waze-on-cluster/waze-on-cluster.conf'].filter(function (f) { return fs.existsSync(f); })[0];",
         "        if (fs.existsSync(cf) && /^\\s*tex_size\\s*=\\s*1632x720\\b/m.test(fs.readFileSync(cf, 'utf8'))) {",
         "            return ['--res', '1632x720', '--safe', '840x570+396+40'];",
         '        }',
@@ -671,22 +914,45 @@ function patchIdriveApps(rootDir) {
         '    return [];',
         '}',
         '/* COCKPIT_FULLVIEW_RES */',
-        'function planArgs(panel, mode, unproven) {'
+        (patchd.indexOf('function planArgs(panel, mode, unproven) {') !== -1 ? 'function planArgs(panel, mode, unproven) {' : 'function planArgs(panel, mode) {')
       ].join('\n'),
       'patch/patchd.js'
     );
-    patchd = replaceExactOrThrow(
-      patchd,
-      "    var args = ['--panel', panel, '--coding', CODING].concat(unproven ? ['--unproven'] : []);",
-      "    var args = ['--panel', panel, '--coding', CODING].concat(unproven ? ['--unproven'] : []).concat(panel === 'high' ? cockpitFullviewResArgs() : []);",
-      'patch/patchd.js args'
-    );
+    if (patchd.indexOf("    var args = ['--panel', panel, '--coding', CODING].concat(unproven ? ['--unproven'] : []);") !== -1) {
+      patchd = replaceExactOrThrow(
+        patchd,
+        "    var args = ['--panel', panel, '--coding', CODING].concat(unproven ? ['--unproven'] : []);",
+        "    var args = ['--panel', panel, '--coding', CODING].concat(unproven ? ['--unproven'] : []).concat(panel === 'high' ? cockpitFullviewResArgs() : []);",
+        'patch/patchd.js args'
+      );
+    } else {
+      // idrive-apps after 2026-11-25 (waze-on-cluster 0.14.16+): planArgs(panel, mode)
+      patchd = replaceExactOrThrow(
+        patchd,
+        "    var args = ['--panel', panel, '--coding', CODING];",
+        "    var args = ['--panel', panel, '--coding', CODING].concat(panel === 'high' ? cockpitFullviewResArgs() : []);",
+        'patch/patchd.js args'
+      );
+    }
     if (patchd.indexOf('var keep = rec && rec.enabled === true && Array.isArray(rec.args) && rec.args.length ? rec.args : null;') !== -1) {
       patchd = replaceExactOrThrow(
         patchd,
         'var keep = rec && rec.enabled === true && Array.isArray(rec.args) && rec.args.length ? rec.args : null;',
-        "var keep = rec && rec.enabled === true && Array.isArray(rec.args) && rec.args.length ? rec.args.map(function (a) { return a === '690x490+380+110' ? '840x570+396+40' : a; }) : null;",
+        "var keep = rec && rec.enabled === true && Array.isArray(rec.args) && rec.args.length ? cockpitKeepArgs(rec.args.map(function (a) { return a === '690x490+380+110' ? '840x570+396+40' : a; })) : null;",
         'patch/patchd.js keep migration'
+      );
+      // a plan kept from before FullView (high panel, no --res) is planned again at the FullView size
+      patchd = replaceExactOrThrow(
+        patchd,
+        '/* COCKPIT_FULLVIEW_RES */',
+        [
+          'function cockpitKeepArgs(args) {',
+          "    var high = args.indexOf('--panel') >= 0 && args[args.indexOf('--panel') + 1] === 'high';",
+          "    return high && args.indexOf('--res') < 0 ? args.concat(cockpitFullviewResArgs()) : args;",
+          '}',
+          '/* COCKPIT_FULLVIEW_RES */'
+        ].join('\n'),
+        'patch/patchd.js keep args'
       );
     }
     fs.writeFileSync(patchdPath, patchd, 'utf8');
@@ -706,9 +972,8 @@ function patchIdriveApps(rootDir) {
           'var COCKPIT_MAP_ONLY_SHOWUI = (function () {',
           '    try {',
           "        var _fs = require('fs');",
-          "        var cf = _fs.existsSync('/var/opt/waze-on-cluster/current/waze-on-cluster.conf')",
-          "            ? '/var/opt/waze-on-cluster/current/waze-on-cluster.conf'",
-          "            : '/var/opt/waze-on-cluster/waze-on-cluster.conf';",
+          "        var cf = [require('path').join(__dirname, 'waze-on-cluster.conf'), '/var/opt/waze-on-cluster/current/waze-on-cluster.conf',",
+          "            '/var/opt/waze-on-cluster/waze-on-cluster.conf'].filter(function (f) { return _fs.existsSync(f); })[0];",
           "        return _fs.existsSync(cf) && /^\\s*tex_size\\s*=\\s*1632x720\\b/m.test(_fs.readFileSync(cf, 'utf8'));",
           '    } catch (e) { return false; }',
           '})();',

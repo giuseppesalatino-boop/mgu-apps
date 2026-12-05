@@ -2,7 +2,7 @@
   "id": "id7_cockpit_plus",
   "title": "Cockpit+",
   "description": "Cockpit+ for BMW iDrive 7 (KOMBI4 + HUD): calibrated KOMBI4 bezel SDF FullView with 340/7 halo & custom fade width, symmetric Center Small Map (0x203), Pure Stock 0x100+0x200 mode, smooth BC card cycling, raised 5AU turn card & ETA pill, and bold HUD navigation",
-  "version": "0.9.22",
+  "version": "0.9.24",
   "autostart": true,
   "license": "GPL-3.0-only",
   "vendor": "idrive7-cockpit-plus",
@@ -14,7 +14,7 @@
   "bundleNotices": [
     "Cockpit+ (id7_cockpit_plus) - GNU General Public License v3.0 (GPL-3.0, see LICENSE).",
     "Built upon chyiz/idrive7-cluster-plus (GPL-3.0) with Cockpit+ 5AU lane guidance, iOS turn card, ETA pill, and adjustable layout.",
-    "Italian / English edition for giuseppesalatino-boop/mgu-apps, from Hyperionism/idrive7-cockpit-plus 0.9.22 (GPL-3.0).",
+    "Italian / English edition for giuseppesalatino-boop/mgu-apps, from Hyperionism/idrive7-cockpit-plus 0.9.22 (GPL-3.0); FullView builds run next to the stock tools.",
     "",
     "Bundled runtime dependencies retain their upstream licenses:",
     "- kit/*, redline_hud_nav.js, redline_nav.js: MIT License (cauliflowermossgrape/idrive7-apps)",
@@ -29,9 +29,9 @@
   "iconGlyph": "id7_cockpit_plus",
   "mguHmi": ["ID7"],
   "requires": {
-    "cluster-render": "2.9.9",
-    "waze-on-cluster": "2.9.5",
-    "cockpit-fullview": "1.1.0"
+    "cluster-render": "0.8.23",
+    "waze-on-cluster": "0.14.28",
+    "cockpit-fullview": "1.2.1"
   },
   "signals": {
     "de.bmw.infotainment.vehicle.CDS": {

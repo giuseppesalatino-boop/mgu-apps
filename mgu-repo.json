@@ -98,25 +98,30 @@
       "kind": "tool",
       "path": "cockpit-plus/tools/cockpit-fullview",
       "title": "Cockpit+ FullView Companion",
-      "description": "Companion tool of Cockpit+: reversibly repairs conflicting cluster-render.local.conf overrides and disables overlapping native pods",
+      "description": "Companion tool of Cockpit+: runs the FullView builds of cluster-render and waze-on-cluster next to the stock tools, which stay installed, and sets them up for FullView. Removing it brings back the stock programs",
       "mguHmi": [
         "ID7"
-      ]
+      ],
+      "requires": {
+        "cluster-render": "0.8.23",
+        "waze-on-cluster": "0.14.28"
+      },
+      "uninstallable": true
     },
     {
       "id": "id7_cockpit_plus",
       "kind": "app",
       "path": "cockpit-plus/apps/id7_cockpit_plus",
       "title": "Cockpit+",
-      "description": "CarPlay / Android Auto map on the instrument cluster (FullView, center or stock), GPU speedometer, BC cards (media, trip, tyres, charging) and enhanced HUD, read-only. Italian / English. Needs cluster-render 2.9.9 and waze-on-cluster 2.9.5",
+      "description": "CarPlay / Android Auto map on the instrument cluster (FullView, center or stock), GPU speedometer, BC cards (media, trip, tyres, charging) and enhanced HUD, read-only. Italian / English. Works with the Store's cluster-render and waze-on-cluster",
       "mguHmi": [
         "ID7"
       ],
       "icon": "icon.png",
       "requires": {
-        "cluster-render": "2.9.9",
-        "waze-on-cluster": "2.9.5",
-        "cockpit-fullview": "1.1.0"
+        "cluster-render": "0.8.23",
+        "waze-on-cluster": "0.14.28",
+        "cockpit-fullview": "1.2.1"
       },
       "build": {
         "python": "cockpit-plus/vendor/cauliflowermossgrape-idrive7-apps/kit/tools/build.py",
