@@ -70,6 +70,8 @@ La mappa FullView (1632x720 con i bordi sfumati) ha bisogno di una versione modi
 - configurazioni, stato e log restano quelli dei tool originali (`/var/opt/cluster-render`, `/var/opt/waze-on-cluster`);
 - **rimuovendo `cockpit-fullview`** dallo Store, i drop-in spariscono e dal riavvio successivo tornano i programmi originali.
 
+Rispetto alla patch di Hyperionism, `cockpit-fullview` 1.2.1 corregge un caso: con più di 2 video sul quadro, `cluster-render` li unisce in un'unica immagine e la mappa usciva come rettangolo pieno sopra i quadranti. Ora i bordi sfumati restano anche quando i video vengono uniti. L'HUD è un display separato e non cambia.
+
 Da sapere:
 
 - Finché `cockpit-fullview` è installato, un aggiornamento di `cluster-render` o `waze-on-cluster` dallo Store si installa, ma i servizi continuano a usare la copia di Cockpit+ finché Cockpit+ non la aggiorna. Se un aggiornamento dello Store ti serve subito, rimuovi `cockpit-fullview`: Cockpit+ resta, senza FullView.
@@ -146,6 +148,8 @@ The FullView map (1632x720 with feathered edges) needs a modified `cluster-rende
 - `cockpit-fullview` puts its programs in `/var/opt/cockpit-fullview/`. It also adds a systemd drop-in to the `cluster-render` and `waze-on-cluster` services (patchd, boot and recovery too), which starts its copy in place of the stock one.
 - The settings, state and logs stay the stock tools' own (`/var/opt/cluster-render`, `/var/opt/waze-on-cluster`).
 - **When you remove `cockpit-fullview`** in the Store, the drop-ins go, and the stock programs run again from the next start.
+
+Over Hyperionism's patch, `cockpit-fullview` 1.2.1 fixes one case: with more than 2 videos on the cluster, `cluster-render` merges them into one picture, and the map showed as a full rectangle over the dials. The feathered edges now stay when videos are merged. The HUD is a separate display and doesn't change.
 
 Good to know:
 
