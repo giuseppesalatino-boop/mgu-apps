@@ -22,6 +22,17 @@ Apps for the BMW iDrive 7 (MGU) head unit by [giuseppesalatino-boop](https://git
 
 A new app added to the collection shows up in the same source: nothing to add on the car.
 
+## Languages
+
+True Time, ECU Live Data and DPF Monitoring speak English, Italian, German, Spanish, Russian, Korean and Simplified and Traditional Chinese, all in the same package (app.json `"i18n": true`). They follow the iDrive's display language by themselves; **Settings > Language** picks another one (or *Automatic (iDrive)*). The HMI's own texts (the app's title in the menu, the Settings rows, the bar buttons) follow the iDrive's language. A text without a translation stays in English.
+
+The translations are in [`tools/i18n/strings.tsv`](tools/i18n/strings.tsv), one row per English text and a column per language. After changing it:
+```
+python3 tools/i18n/split.py                                  # writes <app>/app/locales/ and the kit's own catalog
+python3 vendor/idrive7-apps/kit/tools/bake_i18n_fonts.py     # only for new letters: the glyph atlases (Pillow, Ubuntu and Noto CJK fonts)
+```
+and commit what they write. How it works: `vendor/idrive7-apps/kit/tools/i18n_runtime.py`.
+
 ## Layout
 
 ```
@@ -30,6 +41,7 @@ tools/build_unit.py   the Store's build of one app on the head unit (shared by e
 vendor/idrive7-apps   the MGU app kit: runtime, GPU renderer, emulator, installer (MIT, shared)
 vendor/boostline      Boostline's engine code for ECU Live Data (MIT)
 patches/              the kit's patch (the emulator on Windows, its diagnostics hook)
+tools/i18n/           the apps' translations (strings.tsv) and split.py, which writes them where the build reads them
 true-time/            True Time: app/, tools/ (setup, emu, build-car), test/, README
 ecu-live-data/        ECU Live Data: app/, core/, emu/, tools/, test/, README
 dpf-monitoring/       DPF Monitoring: app/, tools/ (setup, emu, build-car), README

@@ -1,0 +1,709 @@
+en	it	de	es	ru	ko	zh-CN	zh-TW	scope
+True Time	True Time	True Time	True Time	True Time	True Time	True Time	True Time	kit
+ECU Live Data	ECU Live Data	ECU Live Data	ECU Live Data	ECU Live Data	ECU Live Data	ECU Live Data	ECU Live Data	kit
+DPF Monitoring	DPF Monitoring	DPF Monitoring	DPF Monitoring	DPF Monitoring	DPF Monitoring	DPF Monitoring	DPF Monitoring	kit
+M Vitals	M Vitals	M Vitals	M Vitals	M Vitals	M Vitals	M Vitals	M Vitals	kit
+Virtual Dyno	Virtual Dyno	Virtual Dyno	Virtual Dyno	Virtual Dyno	Virtual Dyno	Virtual Dyno	Virtual Dyno	kit
+BimmerLink	BimmerLink	BimmerLink	BimmerLink	BimmerLink	BimmerLink	BimmerLink	BimmerLink	kit
+Cluster Render	Cluster Render	Cluster Render	Cluster Render	Cluster Render	Cluster Render	Cluster Render	Cluster Render	kit
+Boostline	Boostline	Boostline	Boostline	Boostline	Boostline	Boostline	Boostline	kit
+AdBlue	AdBlue	AdBlue	AdBlue	AdBlue	AdBlue	AdBlue	AdBlue	kit
+Lambda	Lambda	Lambda	Lambda	Lambda	Lambda	Lambda	Lambda	kit
+iDrive 7 custom apps	App personalizzate iDrive 7	Eigene Apps für iDrive 7	Apps personalizadas de iDrive 7	Свои приложения iDrive 7	iDrive 7 사용자 앱	iDrive 7 自定义应用	iDrive 7 自訂 App	kit
+Next page	Pagina successiva	Nächste Seite	Página siguiente	Следующая страница	다음 페이지	下一页	下一頁	kit
+Previous page	Pagina precedente	Vorherige Seite	Página anterior	Предыдущая страница	이전 페이지	上一页	上一頁	kit
+Settings	Impostazioni	Einstellungen	Ajustes	Настройки	설정	设置	設定	kit
+Reset drive totals	Azzera totali di guida	Fahrtsummen zurücksetzen	Restablecer totales de conducción	Сбросить итоги поездки	주행 합계 초기화	重置行驶统计	重設行駛統計	kit
+Peak	Picco	Spitze	Pico	Пик	최고	峰值	峰值	kit
+Tyres	Pneumatici	Reifen	Neumáticos	Шины	타이어	轮胎	輪胎	kit
+Brake	Frenata	Bremsen	Frenada	Торможение	제동	制动	制動	kit
+Accel	Accel.	Beschl.	Acel.	Разгон	가속	加速	加速	kit
+Confirm	Conferma	Bestätigen	Confirmar	Подтвердить	확인	确认	確認	kit
+(default)	(predefinito)	(Standard)	(predeterminado)	(по умолчанию)	(기본값)	（默认）	（預設）	kit
+On	Sì	Ein	Sí	Вкл.	켜기	开	開	kit
+Off	No	Aus	No	Выкл.	끄기	关	關	kit
+Version	Versione	Version	Versión	Версия	버전	版本	版本	kit
+Back	Indietro	Zurück	Atrás	Назад	뒤로	返回	返回	kit
+Done	Fatto	Fertig	Hecho	Готово	완료	完成	完成	kit
+Close	Chiudi	Schließen	Cerrar	Закрыть	닫기	关闭	關閉	kit
+Language	Lingua	Sprache	Idioma	Язык	언어	语言	語言	kit
+Automatic (iDrive)	Automatica (iDrive)	Automatisch (iDrive)	Automático (iDrive)	Автоматически (iDrive)	자동 (iDrive)	自动（iDrive）	自動（iDrive）	kit
+Colour theme	Tema colori	Farbschema	Tema de color	Цветовая тема	색상 테마	颜色主题	色彩主題	kit
+Racing Red	Rosso corsa	Rennrot	Rojo carreras	Гоночный красный	레이싱 레드	赛车红	賽車紅	kit
+Tricolour	Tricolore	Trikolore	Tricolor	Триколор	트라이컬러	三色	三色	kit
+Ice White	Bianco ghiaccio	Eisweiß	Blanco hielo	Ледяной белый	아이스 화이트	冰白	冰白	kit
+Night Amber	Ambra notte	Nachtbernstein	Ámbar nocturno	Ночной янтарь	나이트 앰버	夜间琥珀	夜間琥珀	kit
+Screen layout	Layout schermo	Bildschirmlayout	Diseño de pantalla	Макет экрана	화면 레이아웃	屏幕布局	螢幕版面	kit
+Full screen	Schermo intero	Vollbild	Pantalla completa	Полный экран	전체 화면	全屏	全螢幕	kit
+Standard	Standard	Standard	Estándar	Стандартный	표준	标准	標準	kit
+Renderer	Renderer	Renderer	Renderizador	Отрисовка	렌더러	渲染器	渲染器	kit
+GPU 60 fps (default)	GPU 60 fps (predefinito)	GPU 60 fps (Standard)	GPU 60 fps (predeterminado)	GPU 60 fps (по умолчанию)	GPU 60 fps (기본값)	GPU 60 fps（默认）	GPU 60 fps（預設）	kit
+Software	Software	Software	Software	Программная	소프트웨어	软件	軟體	kit
+Demo drive	Guida demo	Demofahrt	Conducción demo	Демо-поездка	데모 주행	演示驾驶	示範駕駛	kit
+Auto (until the car sends its speed)	Auto (finché l'auto non invia la velocità)	Auto (bis das Auto seine Geschwindigkeit sendet)	Auto (hasta que el coche envíe su velocidad)	Авто (пока машина не передаёт скорость)	자동 (차량이 속도를 보낼 때까지)	自动（直到车辆发送车速）	自動（直到車輛傳送車速）	kit
+Always	Sempre	Immer	Siempre	Всегда	항상	始终	總是	kit
+Never	Mai	Nie	Nunca	Никогда	사용 안 함	从不	從不	kit
+Arm	Arma	Scharf	Armar	Взвести	준비	待命	待命	kit
+Power on	Accendi	Einschalten	Encender	Включить	켜기	开启	開啟	kit
+Power off	Spegni	Ausschalten	Apagar	Выключить	끄기	关闭	關閉	kit
+Start capture	Avvia registrazione	Aufzeichnung starten	Iniciar captura	Начать запись	기록 시작	开始记录	開始記錄	kit
+Stop capture	Ferma registrazione	Aufzeichnung stoppen	Detener captura	Остановить запись	기록 중지	停止记录	停止記錄	kit
+Setup page	Configura pagina	Seite einrichten	Configurar página	Настроить страницу	페이지 설정	设置页面	設定頁面	kit
+Pressure unit	Unità pressione	Druckeinheit	Unidad de presión	Единица давления	압력 단위	压力单位	壓力單位	kit
+Temperature unit	Unità temperatura	Temperatureinheit	Unidad de temperatura	Единица температуры	온도 단위	温度单位	溫度單位	kit
+Celsius	Celsius	Celsius	Celsius	Цельсий	섭씨	摄氏	攝氏	kit
+Fahrenheit	Fahrenheit	Fahrenheit	Fahrenheit	Фаренгейт	화씨	华氏	華氏	kit
+Speed unit	Unità velocità	Geschwindigkeitseinheit	Unidad de velocidad	Единица скорости	속도 단위	速度单位	速度單位	kit
+Mixture as	Miscela come	Gemisch als	Mezcla como	Смесь как	혼합비 표시	混合比显示为	混合比顯示為	kit
+AFR (petrol)	AFR (benzina)	AFR (Benzin)	AFR (gasolina)	AFR (бензин)	AFR (가솔린)	空燃比（汽油）	空燃比（汽油）	kit
+Power unit	Unità potenza	Leistungseinheit	Unidad de potencia	Единица мощности	출력 단위	功率单位	功率單位	kit
+Torque unit	Unità coppia	Drehmomenteinheit	Unidad de par	Единица момента	토크 단위	扭矩单位	扭矩單位	kit
+Sport display: 100% torque	Display Sport: coppia al 100%	Sportanzeige: 100 % Drehmoment	Pantalla Sport: par al 100 %	Спорт-дисплей: 100% момента	스포츠 디스플레이: 토크 100%	运动显示：100% 扭矩	運動顯示：100% 扭矩	kit
+Sport display: 100% power	Display Sport: potenza al 100%	Sportanzeige: 100 % Leistung	Pantalla Sport: potencia al 100 %	Спорт-дисплей: 100% мощности	스포츠 디스플레이: 출력 100%	运动显示：100% 功率	運動顯示：100% 功率	kit
+Dyno: weight with driver + fuel	Banco: peso con pilota + carburante	Prüfstand: Gewicht mit Fahrer + Kraftstoff	Banco: peso con conductor + combustible	Стенд: масса с водителем и топливом	다이노: 운전자 + 연료 포함 중량	测功：含驾驶员和燃油的重量	測功：含駕駛與燃油的重量	kit
+Dyno: body shape (air drag)	Banco: forma carrozzeria (resistenza aria)	Prüfstand: Karosserieform (Luftwiderstand)	Banco: forma de carrocería (resistencia al aire)	Стенд: форма кузова (аэросопротивление)	다이노: 차체 형상 (공기 저항)	测功：车身形状（风阻）	測功：車身形狀（風阻）	kit
+Coupe / sedan	Coupé / berlina	Coupé / Limousine	Coupé / berlina	Купе / седан	쿠페 / 세단	轿跑 / 轿车	轎跑 / 轎車	kit
+Touring / hatch	Touring / hatchback	Touring / Schrägheck	Familiar / compacto	Универсал / хэтчбек	투어링 / 해치백	旅行车 / 掀背车	旅行車 / 掀背車	kit
+Dyno: drivetrain loss	Banco: perdite di trasmissione	Prüfstand: Antriebsverlust	Banco: pérdidas de transmisión	Стенд: потери трансмиссии	다이노: 구동계 손실	测功：传动损失	測功：傳動損失	kit
+Dyno: overlay ECU torque	Banco: sovrapponi coppia centralina	Prüfstand: Steuergeräte-Drehmoment einblenden	Banco: superponer par de la centralita	Стенд: наложить момент ЭБУ	다이노: ECU 토크 겹쳐 보기	测功：叠加 ECU 扭矩	測功：疊加 ECU 扭矩	kit
+Dyno: graph up to	Banco: grafico fino a	Prüfstand: Diagramm bis	Banco: gráfica hasta	Стенд: график до	다이노: 그래프 상한	测功：图表上限	測功：圖表上限	kit
+Auto (engine type)	Auto (tipo di motore)	Auto (Motortyp)	Auto (tipo de motor)	Авто (тип двигателя)	자동 (엔진 유형)	自动（发动机类型）	自動（引擎類型）	kit
+Dyno: weather correction	Banco: correzione meteo	Prüfstand: Wetterkorrektur	Banco: corrección meteorológica	Стенд: поправка на погоду	다이노: 기상 보정	测功：气象修正	測功：氣象修正	kit
+None (uncorrected)	Nessuna (non corretta)	Keine (unkorrigiert)	Ninguna (sin corregir)	Нет (без поправки)	없음 (미보정)	无（未修正）	無（未修正）	kit
+Drag: run	Drag: prova	Drag: Lauf	Drag: prueba	Драг: заезд	드래그: 주행	直线加速：测试	直線加速：測試	kit
+(roll-on)	(ripresa)	(Durchzug)	(recuperación)	(разгон с ходу)	(추월 가속)	（中途加速）	（中途加速）	kit
+Drag: true speed vs. the car's	Drag: velocità reale vs. quella dell'auto	Drag: echte Geschwindigkeit vs. Tacho	Drag: velocidad real vs. la del coche	Драг: реальная скорость vs. машины	드래그: 실제 속도 vs 차량 속도	直线加速：真实车速与车辆车速	直線加速：真實車速與車輛車速	kit
+Capture every full-throttle pull	Registra ogni tirata a pieno gas	Jeden Vollgaszug aufzeichnen	Capturar cada tirón a fondo	Записывать каждый разгон в пол	모든 풀 스로틀 가속 기록	记录每次全油门加速	記錄每次全油門加速	kit
+BMW DDE/DME data	Dati BMW DDE/DME	BMW-DDE/DME-Daten	Datos BMW DDE/DME	Данные BMW DDE/DME	BMW DDE/DME 데이터	BMW DDE/DME 数据	BMW DDE/DME 資料	kit
+Auto (from the DDE/DME)	Auto (dalla DDE/DME)	Auto (von der DDE/DME)	Auto (desde la DDE/DME)	Авто (по DDE/DME)	자동 (DDE/DME에서)	自动（来自 DDE/DME）	自動（來自 DDE/DME）	kit
+Off (OBD-II only)	No (solo OBD-II)	Aus (nur OBD-II)	No (solo OBD-II)	Выкл. (только OBD-II)	끄기 (OBD-II만)	关（仅 OBD-II）	關（僅 OBD-II）	kit
+Diesel DDE 8.x (G-series B47/B57)	Diesel DDE 8.x (serie G B47/B57)	Diesel DDE 8.x (G-Serie B47/B57)	Diésel DDE 8.x (serie G B47/B57)	Дизель DDE 8.x (серия G B47/B57)	디젤 DDE 8.x (G 시리즈 B47/B57)	柴油 DDE 8.x（G 系列 B47/B57）	柴油 DDE 8.x（G 系列 B47/B57）	kit
+Petrol	Benzina	Benzin	Gasolina	Бензин	가솔린	汽油	汽油	kit
+Petrol V8 left bank (dme8ff_l)	Benzina V8 bancata sinistra (dme8ff_l)	Benzin V8 linke Bank (dme8ff_l)	Gasolina V8 bancada izquierda (dme8ff_l)	Бензин V8 левый ряд (dme8ff_l)	가솔린 V8 왼쪽 뱅크 (dme8ff_l)	汽油 V8 左列（dme8ff_l）	汽油 V8 左列（dme8ff_l）	kit
+Monitor DPF in background	Monitora DPF in background	DPF im Hintergrund überwachen	Vigilar el DPF en segundo plano	Следить за DPF в фоне	백그라운드에서 DPF 모니터링	后台监测 DPF	背景監測 DPF	kit
+Background: read every	Background: leggi ogni	Hintergrund: lesen alle	Segundo plano: leer cada	Фон: читать каждые	백그라운드: 읽기 간격	后台：读取间隔	背景：讀取間隔	kit
+Regeneration starts at	La rigenerazione parte a	Regeneration beginnt bei	La regeneración empieza a	Регенерация начинается при	재생 시작 기준	再生起始于	再生起始於	kit
+Read the engine unit every	Leggi la centralina motore ogni	Motorsteuergerät lesen alle	Leer la centralita del motor cada	Читать блок двигателя каждые	엔진 컨트롤 유닛 읽기 간격	发动机控制单元读取间隔	引擎控制單元讀取間隔	kit
+Distance unit	Unità distanza	Entfernungseinheit	Unidad de distancia	Единица расстояния	거리 단위	距离单位	距離單位	kit
+miles	miglia	Meilen	millas	мили	마일	英里	英里	kit
+Highlight colour	Colore evidenziazione	Akzentfarbe	Color de resaltado	Цвет выделения	강조 색상	强调色	強調色	kit
+Red	Rosso	Rot	Rojo	Красный	빨강	红色	紅色	kit
+Blue	Blu	Blau	Azul	Синий	파랑	蓝色	藍色	kit
+Orange	Arancione	Orange	Naranja	Оранжевый	주황	橙色	橙色	kit
+iDrive (title and buttons by the HMI)	iDrive (titolo e pulsanti dall'HMI)	iDrive (Titel und Tasten vom HMI)	iDrive (título y botones del HMI)	iDrive (заголовок и кнопки от HMI)	iDrive (제목과 버튼은 HMI)	iDrive（标题和按钮由 HMI 提供）	iDrive（標題與按鈕由 HMI 提供）	kit
+Demo data	Dati demo	Demodaten	Datos demo	Демо-данные	데모 데이터	演示数据	示範資料	kit
+Auto	Auto	Auto	Auto	Авто	자동	自动	自動	kit
+Regeneration page (request a regeneration from the engine unit)	Pagina rigenerazione (richiedi una rigenerazione alla centralina)	Regenerationsseite (Regeneration beim Motorsteuergerät anfordern)	Página de regeneración (pedir una regeneración a la centralita)	Страница регенерации (запрос регенерации у блока двигателя)	재생 페이지 (엔진 유닛에 재생 요청)	再生页面（向发动机控制单元请求再生）	再生頁面（向引擎控制單元請求再生）	kit
+Enable cluster notifications (requires Cluster Render)	Abilita notifiche sul quadro (richiede Cluster Render)	Kombi-Hinweise aktivieren (benötigt Cluster Render)	Activar avisos en el cuadro (requiere Cluster Render)	Уведомления на приборной панели (нужен Cluster Render)	계기판 알림 사용 (Cluster Render 필요)	启用仪表通知（需要 Cluster Render）	啟用儀表通知（需要 Cluster Render）	kit
+Regeneration requested	Rigenerazione richiesta	Regeneration angefordert	Regeneración solicitada	Регенерация запрошена	재생 요청됨	已请求再生	已請求再生	kit
+Regeneration in progress	Rigenerazione in corso	Regeneration läuft	Regeneración en curso	Идёт регенерация	재생 진행 중	再生进行中	再生進行中	kit
+Regeneration completed	Rigenerazione completata	Regeneration abgeschlossen	Regeneración completada	Регенерация завершена	재생 완료	再生完成	再生完成	kit
+Regeneration running	Rigenerazione in corso	Regeneration läuft	Regeneración en marcha	Регенерация идёт	재생 중	再生中	再生中	kit
+Notification display mode	Modalità notifica	Anzeigeart der Hinweise	Modo de aviso	Режим уведомлений	알림 표시 방식	通知显示方式	通知顯示方式	kit
+Persistent notification bar	Barra notifica fissa	Dauerhafte Hinweisleiste	Barra de aviso fija	Постоянная полоса уведомления	고정 알림 바	常驻通知栏	常駐通知列	kit
+Temporary bar + persistent icon	Barra temporanea + icona fissa	Kurze Leiste + dauerhaftes Symbol	Barra temporal + icono fijo	Временная полоса + постоянный значок	임시 바 + 고정 아이콘	临时通知栏 + 常驻图标	暫時通知列 + 常駐圖示	kit
+Temporary notification only	Solo notifica temporanea	Nur kurzer Hinweis	Solo aviso temporal	Только временное уведомление	임시 알림만	仅临时通知	僅暫時通知	kit
+Notification duration	Durata notifica	Hinweisdauer	Duración del aviso	Длительность уведомления	알림 지속 시간	通知时长	通知時長	kit
+Show test notification (ON / OFF)	Mostra notifica di prova (ON / OFF)	Testhinweis anzeigen (EIN / AUS)	Mostrar aviso de prueba (ON / OFF)	Показать тестовое уведомление (ВКЛ / ВЫКЛ)	테스트 알림 표시 (ON / OFF)	显示测试通知（开 / 关）	顯示測試通知（開 / 關）	kit
+Acceleration	Accelerazione	Beschleunigung	Aceleración	Разгон	가속	加速	加速	
+Braking	Frenata	Bremsen	Frenada	Торможение	제동	制动	制動	
+Results	Risultati	Ergebnisse	Resultados	Результаты	결과	结果	結果	
+Setup	Configurazione	Einrichtung	Configuración	Настройка	구성	配置	配置	
+No braking test covered: brake from above its start speed	Nessuna prova di frenata coperta: frena da sopra la velocità iniziale	Kein Bremstest erfasst: aus mehr als seiner Startgeschwindigkeit bremsen	Ninguna prueba de frenada cubierta: frena desde más de su velocidad inicial	Ни один тест торможения не пройден: тормозите со скорости выше начальной	해당 제동 테스트 없음: 시작 속도보다 높은 속도에서 제동하세요	未覆盖任何制动测试：请从高于起始速度处制动	未涵蓋任何制動測試：請從高於起始速度處制動	
+No test covered by this run	Nessuna prova coperta da questa corsa	Kein Test in diesem Lauf erfasst	Ninguna prueba cubierta por esta pasada	Этот заезд не покрыл ни одного теста	이번 주행에 해당하는 테스트 없음	本次测试未覆盖任何项目	本次測試未涵蓋任何項目	
+Disarmed	Disarmato	Entschärft	Desarmado	Сброшено	준비 해제	已解除待命	已解除待命	
+Disarm	Disarma	Entschärfen	Desarmar	Сбросить	준비 해제	解除待命	解除待命	
+Show graph	Mostra grafico	Diagramm zeigen	Mostrar gráfica	Показать график	그래프 보기	显示图表	顯示圖表	
+Metric units	Unità metriche	Metrische Einheiten	Unidades métricas	Метрические единицы	미터법 단위	公制单位	公制單位	
+Imperial units	Unità imperiali	Imperiale Einheiten	Unidades imperiales	Имперские единицы	야드파운드법 단위	英制单位	英制單位	
+The rollout applies from the next Arm	Il rollout vale dal prossimo Arma	Der Rollout gilt ab dem nächsten Scharfschalten	El rollout se aplica desde el próximo Armar	Роллаут действует со следующего взвода	롤아웃은 다음 준비부터 적용됩니다	起步距离自下次待命起生效	起步距離自下次待命起生效	
+Slope correction applies from the next Arm	La correzione pendenza vale dal prossimo Arma	Die Steigungskorrektur gilt ab dem nächsten Scharfschalten	La corrección de pendiente se aplica desde el próximo Armar	Поправка на уклон действует со следующего взвода	경사 보정은 다음 준비부터 적용됩니다	坡度修正自下次待命起生效	坡度修正自下次待命起生效	
+NO CORRECTION	NESSUNA CORREZIONE	KEINE KORREKTUR	SIN CORRECCIÓN	БЕЗ ПОПРАВКИ	보정 없음	无修正	無修正	
+Rollout 1 ft	Rollout 1 ft	Rollout 1 ft	Rollout 1 ft	Роллаут 1 ft	롤아웃 1 ft	起步距离 1 ft	起步距離 1 ft	
+PRESS ARM	PREMI ARMA	SCHARF DRÜCKEN	PULSA ARMAR	НАЖМИТЕ «ВЗВЕСТИ»	준비를 누르세요	按下待命	按下待命	
+ARMED - FULL THROTTLE	ARMATO - GAS A FONDO	SCHARF - VOLLGAS	ARMADO - A FONDO	ВЗВЕДЕНО - ГАЗ В ПОЛ	준비됨 - 풀 스로틀	已待命 - 全油门	已待命 - 全油門	
+READY - LAUNCH	PRONTO - PARTI	BEREIT - LOS	LISTO - SALIDA	ГОТОВО - СТАРТ	준비 완료 - 출발	就绪 - 起步	就緒 - 起步	
+ARMED - BRAKE HARD	ARMATO - FRENA A FONDO	SCHARF - VOLL BREMSEN	ARMADO - FRENA A FONDO	ВЗВЕДЕНО - ТОРМОЗИТЕ РЕЗКО	준비됨 - 강하게 제동	已待命 - 全力制动	已待命 - 全力制動	
+Speed	Velocità	Geschwindigkeit	Velocidad	Скорость	속도	速度	速度	
+Saved run	Corsa salvata	Gespeicherter Lauf	Pasada guardada	Сохранённый заезд	저장된 주행	已保存的测试	已儲存的測試	
+BRAKING DISTANCE	SPAZIO DI FRENATA	BREMSWEG	DISTANCIA DE FRENADA	ТОРМОЗНОЙ ПУТЬ	제동 거리	制动距离	制動距離	
+Speed and elevation	Velocità e quota	Geschwindigkeit und Höhe	Velocidad y altitud	Скорость и высота	속도와 고도	速度与海拔	速度與海拔	
+This run	Questa corsa	Dieser Lauf	Esta pasada	Этот заезд	이번 주행	本次测试	本次測試	
+ELEV.	QUOTA	HÖHE	ALT.	ВЫС.	고도	海拔	海拔	
+Press Arm, then	Premi Arma, poi	Scharf drücken, dann	Pulsa Armar y luego	Нажмите «Взвести», затем	준비를 누른 뒤	按下待命，然后	按下待命，然後	
+brake from speed	frena dalla velocità	aus der Geschwindigkeit bremsen	frena desde velocidad	тормозите со скорости	속도에서 제동	从高速制动	從高速制動	
+launch or floor it	parti o dai gas a fondo	starten oder Vollgas geben	sal o pisa a fondo	стартуйте или жмите газ в пол	출발하거나 가속 페달을 끝까지	起步或全油门	起步或全油門	
+Launch when ready	Parti quando sei pronto	Starten, wenn bereit	Sal cuando estés listo	Стартуйте, когда будете готовы	준비되면 출발	准备好后起步	準備好後起步	
+Brake hard when ready	Frena a fondo quando sei pronto	Voll bremsen, wenn bereit	Frena a fondo cuando estés listo	Резко тормозите, когда будете готовы	준비되면 강하게 제동	准备好后全力制动	準備好後全力制動	
+Floor it when ready	Gas a fondo quando sei pronto	Vollgas, wenn bereit	A fondo cuando estés listo	Газ в пол, когда будете готовы	준비되면 풀 가속	准备好后全油门	準備好後全油門	
+Times show up here	I tempi compaiono qui	Hier erscheinen die Zeiten	Los tiempos aparecen aquí	Здесь появятся времена	기록이 여기에 표시됩니다	时间将显示在这里	時間會顯示在這裡	
+No run yet	Ancora nessuna corsa	Noch kein Lauf	Aún no hay pasadas	Заездов пока нет	아직 주행 없음	尚无测试	尚無測試	
+corr.	corr.	korr.	corr.	попр.	보정	修正	修正	
+no correction	nessuna correzione	keine Korrektur	sin corrección	без поправки	보정 없음	无修正	無修正	
+more on Results	altri in Risultati	weitere unter Ergebnisse	más en Resultados	ещё в «Результатах»	개 더 보기: 결과	项更多见结果	項更多見結果	
+exit	uscita	Ausgang	salida	на выходе	탈출	出口	出口	
+Results as QR	Risultati come QR	Ergebnisse als QR	Resultados como QR	Результаты в QR	결과를 QR로	结果二维码	結果 QR 碼	
+Point the phone camera at the code:	Inquadra il codice con la fotocamera del telefono:	Die Handykamera auf den Code richten:	Apunta la cámara del móvil al código:	Наведите камеру телефона на код:	휴대폰 카메라로 코드를 비추세요:	用手机相机对准二维码：	用手機相機對準 QR 碼：	
+it reads as plain text, no app needed.	si legge come testo semplice, senza app.	es ist reiner Text, keine App nötig.	se lee como texto plano, sin app.	читается как обычный текст, приложение не нужно.	일반 텍스트로 읽히며 앱이 필요 없습니다.	读取为纯文本，无需应用。	讀取為純文字，不需要 App。	
+Several pages: one photo each.	Più pagine: una foto per ciascuna.	Mehrere Seiten: je ein Foto.	Varias páginas: una foto por página.	Несколько страниц: по фото на каждую.	여러 페이지: 페이지마다 사진 한 장.	多页：每页拍一张。	多頁：每頁拍一張。	
+Results as QR needs Screen layout: Full screen and Renderer: GPU (Settings)	Risultati come QR richiede Layout schermo: Schermo intero e Renderer: GPU (Impostazioni)	Ergebnisse als QR braucht Bildschirmlayout: Vollbild und Renderer: GPU (Einstellungen)	Resultados como QR requiere Diseño de pantalla: Pantalla completa y Renderizador: GPU (Ajustes)	Для QR нужны Макет экрана: Полный экран и Отрисовка: GPU (Настройки)	결과 QR에는 화면 레이아웃: 전체 화면, 렌더러: GPU가 필요합니다 (설정)	结果二维码需要屏幕布局：全屏，渲染器：GPU（设置）	結果 QR 碼需要螢幕版面：全螢幕，渲染器：GPU（設定）	
+Pick a run first	Prima scegli una corsa	Zuerst einen Lauf wählen	Primero elige una pasada	Сначала выберите заезд	먼저 주행을 선택하세요	请先选择一次测试	請先選擇一次測試	
+Disarm to see the saved run	Disarma per vedere la corsa salvata	Entschärfen, um den gespeicherten Lauf zu sehen	Desarma para ver la pasada guardada	Сбросьте, чтобы увидеть сохранённый заезд	저장된 주행을 보려면 준비를 해제하세요	解除待命以查看已保存的测试	解除待命以查看已儲存的測試	
+Saved runs	Corse salvate	Gespeicherte Läufe	Pasadas guardadas	Сохранённые заезды	저장된 주행	已保存的测试	已儲存的測試	
+No runs saved yet	Ancora nessuna corsa salvata	Noch keine Läufe gespeichert	Aún no hay pasadas guardadas	Сохранённых заездов пока нет	저장된 주행이 아직 없습니다	尚未保存测试	尚未儲存測試	
+tests	prove	Tests	pruebas	тестов	개 테스트	项测试	項測試	
+Delete run	Elimina corsa	Lauf löschen	Borrar pasada	Удалить заезд	주행 삭제	删除测试	刪除測試	
+Run deleted	Corsa eliminata	Lauf gelöscht	Pasada borrada	Заезд удалён	주행 삭제됨	测试已删除	測試已刪除	
+Delete all	Elimina tutto	Alle löschen	Borrar todo	Удалить всё	모두 삭제	全部删除	全部刪除	
+All runs deleted	Tutte le corse eliminate	Alle Läufe gelöscht	Todas las pasadas borradas	Все заезды удалены	모든 주행 삭제됨	已删除全部测试	已刪除全部測試	
+Run	Corsa	Lauf	Pasada	Заезд	주행	测试	測試	
+No run to show	Nessuna corsa da mostrare	Kein Lauf zum Anzeigen	Ninguna pasada que mostrar	Нет заезда для показа	표시할 주행 없음	没有可显示的测试	沒有可顯示的測試	
+As QR	Come QR	Als QR	Como QR	В QR	QR로	二维码	QR 碼	
+1 ft rollout	rollout 1 ft	1 ft Rollout	rollout 1 ft	роллаут 1 ft	롤아웃 1 ft	起步距离 1 ft	起步距離 1 ft	
+no rollout	senza rollout	ohne Rollout	sin rollout	без роллаута	롤아웃 없음	无起步距离	無起步距離	
+grade	pendenza	Steigung	pendiente	уклон	경사	坡度	坡度	
+over	su	auf	en	на	구간	距离	距離	
+not corrected	non corretta	nicht korrigiert	sin corregir	без поправки	미보정	未修正	未修正	
+no slope data	nessun dato di pendenza	keine Steigungsdaten	sin datos de pendiente	нет данных об уклоне	경사 데이터 없음	无坡度数据	無坡度資料	
+slope: barometer	pendenza: barometro	Steigung: Barometer	pendiente: barómetro	уклон: барометр	경사: 기압계	坡度：气压计	坡度：氣壓計	
+speedo	tachimetro	Tacho	velocímetro	спидометр	속도계	车速表	車速表	
+standing start	partenza da fermo	stehender Start	salida parada	старт с места	정지 출발	静止起步	靜止起步	
+rolling start	partenza lanciata	fliegender Start	salida lanzada	старт с ходу	주행 중 출발	行进起步	行進起步	
+braking	frenata	Bremsung	frenada	торможение	제동	制动	制動	
+Record	Record	Rekord	Récord	Рекорд	기록	纪录	紀錄	
+Test	Prova	Test	Prueba	Тест	테스트	测试项	測試項	
+Time	Tempo	Zeit	Tiempo	Время	시간	时间	時間	
+Corrected	Corretto	Korrigiert	Corregido	С поправкой	보정값	修正后	修正後	
+Distance	Distanza	Strecke	Distancia	Дистанция	거리	距离	距離	
+Grade	Pendenza	Steigung	Pendiente	Уклон	경사	坡度	坡度	
+vs record	vs record	vs. Rekord	vs récord	к рекорду	기록 대비	对比纪录	對比紀錄	
+Measured	Misurato	Gemessen	Medido	Измерено	측정값	实测	實測	
+Exit	Uscita	Ausgang	Salida	Выход	탈출	出口	出口	
+Up	Su	Hoch	Arriba	Вверх	위로	上	上	
+Down	Giù	Runter	Abajo	Вниз	아래로	下	下	
+General	Generale	Allgemein	General	Общие	일반	常规	一般	
+Units	Unità	Einheiten	Unidades	Единицы	단위	单位	單位	
+Metric	Metrico	Metrisch	Métrico	Метрические	미터법	公制	公制	
+Imperial	Imperiale	Imperial	Imperial	Имперские	야드파운드법	英制	英制	
+Speedometer error	Errore del tachimetro	Tachoabweichung	Error del velocímetro	Погрешность спидометра	속도계 오차	车速表误差	車速表誤差	
+Slope correction	Correzione pendenza	Steigungskorrektur	Corrección de pendiente	Поправка на уклон	경사 보정	坡度修正	坡度修正	
+Slope now (DSC):	Pendenza ora (DSC):	Steigung jetzt (DSC):	Pendiente ahora (DSC):	Уклон сейчас (DSC):	현재 경사 (DSC):	当前坡度（DSC）：	目前坡度（DSC）：	
+Road gradient signal:	Segnale pendenza stradale:	Signal Fahrbahnsteigung:	Señal de pendiente de la vía:	Сигнал уклона дороги:	도로 경사 신호:	道路坡度信号：	道路坡度訊號：	
+not available	non disponibile	nicht verfügbar	no disponible	недоступно	사용 불가	不可用	不可用	
+The car's signals	I segnali dell'auto	Die Signale des Autos	Las señales del coche	Сигналы автомобиля	차량 신호	车辆信号	車輛訊號	
+Custom speed ranges	Intervalli di velocità personalizzati	Eigene Geschwindigkeitsbereiche	Rangos de velocidad personalizados	Свои диапазоны скорости	사용자 속도 구간	自定义速度区间	自訂速度區間	
+to	a	bis	a	до	→	至	至	
+Add	Aggiungi	Hinzufügen	Añadir	Добавить	추가	添加	新增	
+Remove	Rimuovi	Entfernen	Quitar	Удалить	제거	移除	移除	
+Large	Grande	Groß	Grande	Крупный	크게	大	大	
+Medium	Medio	Mittel	Mediano	Средний	보통	中	中	
+Small	Piccolo	Klein	Pequeño	Мелкий	작게	小	小	
+(the log is empty)	(il registro è vuoto)	(das Protokoll ist leer)	(el registro está vacío)	(журнал пуст)	(로그가 비어 있음)	（日志为空）	（日誌為空）	
+(nothing to show)	(niente da mostrare)	(nichts anzuzeigen)	(nada que mostrar)	(нечего показать)	(표시할 내용 없음)	（无可显示内容）	（無可顯示內容）	
+more lines not shown)	righe non mostrate)	weitere Zeilen nicht gezeigt)	líneas más no mostradas)	строк не показано)	줄 더 있음)	行未显示）	行未顯示）	
+Previous	Precedente	Zurück	Anterior	Назад	이전	上一个	上一個	
+Next	Successivo	Weiter	Siguiente	Далее	다음	下一个	下一個	
+Size:	Dimensione:	Größe:	Tamaño:	Размер:	크기:	大小：	大小：	
+Refresh	Aggiorna	Aktualisieren	Actualizar	Обновить	새로 고침	刷新	重新整理	
+QR log	Log QR	QR-Protokoll	Registro QR	Журнал в QR	QR 로그	二维码日志	QR 碼日誌	
+Page	Pagina	Seite	Página	Страница	페이지	页	頁	
+Take a photo of every page and add	Fotografa ogni pagina e aggiungi	Jede Seite fotografieren und	Haz una foto de cada página y añade	Сфотографируйте каждую страницу и добавьте	모든 페이지를 사진으로 찍어	拍下每一页，并将	拍下每一頁，並將	
+the photos to your issue on GitHub.	le foto alla tua segnalazione su GitHub.	die Fotos an dein Issue auf GitHub anhängen.	las fotos a tu incidencia en GitHub.	фото к своему issue на GitHub.	GitHub 이슈에 첨부하세요.	照片添加到 GitHub 上的问题中。	照片加入 GitHub 上的問題中。	
+The newest lines are on page 1.	Le righe più recenti sono a pagina 1.	Die neuesten Zeilen stehen auf Seite 1.	Las líneas más recientes están en la página 1.	Новые строки на странице 1.	최신 줄은 1페이지에 있습니다.	最新的行在第 1 页。	最新的行在第 1 頁。	
+Small: more text per code, hold the phone steady.	Piccolo: più testo per codice, tieni fermo il telefono.	Klein: mehr Text pro Code, Handy ruhig halten.	Pequeño: más texto por código, sujeta el móvil quieto.	Мелкий: больше текста в коде, держите телефон неподвижно.	작게: 코드당 텍스트가 많으니 휴대폰을 고정하세요.	小：每个码文字更多，请拿稳手机。	小：每個碼文字更多，請拿穩手機。	
+Large: easiest to scan, more pages.	Grande: più facile da leggere, più pagine.	Groß: am leichtesten zu scannen, mehr Seiten.	Grande: más fácil de escanear, más páginas.	Крупный: легче сканировать, больше страниц.	크게: 스캔이 가장 쉽고 페이지가 늘어납니다.	大：最易扫描，页数更多。	大：最易掃描，頁數更多。	
+Too hard to scan? Try Size: Large.	Difficile da leggere? Prova Dimensione: Grande.	Schwer zu scannen? Größe: Groß versuchen.	¿Cuesta escanear? Prueba Tamaño: Grande.	Плохо сканируется? Попробуйте Размер: Крупный.	스캔이 어렵나요? 크기: 크게를 사용해 보세요.	难以扫描？请试试大小：大。	難以掃描？請試試大小：大。	
+Overview	Panoramica	Übersicht	Resumen	Обзор	개요	概览	概覽	
+Live data	Dati live	Live-Daten	Datos en vivo	Данные в реальном времени	실시간 데이터	实时数据	即時資料	
+History	Storico	Verlauf	Historial	История	기록	历史	歷史	
+Engine	Motore	Motor	Motor	Двигатель	엔진	发动机	引擎	
+Details	Dettagli	Details	Detalles	Подробности	세부 정보	详情	詳細資料	
+Regeneration	Rigenerazione	Regeneration	Regeneración	Регенерация	재생	再生	再生	
+Idle	Inattivo	Leerlauf	Inactivo	Простой	대기	空闲	閒置	
+Idle (no active notification)	Inattivo (nessuna notifica attiva)	Ruhe (kein aktiver Hinweis)	Inactivo (ningún aviso activo)	Простой (нет активного уведомления)	대기 (활성 알림 없음)	空闲（无活动通知）	閒置（無啟用中的通知）	
+Renderer socket unavailable	Socket del renderer non disponibile	Renderer-Socket nicht verfügbar	Socket del renderizador no disponible	Сокет отрисовки недоступен	렌더러 소켓 사용 불가	渲染器套接字不可用	渲染器通訊端不可用	
+Connecting	Connessione	Verbinde	Conectando	Подключение	연결 중	正在连接	連線中	
+Connected	Connesso	Verbunden	Conectado	Подключено	연결됨	已连接	已連線	
+Disconnected	Disconnesso	Getrennt	Desconectado	Отключено	연결 끊김	已断开	已中斷	
+Before DPF	Prima del DPF	Vor DPF	Antes del DPF	Перед DPF	DPF 전	DPF 前	DPF 前	
+Soot	Fuliggine	Ruß	Hollín	Сажа	매연	碳烟	碳煙	
+Ash	Cenere	Asche	Ceniza	Зола	재	灰分	灰分	
+Pressure difference	Differenza di pressione	Druckdifferenz	Diferencia de presión	Перепад давления	압력 차	压差	壓差	
+Soot mass	Massa fuliggine	Rußmasse	Masa de hollín	Масса сажи	매연 질량	碳烟质量	碳煙質量	
+Soot mass (pressure drop)	Massa fuliggine (caduta di pressione)	Rußmasse (Druckabfall)	Masa de hollín (caída de presión)	Масса сажи (по перепаду)	매연 질량 (압력 강하)	碳烟质量（压降）	碳煙質量（壓降）	
+Soot mass (model)	Massa fuliggine (modello)	Rußmasse (Modell)	Masa de hollín (modelo)	Масса сажи (модель)	매연 질량 (모델)	碳烟质量（模型）	碳煙質量（模型）	
+Oil ash mass	Massa cenere d'olio	Ölaschemasse	Masa de ceniza de aceite	Масса масляной золы	오일 재 질량	机油灰分质量	機油灰分質量	
+Distance since regeneration	Distanza dalla rigenerazione	Strecke seit Regeneration	Distancia desde la regeneración	Пробег с регенерации	재생 후 주행 거리	自上次再生行驶距离	自上次再生行駛距離	
+Average regeneration interval	Intervallo medio di rigenerazione	Mittleres Regenerationsintervall	Intervalo medio de regeneración	Средний интервал регенерации	평균 재생 간격	平均再生间隔	平均再生間隔	
+Fuel since regeneration	Carburante dalla rigenerazione	Kraftstoff seit Regeneration	Combustible desde la regeneración	Топливо с регенерации	재생 후 연료	自上次再生油耗	自上次再生油耗	
+Regeneration request	Richiesta di rigenerazione	Regenerationsanforderung	Solicitud de regeneración	Запрос регенерации	재생 요청	再生请求	再生請求	
+Regeneration interruption status	Stato interruzione rigenerazione	Status Regenerationsabbruch	Estado de interrupción de regeneración	Статус прерывания регенерации	재생 중단 상태	再生中断状态	再生中斷狀態	
+Regeneration lock status	Stato blocco rigenerazione	Status Regenerationssperre	Estado de bloqueo de regeneración	Статус блокировки регенерации	재생 잠금 상태	再生锁定状态	再生鎖定狀態	
+Exhaust temperature before DPF	Temperatura gas di scarico prima del DPF	Abgastemperatur vor DPF	Temperatura de escape antes del DPF	Температура выхлопа перед DPF	DPF 전 배기 온도	DPF 前排气温度	DPF 前排氣溫度	
+Exhaust temperature before oxi cat	Temperatura gas di scarico prima del cat. ossidante	Abgastemperatur vor Oxi-Kat	Temperatura de escape antes del cat. de oxidación	Температура выхлопа перед окисл. катализатором	산화 촉매 전 배기 온도	氧化催化器前排气温度	氧化觸媒前排氣溫度	
+Flow resistance (filtered)	Resistenza al flusso (filtrata)	Strömungswiderstand (gefiltert)	Resistencia al flujo (filtrada)	Сопротивление потоку (фильтр.)	유동 저항 (필터링)	流阻（滤波）	流阻（濾波）	
+Engine time since regeneration	Ore motore dalla rigenerazione	Motorlaufzeit seit Regeneration	Tiempo de motor desde la regeneración	Работа двигателя с регенерации	재생 후 엔진 가동 시간	自上次再生发动机运行时间	自上次再生引擎運轉時間	
+Successful regenerations	Rigenerazioni riuscite	Erfolgreiche Regenerationen	Regeneraciones correctas	Успешные регенерации	성공한 재생	成功再生次数	成功再生次數	
+Filter life left	Vita residua del filtro	Restlebensdauer Filter	Vida restante del filtro	Остаточный ресурс фильтра	필터 잔여 수명	滤芯剩余寿命	濾芯剩餘壽命	
+Operating mode	Modalità di funzionamento	Betriebsart	Modo de funcionamiento	Режим работы	작동 모드	运行模式	運作模式	
+After-treatment status	Stato post-trattamento	Status Abgasnachbehandlung	Estado del postratamiento	Статус нейтрализации	후처리 상태	后处理状态	後處理狀態	
+Soot load (of the regeneration point)	Carico fuliggine (del punto di rigenerazione)	Rußbeladung (des Regenerationspunkts)	Carga de hollín (del punto de regeneración)	Загрузка сажей (от порога регенерации)	매연 적재율 (재생 기준 대비)	碳烟负荷（占再生点）	碳煙負荷（佔再生點）	
+Average soot at a regeneration start	Fuliggine media a inizio rigenerazione	Mittlerer Ruß bei Regenerationsbeginn	Hollín medio al inicio de la regeneración	Средняя сажа в начале регенерации	재생 시작 시 평균 매연	再生开始时平均碳烟	再生開始時平均碳煙	
+Average soot at a regeneration end	Fuliggine media a fine rigenerazione	Mittlerer Ruß bei Regenerationsende	Hollín medio al final de la regeneración	Средняя сажа в конце регенерации	재생 종료 시 평균 매연	再生结束时平均碳烟	再生結束時平均碳煙	
+AdBlue range	Autonomia AdBlue	AdBlue-Reichweite	Autonomía de AdBlue	Запас хода на AdBlue	AdBlue 주행 가능 거리	AdBlue 续航	AdBlue 續航	
+AdBlue quality	Qualità AdBlue	AdBlue-Qualität	Calidad del AdBlue	Качество AdBlue	AdBlue 품질	AdBlue 品质	AdBlue 品質	
+AdBlue in the tank (engine unit)	AdBlue nel serbatoio (centralina motore)	AdBlue im Tank (Motorsteuergerät)	AdBlue en el depósito (centralita del motor)	AdBlue в баке (блок двигателя)	탱크의 AdBlue (엔진 유닛)	罐内 AdBlue（发动机控制单元）	罐內 AdBlue（引擎控制單元）	
+AdBlue level (AdBlue unit)	Livello AdBlue (centralina AdBlue)	AdBlue-Füllstand (AdBlue-Steuergerät)	Nivel de AdBlue (centralita de AdBlue)	Уровень AdBlue (блок AdBlue)	AdBlue 잔량 (AdBlue 유닛)	AdBlue 液位（AdBlue 控制单元）	AdBlue 液位（AdBlue 控制單元）	
+NOx before the SCR catalyst	NOx prima del catalizzatore SCR	NOx vor dem SCR-Katalysator	NOx antes del catalizador SCR	NOx перед катализатором SCR	SCR 촉매 전 NOx	SCR 催化器前 NOx	SCR 觸媒前 NOx	
+NOx after the SCR catalyst	NOx dopo il catalizzatore SCR	NOx nach dem SCR-Katalysator	NOx después del catalizador SCR	NOx после катализатора SCR	SCR 촉매 후 NOx	SCR 催化器后 NOx	SCR 觸媒後 NOx	
+SCR catalyst temperature	Temperatura catalizzatore SCR	SCR-Katalysatortemperatur	Temperatura del catalizador SCR	Температура катализатора SCR	SCR 촉매 온도	SCR 催化器温度	SCR 觸媒溫度	
+Before the SCR catalyst	Prima del catalizzatore SCR	Vor dem SCR-Katalysator	Antes del catalizador SCR	Перед катализатором SCR	SCR 촉매 전	SCR 催化器前	SCR 觸媒前	
+SCR conversion (average)	Conversione SCR (media)	SCR-Umsetzung (Mittel)	Conversión SCR (media)	Конверсия SCR (средняя)	SCR 변환율 (평균)	SCR 转化率（平均）	SCR 轉化率（平均）	
+EGR valve, high pressure	Valvola EGR, alta pressione	AGR-Ventil, Hochdruck	Válvula EGR, alta presión	Клапан EGR, высокое давление	EGR 밸브, 고압	EGR 阀，高压	EGR 閥，高壓	
+EGR high pressure, target	EGR alta pressione, obiettivo	AGR Hochdruck, Soll	EGR alta presión, objetivo	EGR высокого давления, цель	EGR 고압, 목표	EGR 高压，目标	EGR 高壓，目標	
+EGR valve, low pressure	Valvola EGR, bassa pressione	AGR-Ventil, Niederdruck	Válvula EGR, baja presión	Клапан EGR, низкое давление	EGR 밸브, 저압	EGR 阀，低压	EGR 閥，低壓	
+EGR low pressure, target	EGR bassa pressione, obiettivo	AGR Niederdruck, Soll	EGR baja presión, objetivo	EGR низкого давления, цель	EGR 저압, 목표	EGR 低压，目标	EGR 低壓，目標	
+EGR rate	Tasso EGR	AGR-Rate	Tasa de EGR	Доля EGR	EGR 비율	EGR 率	EGR 率	
+Air mass per stroke	Massa d'aria per corsa	Luftmasse pro Hub	Masa de aire por carrera	Масса воздуха за такт	행정당 공기 질량	每冲程空气质量	每衝程空氣質量	
+Air mass, target	Massa d'aria, obiettivo	Luftmasse, Soll	Masa de aire, objetivo	Масса воздуха, цель	공기 질량, 목표	空气质量，目标	空氣質量，目標	
+Rail pressure	Pressione rail	Raildruck	Presión del rail	Давление в рампе	레일 압력	轨压	軌壓	
+Rail pressure, target	Pressione rail, obiettivo	Raildruck, Soll	Presión del rail, objetivo	Давление в рампе, цель	레일 압력, 목표	轨压，目标	軌壓，目標	
+Boost pressure (absolute)	Pressione sovralimentazione (assoluta)	Ladedruck (absolut)	Presión de sobrealimentación (absoluta)	Давление наддува (абс.)	부스트 압력 (절대)	增压压力（绝对）	增壓壓力（絕對）	
+Boost target (absolute)	Obiettivo sovralimentazione (assoluto)	Ladedruck-Soll (absolut)	Objetivo de sobrealimentación (absoluto)	Цель наддува (абс.)	부스트 목표 (절대)	增压目标（绝对）	增壓目標（絕對）	
+Ambient pressure	Pressione ambiente	Umgebungsdruck	Presión ambiente	Атмосферное давление	대기압	环境压力	環境壓力	
+Injector correction	Correzione iniettore	Injektorkorrektur	Corrección del inyector	Коррекция форсунки	인젝터 보정	喷油器修正	噴油器修正	
+No diagnostic link	Nessun collegamento diagnostico	Keine Diagnoseverbindung	Sin enlace de diagnóstico	Нет диагностической связи	진단 연결 없음	无诊断连接	無診斷連線	
+Connecting...	Connessione...	Verbinde...	Conectando...	Подключение...	연결 중...	正在连接…	連線中…	
+Diagnostic link down	Collegamento diagnostico interrotto	Diagnoseverbindung unterbrochen	Enlace de diagnóstico caído	Диагностическая связь потеряна	진단 연결 끊김	诊断连接中断	診斷連線中斷	
+Reading...	Lettura...	Lese...	Leyendo...	Чтение...	읽는 중...	正在读取…	讀取中…	
+Not available on this vehicle	Non disponibile su questo veicolo	Bei diesem Fahrzeug nicht verfügbar	No disponible en este vehículo	Недоступно на этом автомобиле	이 차량에서 사용 불가	此车辆不可用	此車輛不可用	
+No reply - is the ignition on?	Nessuna risposta - il quadro è acceso?	Keine Antwort - ist die Zündung an?	Sin respuesta: ¿está el contacto puesto?	Нет ответа - зажигание включено?	응답 없음 - 시동이 켜져 있나요?	无响应 - 点火开关是否打开？	無回應 - 點火開關是否開啟？	
+No reading from the engine unit	Nessuna lettura dalla centralina motore	Keine Werte vom Motorsteuergerät	Sin lectura de la centralita del motor	Нет данных от блока двигателя	엔진 유닛 판독값 없음	发动机控制单元无读数	引擎控制單元無讀數	
+Soot load	Carico fuliggine	Rußbeladung	Carga de hollín	Загрузка сажей	매연 적재량	碳烟负荷	碳煙負荷	
+Regeneration at approx.	Rigenerazione a circa	Regeneration bei ca.	Regeneración a aprox.	Регенерация примерно при	재생 시점 약	再生约于	再生約於	
+(engine unit)	(centralina motore)	(Motorsteuergerät)	(centralita del motor)	(блок двигателя)	(엔진 유닛)	（发动机控制单元）	（引擎控制單元）	
+Regeneration from approx.	Rigenerazione da circa	Regeneration ab ca.	Regeneración desde aprox.	Регенерация примерно от	재생 시작 약	再生起始约	再生起始約	
+Recommended rev limit	Limite di giri consigliato	Empfohlene Drehzahlgrenze	Límite de revoluciones recomendado	Рекомендуемый предел оборотов	권장 회전수 한계	建议转速上限	建議轉速上限	
+Since regeneration	Dalla rigenerazione	Seit Regeneration	Desde la regeneración	С регенерации	재생 후	自上次再生	自上次再生	
+Fuel	Carburante	Kraftstoff	Combustible	Топливо	연료	燃油	燃油	
+Average	Media	Mittel	Media	Среднее	평균	平均	平均	
+For	Da	Seit	Desde hace	Уже	경과	已持续	已持續	
+burnt	bruciati	verbrannt	quemados	сожжено	연소	已燃烧	已燃燒	
+keep driving, don't switch the engine off	continua a guidare, non spegnere il motore	weiterfahren, Motor nicht abstellen	sigue conduciendo, no apagues el motor	продолжайте ехать, не глушите двигатель	계속 주행하고 엔진을 끄지 마세요	继续行驶，不要熄火	繼續行駛，不要熄火	
+Asked for from the app.	Richiesta dall'app.	Von der App angefordert.	Solicitada desde la app.	Запрошена приложением.	앱에서 요청됨.	由应用请求。	由 App 請求。	
+20-30 min at a steady 60 km/h or more lets it run	20-30 min a 60 km/h costanti o più la fanno partire	20-30 min konstant 60 km/h oder mehr lassen sie laufen	20-30 min a 60 km/h constantes o más la hacen funcionar	20-30 мин при постоянных 60 км/ч и выше запустят её	60 km/h 이상 일정 속도로 20-30분이면 진행됩니다	以 60 km/h 以上稳定行驶 20-30 分钟即可进行	以 60 km/h 以上穩定行駛 20-30 分鐘即可進行	
+No data	Nessun dato	Keine Daten	Sin datos	Нет данных	데이터 없음	无数据	無資料	
+Regeneration due	Rigenerazione necessaria	Regeneration fällig	Regeneración pendiente	Пора регенерировать	재생 필요	需要再生	需要再生	
+A longer drive at a steady speed helps the filter to clean itself	Un viaggio più lungo a velocità costante aiuta il filtro a pulirsi	Eine längere Fahrt mit konstantem Tempo hilft dem Filter, sich zu reinigen	Un trayecto más largo a velocidad constante ayuda al filtro a limpiarse	Длительная поездка с постоянной скоростью помогает фильтру очиститься	일정한 속도로 오래 주행하면 필터가 스스로 청소됩니다	以稳定车速较长距离行驶有助于滤芯自洁	以穩定車速較長距離行駛有助於濾芯自潔	
+Particulate filter OK	Filtro antiparticolato OK	Partikelfilter OK	Filtro de partículas OK	Сажевый фильтр в норме	DPF 정상	颗粒过滤器正常	微粒濾清器正常	
+of approx.	di circa	von ca.	de aprox.	из примерно	/ 약	，约为	，約為	
+Next regeneration in approximately	Prossima rigenerazione tra circa	Nächste Regeneration in etwa	Próxima regeneración en aproximadamente	Следующая регенерация примерно через	다음 재생까지 약	下次再生约在	下次再生約在	
+Running	In corso	Läuft	En marcha	Идёт	진행 중	运行中	進行中	kit
+Requested	Richiesta	Angefordert	Solicitada	Запрошена	요청됨	已请求	已請求	
+Inactive	Inattiva	Inaktiv	Inactiva	Неактивна	비활성	未激活	未啟用	
+Before oxidation catalyst	Prima del catalizzatore ossidante	Vor dem Oxidationskatalysator	Antes del catalizador de oxidación	Перед окислительным катализатором	산화 촉매 전	氧化催化器前	氧化觸媒前	
+last 5 min	ultimi 5 min	letzte 5 min	últimos 5 min	последние 5 мин	최근 5분	最近 5 分钟	最近 5 分鐘	
+Soot (pressure drop / model)	Fuliggine (caduta di pressione / modello)	Ruß (Druckabfall / Modell)	Hollín (caída de presión / modelo)	Сажа (по перепаду / модель)	매연 (압력 강하 / 모델)	碳烟（压降 / 模型）	碳煙（壓降 / 模型）	
+Average interval	Intervallo medio	Mittleres Intervall	Intervalo medio	Средний интервал	평균 간격	平均间隔	平均間隔	
+Locked / interrupted	Bloccata / interrotta	Gesperrt / abgebrochen	Bloqueada / interrumpida	Заблокирована / прервана	잠김 / 중단	锁定 / 中断	鎖定 / 中斷	
+Yes	Sì	Ja	Sí	Да	예	是	是	
+No	No	Nein	No	Нет	아니요	否	否	
+Regenerations	Rigenerazioni	Regenerationen	Regeneraciones	Регенерации	재생 기록	再生记录	再生紀錄	
+Completed	Completata	Abgeschlossen	Completada	Завершена	완료	已完成	已完成	
+Interrupted	Interrotta	Abgebrochen	Interrumpida	Прервана	중단	已中断	已中斷	
+Paused, checking...	In pausa, verifica...	Pausiert, prüfe...	En pausa, comprobando...	Пауза, проверка...	일시 정지, 확인 중...	已暂停，正在检查…	已暫停，檢查中…	
+While the app was closed	Mentre l'app era chiusa	Während die App geschlossen war	Mientras la app estaba cerrada	Пока приложение было закрыто	앱이 닫혀 있는 동안	应用关闭期间	App 關閉期間	
+Demo: the first one comes in a minute	Demo: la prima arriva tra un minuto	Demo: die erste kommt in einer Minute	Demo: la primera llega en un minuto	Демо: первая будет через минуту	데모: 1분 후 첫 재생	演示：一分钟后出现第一次	示範：一分鐘後出現第一次	
+No regeneration recorded yet	Ancora nessuna rigenerazione registrata	Noch keine Regeneration aufgezeichnet	Aún no hay regeneraciones registradas	Регенераций пока не записано	기록된 재생 없음	尚无再生记录	尚無再生紀錄	
+With background monitoring on, every one is recorded.	Con il monitoraggio in background attivo, vengono registrate tutte.	Mit Hintergrundüberwachung wird jede aufgezeichnet.	Con la vigilancia en segundo plano activa, se registran todas.	С фоновым мониторингом записывается каждая.	백그라운드 모니터링을 켜면 모두 기록됩니다.	开启后台监测后，每次都会被记录。	開啟背景監測後，每次都會被記錄。	
+Seen afterwards, after	Vista dopo, dopo	Nachträglich gesehen, nach	Vista después, tras	Замечена позже, через	나중에 확인, 경과	事后发现，于	事後發現，於	
+after	dopo	nach	tras	через	경과	之后	之後	
+(requested)	(richiesta)	(angefordert)	(solicitada)	(запрошена)	(요청됨)	（已请求）	（已請求）	
+Engine unit:	Centralina motore:	Motorsteuergerät:	Centralita del motor:	Блок двигателя:	엔진 유닛:	发动机控制单元：	引擎控制單元：	
+successful	riuscite	erfolgreich	correctas	успешных	성공	次成功	次成功	
+Logged here:	Registrate qui:	Hier erfasst:	Registradas aquí:	Записано здесь:	여기 기록:	此处记录：	此處記錄：	
+interrupted	interrotte	abgebrochen	interrumpidas	прервано	중단	次中断	次中斷	
+Distance between regenerations	Distanza tra rigenerazioni	Strecke zwischen Regenerationen	Distancia entre regeneraciones	Пробег между регенерациями	재생 간 거리	再生间隔距离	再生間隔距離	
+Last	Ultima	Letzte	Última	Последняя	최근	最近	最近	
+Now	Ora	Jetzt	Ahora	Сейчас	현재	当前	目前	
+Recorded as you drive	Registrato mentre guidi	Wird beim Fahren aufgezeichnet	Se registra mientras conduces	Записывается во время езды	주행 중 기록됨	行驶中记录	行駛中記錄	
+AdBlue level	Livello AdBlue	AdBlue-Füllstand	Nivel de AdBlue	Уровень AdBlue	AdBlue 잔량	AdBlue 液位	AdBlue 液位	
+(from the engine unit, approx.)	(dalla centralina motore, circa)	(vom Motorsteuergerät, ca.)	(de la centralita del motor, aprox.)	(от блока двигателя, примерно)	(엔진 유닛 기준, 대략)	（来自发动机控制单元，约）	（來自引擎控制單元，約）	
+No AdBlue data	Nessun dato AdBlue	Keine AdBlue-Daten	Sin datos de AdBlue	Нет данных AdBlue	AdBlue 데이터 없음	无 AdBlue 数据	無 AdBlue 資料	
+Refill AdBlue now	Rabbocca AdBlue ora	AdBlue jetzt nachfüllen	Rellena AdBlue ahora	Долейте AdBlue сейчас	지금 AdBlue를 보충하세요	请立即补充 AdBlue	請立即補充 AdBlue	
+Range	Autonomia	Reichweite	Autonomía	Запас хода	주행 가능 거리	续航	續航	
+Refill AdBlue soon	Rabbocca AdBlue presto	AdBlue bald nachfüllen	Rellena AdBlue pronto	Скоро долейте AdBlue	곧 AdBlue를 보충하세요	请尽快补充 AdBlue	請盡快補充 AdBlue	
+AdBlue OK	AdBlue OK	AdBlue OK	AdBlue OK	AdBlue в норме	AdBlue 정상	AdBlue 正常	AdBlue 正常	
+Quality	Qualità	Qualität	Calidad	Качество	품질	品质	品質	
+NOx before SCR	NOx prima dell'SCR	NOx vor SCR	NOx antes del SCR	NOx перед SCR	SCR 전 NOx	SCR 前 NOx	SCR 前 NOx	
+Last 5 min	Ultimi 5 min	Letzte 5 min	Últimos 5 min	Последние 5 мин	최근 5분	最近 5 分钟	最近 5 分鐘	
+Removed now	Rimossi ora	Jetzt entfernt	Eliminados ahora	Удаляется сейчас	현재 제거율	当前去除	目前去除	
+NOx after:	NOx dopo:	NOx danach:	NOx después:	NOx после:	이후 NOx:	之后 NOx：	之後 NOx：	
+Catalyst cold or little NOx	Catalizzatore freddo o poco NOx	Katalysator kalt oder wenig NOx	Catalizador frío o poco NOx	Катализатор холодный или мало NOx	촉매가 차갑거나 NOx가 적음	催化器温度低或 NOx 很少	觸媒溫度低或 NOx 很少	
+SCR catalyst	Catalizzatore SCR	SCR-Katalysator	Catalizador SCR	Катализатор SCR	SCR 촉매	SCR 催化器	SCR 觸媒	
+Average conversion (stored)	Conversione media (memorizzata)	Mittlere Umsetzung (gespeichert)	Conversión media (guardada)	Средняя конверсия (сохр.)	평균 변환율 (저장값)	平均转化率（存储值）	平均轉化率（儲存值）	
+Open	Aperta	Offen	Abierta	Открыт	열림	打开	開啟	
+Closed	Chiusa	Geschlossen	Cerrada	Закрыт	닫힘	关闭	關閉	
+Target	Obiettivo	Soll	Objetivo	Цель	목표	目标	目標	
+Air mass per stroke / target	Massa d'aria per corsa / obiettivo	Luftmasse pro Hub / Soll	Masa de aire por carrera / objetivo	Масса воздуха за такт / цель	행정당 공기 질량 / 목표	每冲程空气质量 / 目标	每衝程空氣質量 / 目標	
+Rail pressure / target	Pressione rail / obiettivo	Raildruck / Soll	Presión del rail / objetivo	Давление в рампе / цель	레일 압력 / 목표	轨压 / 目标	軌壓 / 目標	
+Boost / target	Sovralimentazione / obiettivo	Ladedruck / Soll	Sobrealimentación / objetivo	Наддув / цель	부스트 / 목표	增压 / 目标	增壓 / 目標	
+Injector corrections (mg/stroke, warm idle)	Correzioni iniettori (mg/corsa, minimo a caldo)	Injektorkorrekturen (mg/Hub, warmer Leerlauf)	Correcciones de inyectores (mg/carrera, ralentí en caliente)	Коррекции форсунок (мг/такт, прогретый ХХ)	인젝터 보정 (mg/행정, 워밍업 공회전)	喷油器修正（mg/冲程，热车怠速）	噴油器修正（mg/衝程，熱車怠速）	
+Cyl	Cil.	Zyl.	Cil.	Цил.	실린더	缸	缸	
+Beyond +/-	Oltre +/-	Über +/-	Más de +/-	Более +/-	+/- 초과	超出 +/-	超出 +/-	
+mg marked	mg evidenziati	mg markiert	mg marcados	мг отмечено	mg 표시	mg 已标记	mg 已標記	
+Engine unit 0x12	Centralina motore 0x12	Motorsteuergerät 0x12	Centralita del motor 0x12	Блок двигателя 0x12	엔진 유닛 0x12	发动机控制单元 0x12	引擎控制單元 0x12	
+index	indice	Index	índice	индекс	인덱스	索引	索引	
+Link up	Collegamento attivo	Verbindung steht	Enlace activo	Связь есть	연결됨	连接正常	連線正常	
+Link down	Collegamento assente	Verbindung getrennt	Enlace caído	Связи нет	연결 끊김	连接中断	連線中斷	
+Requests	Richieste	Anfragen	Solicitudes	Запросы	요청	请求	請求	
+Replies	Risposte	Antworten	Respuestas	Ответы	응답	回复	回覆	
+No answer	Nessuna risposta	Keine Antwort	Sin respuesta	Нет ответа	응답 없음	无应答	無應答	
+not asked yet	non ancora richiesto	noch nicht abgefragt	aún no consultado	ещё не запрошено	아직 요청 안 함	尚未查询	尚未查詢	
+(turns every 8 s)	(cambia ogni 8 s)	(wechselt alle 8 s)	(cambia cada 8 s)	(сменяется каждые 8 с)	(8초마다 전환)	（每 8 秒切换）	（每 8 秒切換）	
+What a regeneration needs	Cosa serve a una rigenerazione	Was eine Regeneration braucht	Qué necesita una regeneración	Что нужно для регенерации	재생 조건	再生所需条件	再生所需條件	
+Engine coolant	Liquido refrigerante	Kühlmittel	Refrigerante del motor	Охлаждающая жидкость	엔진 냉각수	发动机冷却液	引擎冷卻液	
+Needs: over	Serve: oltre	Braucht: über	Necesita: más de	Нужно: выше	필요: 초과	需要：高于	需要：高於	
+Exhaust before DPF	Scarico prima del DPF	Abgas vor DPF	Escape antes del DPF	Выхлоп перед DPF	DPF 전 배기	DPF 前排气	DPF 前排氣	
+Runs at about	Funziona a circa	Läuft bei etwa	Funciona a unos	Идёт примерно при	약 이 온도에서 진행	约在此温度进行	約在此溫度進行	
+Since the last regeneration	Dall'ultima rigenerazione	Seit der letzten Regeneration	Desde la última regeneración	С последней регенерации	마지막 재생 이후	自上次再生起	自上次再生起	
+Regenerations blocked	Rigenerazioni bloccate	Regenerationen gesperrt	Regeneraciones bloqueadas	Регенерации заблокированы	재생 차단됨	再生被阻止	再生被阻止	
+Needs: No	Serve: No	Braucht: Nein	Necesita: No	Нужно: Нет	필요: 아니요	需要：否	需要：否	
+Then 20-30 min at a steady 60 km/h or more, without switching the engine off.	Poi 20-30 min a 60 km/h costanti o più, senza spegnere il motore.	Dann 20-30 min konstant 60 km/h oder mehr, ohne den Motor abzustellen.	Después 20-30 min a 60 km/h constantes o más, sin apagar el motor.	Затем 20-30 мин при постоянных 60 км/ч и выше, не глуша двигатель.	그다음 엔진을 끄지 말고 60 km/h 이상 일정 속도로 20-30분 주행하세요.	然后以 60 km/h 以上稳定行驶 20-30 分钟，期间不要熄火。	然後以 60 km/h 以上穩定行駛 20-30 分鐘，期間不要熄火。	
+Fuel not on reserve, no exhaust or sensor faults stored.	Carburante non in riserva, nessun guasto allo scarico o ai sensori memorizzato.	Kraftstoff nicht in Reserve, keine Abgas- oder Sensorfehler gespeichert.	Combustible fuera de reserva, sin fallos de escape ni de sensores guardados.	Топливо не на резерве, нет ошибок выхлопа или датчиков.	연료가 예비량이 아니고 배기·센서 고장이 저장되어 있지 않아야 합니다.	燃油不在预留量，且未存储排气或传感器故障。	燃油不在備用量，且未儲存排氣或感測器故障。	
+Request a regeneration	Richiedi una rigenerazione	Regeneration anfordern	Pedir una regeneración	Запросить регенерацию	재생 요청하기	请求再生	請求再生	
+Sends one write to the engine unit (2E 5F B4,	Invia una scrittura alla centralina motore (2E 5F B4,	Sendet einen Schreibbefehl an das Motorsteuergerät (2E 5F B4,	Envía una escritura a la centralita del motor (2E 5F B4,	Отправляет одну запись в блок двигателя (2E 5F B4,	엔진 유닛에 한 번 기록합니다 (2E 5F B4,	向发动机控制单元发送一次写入（2E 5F B4，	向引擎控制單元傳送一次寫入（2E 5F B4，	
+as BimmerLink): it then counts one as due and	come BimmerLink): la conta come necessaria e	wie BimmerLink): es zählt dann eine als fällig und	como BimmerLink): la cuenta como pendiente y	как BimmerLink): блок считает её нужной и	BimmerLink와 동일): 재생이 필요하다고 판단하고	与 BimmerLink 相同）：随后视为需要再生，	與 BimmerLink 相同）：隨後視為需要再生，	
+runs it as soon as the driving allows.	la esegue appena la guida lo permette.	führt sie aus, sobald es die Fahrt erlaubt.	la ejecuta en cuanto la conducción lo permite.	запускает её, как только позволит езда.	주행 조건이 맞으면 바로 실행합니다.	并在行驶条件允许时执行。	並在行駛條件允許時執行。	
+Confirm: send the request	Conferma: invia la richiesta	Bestätigen: Anforderung senden	Confirmar: enviar la solicitud	Подтвердить: отправить запрос	확인: 요청 보내기	确认：发送请求	確認：傳送請求	
+Sending...	Invio...	Sende...	Enviando...	Отправка...	보내는 중...	正在发送…	傳送中…	
+Request regeneration	Richiedi rigenerazione	Regeneration anfordern	Solicitar regeneración	Запросить регенерацию	재생 요청	请求再生	請求再生	
+Demo: nothing was sent.	Demo: non è stato inviato nulla.	Demo: es wurde nichts gesendet.	Demo: no se ha enviado nada.	Демо: ничего не отправлено.	데모: 아무것도 보내지 않았습니다.	演示：未发送任何内容。	示範：未傳送任何內容。	
+Accepted. Keep driving: it starts once the conditions allow.	Accettata. Continua a guidare: parte appena le condizioni lo permettono.	Angenommen. Weiterfahren: sie startet, sobald die Bedingungen passen.	Aceptada. Sigue conduciendo: empieza en cuanto las condiciones lo permitan.	Принято. Продолжайте ехать: начнётся, когда позволят условия.	수락됨. 계속 주행하세요: 조건이 맞으면 시작됩니다.	已接受。请继续行驶：条件允许时即开始。	已接受。請繼續行駛：條件允許時即開始。	
+Not sent:	Non inviata:	Nicht gesendet:	No enviada:	Не отправлено:	보내지 않음:	未发送：	未傳送：	
+Press again within 10 s to send it.	Premi di nuovo entro 10 s per inviarla.	Innerhalb von 10 s erneut drücken, um zu senden.	Pulsa de nuevo en 10 s para enviarla.	Нажмите ещё раз в течение 10 с для отправки.	10초 안에 다시 누르면 보냅니다.	10 秒内再按一次即发送。	10 秒內再按一次即傳送。	
+Press, then confirm.	Premi, poi conferma.	Drücken, dann bestätigen.	Pulsa y luego confirma.	Нажмите, затем подтвердите.	누른 뒤 확인하세요.	按下后再确认。	按下後再確認。	
+Use at your own risk. Not tried on every engine unit.	Uso a tuo rischio. Non provato su ogni centralina.	Nutzung auf eigene Gefahr. Nicht an jedem Motorsteuergerät getestet.	Uso bajo tu responsabilidad. No probado en todas las centralitas.	На свой риск. Проверено не на всех блоках.	사용에 따른 책임은 본인에게 있습니다. 모든 엔진 유닛에서 시험되지 않았습니다.	风险自负。并非所有发动机控制单元均经过测试。	風險自負。並非所有引擎控制單元均經過測試。	
+Cluster Render status	Stato Cluster Render	Cluster-Render-Status	Estado de Cluster Render	Статус Cluster Render	Cluster Render 상태	Cluster Render 状态	Cluster Render 狀態	
+A regeneration is running	È in corso una rigenerazione	Eine Regeneration läuft	Hay una regeneración en marcha	Идёт регенерация	재생이 진행 중입니다	正在再生	正在再生	
+The engine unit blocks regenerations now	La centralina ora blocca le rigenerazioni	Das Motorsteuergerät sperrt gerade Regenerationen	La centralita bloquea ahora las regeneraciones	Блок двигателя сейчас запрещает регенерацию	엔진 유닛이 지금 재생을 막고 있습니다	发动机控制单元当前阻止再生	引擎控制單元目前阻止再生	
+Not for this engine unit	Non per questa centralina	Nicht für dieses Motorsteuergerät	No para esta centralita	Не для этого блока двигателя	이 엔진 유닛에는 해당 없음	不适用于此发动机控制单元	不適用於此引擎控制單元	
+The engine unit is not answering	La centralina non risponde	Das Motorsteuergerät antwortet nicht	La centralita no responde	Блок двигателя не отвечает	엔진 유닛이 응답하지 않습니다	发动机控制单元无响应	引擎控制單元無回應	
+Engine not warm yet (coolant under	Motore non ancora caldo (refrigerante sotto	Motor noch nicht warm (Kühlmittel unter	Motor aún no caliente (refrigerante por debajo de	Двигатель не прогрет (ОЖ ниже	엔진이 아직 차갑습니다 (냉각수	发动机尚未热车（冷却液低于	引擎尚未熱車（冷卻液低於	
+Already requested	Già richiesta	Bereits angefordert	Ya solicitada	Уже запрошена	이미 요청됨	已请求过	已請求過	
+Refused:	Rifiutata:	Abgelehnt:	Rechazada:	Отклонено:	거부됨:	被拒绝：	被拒絕：	
+Unexpected answer	Risposta inattesa	Unerwartete Antwort	Respuesta inesperada	Неожиданный ответ	예상치 못한 응답	意外应答	意外應答	
+Energy management: a service could not be switched off	Gestione energia: un servizio non si è potuto spegnere	Energiemanagement: ein Dienst ließ sich nicht abschalten	Gestión de energía: no se pudo apagar un servicio	Управление энергией: не удалось отключить службу	에너지 관리: 서비스를 끌 수 없었습니다	能量管理：有服务无法关闭	能量管理：有服務無法關閉	
+Torque (car bus)	Coppia (bus auto)	Drehmoment (Fahrzeugbus)	Par (bus del coche)	Момент (шина авто)	토크 (차량 버스)	扭矩（车辆总线）	扭矩（車輛匯流排）	
+The crankshaft torque the DDE sends to the gearbox and the displays (what M Vitals shows)	La coppia all'albero che la DDE invia al cambio e ai display (quella di M Vitals)	Das Kurbelwellenmoment, das die DDE an Getriebe und Anzeigen sendet (wie M Vitals)	El par del cigüeñal que la DDE envía al cambio y a las pantallas (el de M Vitals)	Момент на коленвале, который DDE передаёт коробке и дисплеям (как в M Vitals)	DDE가 변속기와 디스플레이로 보내는 크랭크축 토크 (M Vitals 표시값)	DDE 发送给变速箱和显示屏的曲轴扭矩（M Vitals 所示）	DDE 傳送給變速箱和顯示器的曲軸扭矩（M Vitals 所示）	
+Torque (sport display)	Coppia (display Sport)	Drehmoment (Sportanzeige)	Par (pantalla Sport)	Момент (спорт-дисплей)	토크 (스포츠 디스플레이)	扭矩（运动显示）	扭矩（運動顯示）	
+The sport display's torque, % of the maximum in the settings	La coppia del display Sport, % del massimo nelle impostazioni	Das Drehmoment der Sportanzeige, % des Maximums aus den Einstellungen	El par de la pantalla Sport, % del máximo de los ajustes	Момент спорт-дисплея, % от максимума в настройках	스포츠 디스플레이 토크, 설정 최대값의 %	运动显示的扭矩，占设置中最大值的 %	運動顯示的扭矩，佔設定中最大值的 %	
+Power (sport display)	Potenza (display Sport)	Leistung (Sportanzeige)	Potencia (pantalla Sport)	Мощность (спорт-дисплей)	출력 (스포츠 디스플레이)	功率（运动显示）	功率（運動顯示）	
+The sport display's power, % of the maximum in the settings	La potenza del display Sport, % del massimo nelle impostazioni	Die Leistung der Sportanzeige, % des Maximums aus den Einstellungen	La potencia de la pantalla Sport, % del máximo de los ajustes	Мощность спорт-дисплея, % от максимума в настройках	스포츠 디스플레이 출력, 설정 최대값의 %	运动显示的功率，占设置中最大值的 %	運動顯示的功率，佔設定中最大值的 %	
+Power (car bus)	Potenza (bus auto)	Leistung (Fahrzeugbus)	Potencia (bus del coche)	Мощность (шина авто)	출력 (차량 버스)	功率（车辆总线）	功率（車輛匯流排）	
+Power (DDE torque)	Potenza (coppia DDE)	Leistung (DDE-Drehmoment)	Potencia (par DDE)	Мощность (момент DDE)	출력 (DDE 토크)	功率（DDE 扭矩）	功率（DDE 扭矩）	
+Oil temp (car bus)	Temp. olio (bus auto)	Öltemp. (Fahrzeugbus)	Temp. aceite (bus del coche)	Темп. масла (шина авто)	오일 온도 (차량 버스)	机油温度（车辆总线）	機油溫度（車輛匯流排）	
+The engine oil temperature the car shows (what M Vitals shows)	La temperatura olio motore mostrata dall'auto (quella di M Vitals)	Die Motoröltemperatur, die das Auto anzeigt (wie M Vitals)	La temperatura del aceite que muestra el coche (la de M Vitals)	Температура масла, которую показывает авто (как в M Vitals)	차량이 표시하는 엔진 오일 온도 (M Vitals 표시값)	车辆显示的机油温度（M Vitals 所示）	車輛顯示的機油溫度（M Vitals 所示）	
+Gearbox oil temp (car bus)	Temp. olio cambio (bus auto)	Getriebeöltemp. (Fahrzeugbus)	Temp. aceite del cambio (bus del coche)	Темп. масла КПП (шина авто)	변속기 오일 온도 (차량 버스)	变速箱油温（车辆总线）	變速箱油溫（車輛匯流排）	
+DPF regeneration active	Rigenerazione DPF attiva	DPF-Regeneration aktiv	Regeneración del DPF activa	Регенерация DPF активна	DPF 재생 중	DPF 再生中	DPF 再生中	
+The DDE asks for a regeneration and the exhaust before the DPF is above	La DDE chiede una rigenerazione e lo scarico prima del DPF è sopra	Die DDE fordert eine Regeneration an und das Abgas vor dem DPF liegt über	La DDE pide una regeneración y el escape antes del DPF supera	DDE запрашивает регенерацию, и выхлоп перед DPF выше	DDE가 재생을 요청하고 DPF 전 배기가 다음보다 높음:	DDE 请求再生且 DPF 前排气高于	DDE 請求再生且 DPF 前排氣高於	
+Engine speed (car bus)	Regime motore (bus auto)	Motordrehzahl (Fahrzeugbus)	Régimen del motor (bus del coche)	Обороты (шина авто)	엔진 회전수 (차량 버스)	发动机转速（车辆总线）	引擎轉速（車輛匯流排）	
+The engine speed the car sends to the displays	Il regime motore che l'auto invia ai display	Die Motordrehzahl, die das Auto an die Anzeigen sendet	El régimen que el coche envía a las pantallas	Обороты, которые авто передаёт на дисплеи	차량이 디스플레이로 보내는 엔진 회전수	车辆发送给显示屏的发动机转速	車輛傳送給顯示器的引擎轉速	
+Speed (car bus)	Velocità (bus auto)	Geschwindigkeit (Fahrzeugbus)	Velocidad (bus del coche)	Скорость (шина авто)	속도 (차량 버스)	车速（车辆总线）	車速（車輛匯流排）	
+The car's speed (centre of gravity), as the dyno uses it	La velocità dell'auto (baricentro), come la usa il banco	Die Fahrzeuggeschwindigkeit (Schwerpunkt), wie der Prüfstand sie nutzt	La velocidad del coche (centro de gravedad), como la usa el banco	Скорость авто (центр масс), как её использует стенд	차량 속도 (무게 중심), 다이노가 사용하는 값	车辆速度（重心），测功使用此值	車輛速度（重心），測功使用此值	
+Acceleration (car bus)	Accelerazione (bus auto)	Beschleunigung (Fahrzeugbus)	Aceleración (bus del coche)	Ускорение (шина авто)	가속도 (차량 버스)	加速度（车辆总线）	加速度（車輛匯流排）	
+The DSC's longitudinal acceleration, as the dyno uses it	L'accelerazione longitudinale del DSC, come la usa il banco	Die Längsbeschleunigung des DSC, wie der Prüfstand sie nutzt	La aceleración longitudinal del DSC, como la usa el banco	Продольное ускорение DSC, как его использует стенд	DSC 종방향 가속도, 다이노가 사용하는 값	DSC 纵向加速度，测功使用此值	DSC 縱向加速度，測功使用此值	
+nothing yet	ancora niente	noch nichts	nada aún	пока ничего	아직 없음	暂无	暫無	
+no value	nessun valore	kein Wert	sin valor	нет значения	값 없음	无值	無值	
+Logs	Log	Protokolle	Registros	Журналы	로그	日志	日誌	
+Dyno	Banco	Prüfstand	Banco	Стенд	다이노	测功	測功	
+Drag	Drag	Drag	Drag	Драг	드래그	直线加速	直線加速	
+Captures (CSV logs)	Registrazioni (log CSV)	Aufzeichnungen (CSV-Protokolle)	Capturas (registros CSV)	Записи (журналы CSV)	기록 (CSV 로그)	记录（CSV 日志）	記錄（CSV 日誌）	
+Dyno runs	Prove al banco	Prüfstandsläufe	Pasadas de banco	Замеры на стенде	다이노 주행	测功记录	測功紀錄	
+Drag runs	Prove drag	Drag-Läufe	Pasadas de drag	Драг-заезды	드래그 주행	直线加速记录	直線加速紀錄	
+Boost & fuel	Turbo e carburante	Ladedruck & Kraftstoff	Turbo y combustible	Наддув и топливо	부스트 & 연료	增压与燃油	增壓與燃油	
+Power	Potenza	Leistung	Potencia	Мощность	출력	功率	功率	
+Turbo	Turbo	Turbo	Turbo	Турбо	터보	涡轮	渦輪	
+Timing	Anticipo	Zündung	Avance	Зажигание	점화 시기	点火正时	點火正時	
+Channels	Canali	Kanäle	Canales	Каналы	채널	通道	通道	
+Files	File	Dateien	Archivos	Файлы	파일	文件	檔案	
+Status	Stato	Status	Estado	Состояние	상태	状态	狀態	
+Capture saved:	Registrazione salvata:	Aufzeichnung gespeichert:	Captura guardada:	Запись сохранена:	기록 저장됨:	记录已保存：	記錄已儲存：	
+samples)	campioni)	Messwerte)	muestras)	отсчётов)	샘플)	个样本）	個樣本）	
+Pull captured and saved	Tirata registrata e salvata	Zug aufgezeichnet und gespeichert	Tirón capturado y guardado	Разгон записан и сохранён	가속 구간 기록 및 저장됨	加速已记录并保存	加速已記錄並儲存	
+saved	salvata	gespeichert	guardada	сохранено	저장됨	已保存	已儲存	
+Run aborted: the speed dropped before the finish	Prova annullata: la velocità è calata prima del traguardo	Lauf abgebrochen: die Geschwindigkeit fiel vor dem Ziel	Pasada anulada: la velocidad bajó antes de la meta	Заезд прерван: скорость упала до финиша	주행 중단: 결승 전에 속도가 떨어졌습니다	测试中止：到达终点前车速下降	測試中止：到達終點前車速下降	
+No diagnostic link:	Nessun collegamento diagnostico:	Keine Diagnoseverbindung:	Sin enlace de diagnóstico:	Нет диагностической связи:	진단 연결 없음:	无诊断连接：	無診斷連線：	
+TASU unavailable	TASU non disponibile	TASU nicht verfügbar	TASU no disponible	TASU недоступен	TASU 사용 불가	TASU 不可用	TASU 不可用	
+channels chosen	canali scelti	Kanäle gewählt	canales elegidos	каналов выбрано	채널 선택됨	个通道已选	個通道已選	
+the pages' channels	i canali delle pagine	die Kanäle der Seiten	los canales de las páginas	каналы страниц	페이지의 채널	页面通道	頁面通道	
+Car switched off: no more requests to the	Auto spenta: nessuna altra richiesta alla	Auto ausgeschaltet: keine Anfragen mehr an die	Coche apagado: no más solicitudes a la	Авто выключено: больше нет запросов к	차량 꺼짐: 다음 장치에 더 이상 요청하지 않음:	车辆已关闭：不再向以下单元请求：	車輛已關閉：不再向以下單元請求：	
+until the ignition is on	finché il quadro non è acceso	bis die Zündung an ist	hasta que se ponga el contacto	до включения зажигания	시동이 켜질 때까지	直到点火开关打开	直到點火開關開啟	
+Ignition on: reading the	Quadro acceso: lettura della	Zündung an: lese die	Contacto puesto: leyendo la	Зажигание включено: чтение	시동 켜짐: 읽는 중	点火开启：正在读取	點火開啟：正在讀取	
+Power on: reading the	Accesa: lettura della	Eingeschaltet: lese die	Encendido: leyendo la	Включено: чтение	켜짐: 읽는 중	已开启：正在读取	已開啟：正在讀取	
+The car is switched off: reading starts with the ignition	L'auto è spenta: la lettura parte con il quadro acceso	Das Auto ist aus: Lesen beginnt mit der Zündung	El coche está apagado: la lectura empieza con el contacto	Авто выключено: чтение начнётся с зажиганием	차량이 꺼져 있습니다: 시동을 켜면 읽기 시작	车辆已关闭：点火后开始读取	車輛已關閉：點火後開始讀取	
+no requests to the	nessuna richiesta alla	keine Anfragen an die	sin solicitudes a la	нет запросов к	요청 없음:	不向以下单元请求：	不向以下單元請求：	
+Arm run	Arma prova	Lauf scharf	Armar pasada	Взвести заезд	주행 준비	测试待命	測試待命	
+Browse files	Sfoglia file	Dateien durchsuchen	Ver archivos	Просмотр файлов	파일 보기	浏览文件	瀏覽檔案	
+Power on: connecting to the	Accesa: connessione alla	Eingeschaltet: verbinde mit der	Encendido: conectando con la	Включено: подключение к	켜짐: 연결 중	已开启：正在连接	已開啟：正在連線	
+press Start capture again once live	premi di nuovo Avvia registrazione quando è attiva	nochmals Aufzeichnung starten drücken, sobald live	pulsa Iniciar captura otra vez cuando esté en vivo	нажмите «Начать запись» снова после подключения	연결되면 기록 시작을 다시 누르세요	连接后再次按开始记录	連線後再按一次開始記錄	
+Not connected to the engine ECU	Non connesso alla centralina motore	Nicht mit dem Motorsteuergerät verbunden	Sin conexión con la centralita del motor	Нет связи с ЭБУ двигателя	엔진 ECU에 연결되지 않음	未连接发动机 ECU	未連線引擎 ECU	
+Logs folder full: copy the logs off and delete them	Cartella log piena: copia i log altrove ed eliminali	Protokollordner voll: Protokolle sichern und löschen	Carpeta de registros llena: copia los registros y bórralos	Папка журналов полна: скопируйте и удалите журналы	로그 폴더가 가득 참: 로그를 옮긴 뒤 삭제하세요	日志文件夹已满：请导出并删除日志	日誌資料夾已滿：請匯出並刪除日誌	
+Capture:	Registrazione:	Aufzeichnung:	Captura:	Запись:	기록:	记录：	記錄：	
+press Arm run again once live	premi di nuovo Arma prova quando è attiva	nochmals Lauf scharf drücken, sobald live	pulsa Armar pasada otra vez cuando esté en vivo	нажмите «Взвести заезд» снова после подключения	연결되면 주행 준비를 다시 누르세요	连接后再次按测试待命	連線後再按一次測試待命	
+its channels aren't known yet	i suoi canali non sono ancora noti	ihre Kanäle sind noch unbekannt	sus canales aún no se conocen	её каналы пока неизвестны	채널을 아직 알 수 없음	其通道尚未知晓	其通道尚未知曉	
+Press Power on first: the	Prima premi Accendi: i canali della	Zuerst Einschalten drücken: die Kanäle der	Pulsa primero Encender: los canales de la	Сначала нажмите «Включить»: каналы	먼저 켜기를 누르세요: 다음의	请先按开启：	請先按開啟：	
+'s channels come with it	arrivano con essa	kommen damit	llegan con ella	появятся вместе с ним	채널이 함께 표시됩니다	的通道随之出现	的通道隨之出現	
+Channels:	Canali:	Kanäle:	Canales:	Каналы:	채널:	通道：	通道：	
+chosen	scelti	gewählt	elegidos	выбрано	선택됨	已选	已選	
+The new channels apply when the capture stops	I nuovi canali valgono quando la registrazione si ferma	Die neuen Kanäle gelten, wenn die Aufzeichnung stoppt	Los nuevos canales se aplican al detener la captura	Новые каналы применятся после остановки записи	새 채널은 기록이 멈추면 적용됩니다	记录停止后新通道生效	記錄停止後新通道生效	
+The picker needs Screen layout: Full screen and Renderer: GPU (Settings)	Il selettore richiede Layout schermo: Schermo intero e Renderer: GPU (Impostazioni)	Die Auswahl braucht Bildschirmlayout: Vollbild und Renderer: GPU (Einstellungen)	El selector requiere Diseño de pantalla: Pantalla completa y Renderizador: GPU (Ajustes)	Для выбора нужны Макет экрана: Полный экран и Отрисовка: GPU (Настройки)	선택기에는 화면 레이아웃: 전체 화면, 렌더러: GPU가 필요합니다 (설정)	选择器需要屏幕布局：全屏，渲染器：GPU（设置）	選擇器需要螢幕版面：全螢幕，渲染器：GPU（設定）	
+none yet	ancora nessuno	noch keine	ninguno aún	пока нет	아직 없음	暂无	暫無	
+(baseline)	(riferimento)	(Referenz)	(referencia)	(эталон)	(기준)	（基准）	（基準）	
+wheels	ruote	Räder	ruedas	колёса	휠	车轮	車輪	
+loss)	perdite)	Verlust)	pérdida)	потери)	손실)	损失）	損失）	
+No baseline	Nessun riferimento	Keine Referenz	Sin referencia	Нет эталона	기준 없음	无基准	無基準	
+Baseline:	Riferimento:	Referenz:	Referencia:	Эталон:	기준:	基准：	基準：	
+Pin the run shown:	Fissa la prova mostrata:	Gezeigten Lauf anheften:	Fijar la pasada mostrada:	Закрепить показанный заезд:	표시된 주행 고정:	固定当前测试：	固定目前測試：	
+Results as QR (for a phone camera)	Risultati come QR (per la fotocamera del telefono)	Ergebnisse als QR (für eine Handykamera)	Resultados como QR (para la cámara del móvil)	Результаты в QR (для камеры телефона)	결과를 QR로 (휴대폰 카메라용)	结果二维码（供手机相机扫描）	結果 QR 碼（供手機相機掃描）	
+Setup page: Dyno - the baseline drawn behind every run (weight, losses: Settings)	Configura pagina: Banco - il riferimento disegnato dietro ogni prova (peso, perdite: Impostazioni)	Seite einrichten: Prüfstand - die Referenz hinter jedem Lauf (Gewicht, Verluste: Einstellungen)	Configurar página: Banco - la referencia dibujada detrás de cada pasada (peso, pérdidas: Ajustes)	Настройка страницы: Стенд - эталон под каждым замером (масса, потери: Настройки)	페이지 설정: 다이노 - 모든 주행 뒤에 표시되는 기준 (중량, 손실: 설정)	设置页面：测功 - 每次测试背后显示的基准（重量、损失：设置）	設定頁面：測功 - 每次測試背後顯示的基準（重量、損失：設定）	
+Baseline pinned	Riferimento fissato	Referenz angeheftet	Referencia fijada	Эталон закреплён	기준 고정됨	基准已固定	基準已固定	
+Baseline cleared	Riferimento rimosso	Referenz entfernt	Referencia borrada	Эталон сброшен	기준 해제됨	基准已清除	基準已清除	
+Setup needs Screen layout: Full screen and Renderer: GPU (Settings)	La configurazione richiede Layout schermo: Schermo intero e Renderer: GPU (Impostazioni)	Einrichtung braucht Bildschirmlayout: Vollbild und Renderer: GPU (Einstellungen)	La configuración requiere Diseño de pantalla: Pantalla completa y Renderizador: GPU (Ajustes)	Для настройки нужны Макет экрана: Полный экран и Отрисовка: GPU (Настройки)	설정에는 화면 레이아웃: 전체 화면, 렌더러: GPU가 필요합니다 (설정)	设置需要屏幕布局：全屏，渲染器：GPU（设置）	設定需要螢幕版面：全螢幕，渲染器：GPU（設定）	
+Disarm first to change the run	Prima disarma per cambiare prova	Zuerst entschärfen, um den Lauf zu ändern	Desarma primero para cambiar la pasada	Сначала сбросьте, чтобы сменить заезд	주행을 바꾸려면 먼저 준비를 해제하세요	先解除待命才能更改测试	先解除待命才能變更測試	
+Setup page: Drag - the run to time	Configura pagina: Drag - la prova da cronometrare	Seite einrichten: Drag - der zu messende Lauf	Configurar página: Drag - la pasada que cronometrar	Настройка страницы: Драг - заезд для замера	페이지 설정: 드래그 - 측정할 주행	设置页面：直线加速 - 要计时的测试	設定頁面：直線加速 - 要計時的測試	
+press Arm run	premi Arma prova	Lauf scharf drücken	pulsa Armar pasada	нажмите «Взвести заезд»	주행 준비를 누르세요	按测试待命	按測試待命	
+Nothing to set up on this page	Niente da configurare in questa pagina	Auf dieser Seite gibt es nichts einzurichten	Nada que configurar en esta página	На этой странице нечего настраивать	이 페이지에는 설정할 항목이 없습니다	本页无可设置项	本頁無可設定項目	
+its own tiles	i suoi riquadri	ihre eigenen Kacheln	sus propias casillas	свои плитки	자체 타일	本页磁贴	本頁磚塊	
+channels	canali	Kanäle	canales	каналов	채널	个通道	個通道	
+The new tiles stream when the capture stops	I nuovi riquadri si aggiornano quando la registrazione si ferma	Die neuen Kacheln laufen, wenn die Aufzeichnung stoppt	Las nuevas casillas se actualizan al detener la captura	Новые плитки заработают после остановки записи	새 타일은 기록이 멈추면 표시됩니다	记录停止后新磁贴开始更新	記錄停止後新磚塊開始更新	
+Capture running: all channels stay on. Stop it for fast mode	Registrazione in corso: tutti i canali restano attivi. Fermala per la modalità veloce	Aufzeichnung läuft: alle Kanäle bleiben an. Stoppen für den Schnellmodus	Captura en curso: todos los canales siguen activos. Detenla para el modo rápido	Идёт запись: все каналы включены. Остановите для быстрого режима	기록 중: 모든 채널이 켜져 있습니다. 빠른 모드를 쓰려면 중지하세요	正在记录：所有通道保持开启。停止后可用快速模式	記錄中：所有通道保持開啟。停止後可用快速模式	
+DYNO ARMED	BANCO ARMATO	PRÜFSTAND SCHARF	BANCO ARMADO	СТЕНД ВЗВЕДЁН	다이노 준비됨	测功待命	測功待命	
+DRAG ARMED	DRAG ARMATO	DRAG SCHARF	DRAG ARMADO	ДРАГ ВЗВЕДЁН	드래그 준비됨	直线加速待命	直線加速待命	
+FAST	VELOCE	SCHNELL	RÁPIDO	БЫСТРО	빠름	快速	快速	
+POWER OFF	SPENTO	AUS	APAGADO	ВЫКЛ.	꺼짐	已关闭	已關閉	
+Starting...	Avvio...	Starte...	Iniciando...	Запуск...	시작 중...	正在启动…	啟動中…	
+None of this page's channels are logged: press Setup page	Nessun canale di questa pagina è registrato: premi Configura pagina	Keiner der Kanäle dieser Seite wird erfasst: Seite einrichten drücken	Ningún canal de esta página se registra: pulsa Configurar página	Ни один канал страницы не пишется: нажмите «Настроить страницу»	이 페이지의 채널이 기록되지 않습니다: 페이지 설정을 누르세요	本页通道均未记录：请按设置页面	本頁通道皆未記錄：請按設定頁面	
+Choose channels	Scegli canali	Kanäle wählen	Elegir canales	Выбрать каналы	채널 선택	选择通道	選擇通道	
+Logging	Registrazione	Erfassung	Registrando	Запись	기록 중	记录中	記錄中	
+channel	canale	Kanal	canal	канал	채널	个通道	個通道	
+samples per second	campioni al secondo	Messwerte pro Sekunde	muestras por segundo	отсчётов в секунду	초당 샘플	每秒样本	每秒樣本	
+(your choice)	(tua scelta)	(deine Wahl)	(tu elección)	(ваш выбор)	(사용자 선택)	（自选）	（自選）	
+(what the pages show)	(quelli delle pagine)	(was die Seiten zeigen)	(lo que muestran las páginas)	(что показывают страницы)	(페이지 표시 항목)	（页面显示的内容）	（頁面顯示的內容）	
+Custom	Personalizzato	Eigene	Personalizado	Свои	사용자 지정	自定义	自訂	
+Other	Altri	Weitere	Otros	Другие	기타	其他	其他	
+values	valori	Werte	valores	значений	값	个值	個值	
+Power and torque	Potenza e coppia	Leistung und Drehmoment	Potencia y par	Мощность и момент	출력과 토크	功率与扭矩	功率與扭矩	
+Arm the run, then floor it in one gear (3rd or 4th)	Arma la prova, poi gas a fondo in una marcia (3ª o 4ª)	Lauf scharf schalten, dann Vollgas in einem Gang (3. oder 4.)	Arma la pasada y pisa a fondo en una marcha (3.ª o 4.ª)	Взведите заезд и жмите газ в пол на одной передаче (3-й или 4-й)	주행을 준비한 뒤 한 기어(3단 또는 4단)에서 풀 가속하세요	测试待命后，在同一挡位（3 挡或 4 挡）全油门	測試待命後，在同一檔位（3 檔或 4 檔）全油門	
+from low rpm to near the limiter: the pull is recorded by itself.	da bassi giri fin quasi al limitatore: la tirata si registra da sola.	von niedriger Drehzahl bis kurz vor den Begrenzer: der Zug wird von selbst erfasst.	desde bajas rpm hasta cerca del limitador: el tirón se registra solo.	от низких оборотов почти до отсечки: разгон запишется сам.	낮은 rpm에서 리미터 근처까지: 가속 구간은 자동으로 기록됩니다.	从低转速到接近断油：加速会自动记录。	從低轉速到接近斷油：加速會自動記錄。	
+Power from the car's acceleration sensor and speed, as Virtual Dyno. Closed course only.	Potenza dal sensore di accelerazione e dalla velocità dell'auto, come Virtual Dyno. Solo su circuito chiuso.	Leistung aus Beschleunigungssensor und Geschwindigkeit, wie Virtual Dyno. Nur auf abgesperrter Strecke.	Potencia a partir del sensor de aceleración y la velocidad, como Virtual Dyno. Solo en circuito cerrado.	Мощность по датчику ускорения и скорости, как Virtual Dyno. Только на закрытой трассе.	Virtual Dyno처럼 가속도 센서와 속도로 출력을 계산합니다. 폐쇄 코스 전용.	与 Virtual Dyno 相同，由加速度传感器和车速计算功率。仅限封闭场地。	與 Virtual Dyno 相同，由加速度感測器和車速計算功率。僅限封閉場地。	
+graph up to	grafico fino a	Diagramm bis	gráfica hasta	график до	그래프 상한	图表上限	圖表上限	
+Wheel	Ruota	Rad	Rueda	Колесо	휠	车轮	車輪	
+Torque	Coppia	Drehmoment	Par	Момент	토크	扭矩	扭矩	
+ECU torque	Coppia centralina	Steuergerät-Drehmoment	Par de la centralita	Момент ЭБУ	ECU 토크	ECU 扭矩	ECU 扭矩	
+Baseline	Riferimento	Referenz	Referencia	Эталон	기준	基准	基準	
+Recording	Registrazione	Aufzeichnung	Grabando	Запись	기록 중	记录中	記錄中	
+Peaks	Picchi	Spitzen	Picos	Пики	최고값	峰值	峰值	
+Power now	Potenza ora	Leistung jetzt	Potencia ahora	Мощность сейчас	현재 출력	当前功率	目前功率	
+keep it pinned...	tienila fissata...	angeheftet lassen...	mantenla fijada...	оставить закреплённым...	고정 유지...	保持固定…	保持固定…	
+vs baseline	vs riferimento	vs. Referenz	vs referencia	к эталону	기준 대비	对比基准	對比基準	
+Engine power	Potenza motore	Motorleistung	Potencia del motor	Мощность двигателя	엔진 출력	发动机功率	引擎功率	
+Wheel power	Potenza alla ruota	Radleistung	Potencia en rueda	Мощность на колёсах	휠 출력	车轮功率	車輪功率	
+Touring	Touring	Touring	Familiar	Универсал	투어링	旅行车	旅行車	
+Gear	Marcia	Gang	Marcha	Передача	기어	挡位	檔位	
+Older run (worked out from the	Prova precedente (calcolata dalla velocità della	Älterer Lauf (berechnet aus der Geschwindigkeit der	Pasada anterior (calculada con la velocidad de la	Старый заезд (рассчитан по скорости	이전 주행 (다음 속도로 계산:	较早的测试（根据以下车速计算：	較早的測試（根據以下車速計算：	
+'s speed)	)	)	)	)	)	）	）	
+Armed: floor it in one gear - recorded by itself	Armato: gas a fondo in una marcia - si registra da solo	Scharf: Vollgas in einem Gang - wird von selbst erfasst	Armado: a fondo en una marcha - se registra solo	Взведено: газ в пол на одной передаче - запишется само	준비됨: 한 기어에서 풀 가속 - 자동 기록	已待命：在同一挡位全油门 - 自动记录	已待命：在同一檔位全油門 - 自動記錄	
+Recording the pull...	Registrazione della tirata...	Zug wird aufgezeichnet...	Grabando el tirón...	Запись разгона...	가속 구간 기록 중...	正在记录加速…	正在記錄加速…	
+Arm the run and come to a stop. Timing starts at the first movement.	Arma la prova e fermati. Il tempo parte al primo movimento.	Lauf scharf schalten und anhalten. Die Zeit läuft ab der ersten Bewegung.	Arma la pasada y detente. El tiempo empieza con el primer movimiento.	Взведите заезд и остановитесь. Время пойдёт с первого движения.	주행을 준비하고 정지하세요. 첫 움직임부터 측정합니다.	测试待命后停车。从起步瞬间开始计时。	測試待命後停車。從起步瞬間開始計時。	
+Arm the run below	Arma la prova sotto i	Lauf scharf schalten unter	Arma la pasada por debajo de	Взведите заезд ниже	다음 속도 아래에서 주행을 준비하세요:	在低于以下车速时待命：	在低於以下車速時待命：	
+then accelerate through it.	poi accelera attraverso.	dann durchbeschleunigen.	luego acelera a través.	затем разгоняйтесь через неё.	그다음 가속해서 통과하세요.	然后加速通过。	然後加速通過。	
+Closed course only.	Solo su circuito chiuso.	Nur auf abgesperrter Strecke.	Solo en circuito cerrado.	Только на закрытой трассе.	폐쇄 코스 전용.	仅限封闭场地。	僅限封閉場地。	
+True speed	Velocità reale	Echte Geschwindigkeit	Velocidad real	Реальная скорость	실제 속도	真实车速	真實車速	
+Car's speed	Velocità dell'auto	Tachogeschwindigkeit	Velocidad del coche	Скорость авто	차량 속도	车辆车速	車輛車速	
+Armed	Armato	Scharf	Armado	Взведено	준비됨	已待命	已待命	
+best	migliore	Bestzeit	mejor	лучшее	최고	最佳	最佳	
+Exit speed	Velocità d'uscita	Ausgangsgeschwindigkeit	Velocidad de salida	Скорость на выходе	탈출 속도	出口车速	出口車速	
+Armed: come to a complete stop	Armato: fermati completamente	Scharf: vollständig anhalten	Armado: detente por completo	Взведено: полностью остановитесь	준비됨: 완전히 정지하세요	已待命：请完全停车	已待命：請完全停車	
+Armed: slow down below	Armato: rallenta sotto i	Scharf: verlangsamen unter	Armado: baja de	Взведено: сбросьте скорость ниже	준비됨: 다음 속도 아래로 감속:	已待命：减速至低于	已待命：減速至低於	
+Ready: launch when you are	Pronto: parti quando vuoi	Bereit: starten, wann du willst	Listo: sal cuando quieras	Готово: стартуйте, когда будете готовы	준비 완료: 원할 때 출발하세요	就绪：随时起步	就緒：隨時起步	
+Ready: accelerate through	Pronto: accelera attraverso	Bereit: durchbeschleunigen bei	Listo: acelera a través de	Готово: разгоняйтесь через	준비 완료: 가속해서 통과:	就绪：加速通过	就緒：加速通過	
+Running...	In corso...	Läuft...	En curso...	Идёт...	진행 중...	进行中…	進行中…	
+Closed courses only	Solo su circuiti chiusi	Nur auf abgesperrten Strecken	Solo en circuitos cerrados	Только на закрытых трассах	폐쇄 코스 전용	仅限封闭场地	僅限封閉場地	
+Full-throttle pulls and drag runs belong on a closed course or a track,	Tirate a pieno gas e prove drag vanno fatte su circuito chiuso o in pista,	Vollgaszüge und Drag-Läufe gehören auf eine abgesperrte Strecke oder Rennstrecke,	Los tirones a fondo y las pasadas de drag son para circuitos cerrados o pistas,	Разгоны в пол и драг-заезды - только на закрытой трассе или треке,	풀 스로틀 가속과 드래그 주행은 폐쇄 코스나 서킷에서만 하세요.	全油门加速和直线加速测试只能在封闭场地或赛道进行，	全油門加速和直線加速測試只能在封閉場地或賽道進行，	
+never on public roads. Power and times are estimates from the car's data.	mai su strade pubbliche. Potenza e tempi sono stime dai dati dell'auto.	nie auf öffentliche Straßen. Leistung und Zeiten sind Schätzungen aus den Fahrzeugdaten.	nunca en vías públicas. Potencia y tiempos son estimaciones con los datos del coche.	никогда на дорогах общего пользования. Мощность и время - оценки по данным авто.	공공 도로에서는 절대 안 됩니다. 출력과 기록은 차량 데이터 기반 추정치입니다.	切勿在公共道路上进行。功率和时间为根据车辆数据得出的估算值。	切勿在公共道路上進行。功率和時間為根據車輛資料得出的估算值。	
+Press Arm run again to confirm.	Premi di nuovo Arma prova per confermare.	Lauf scharf erneut drücken zum Bestätigen.	Pulsa Armar pasada otra vez para confirmar.	Нажмите «Взвести заезд» ещё раз для подтверждения.	확인하려면 주행 준비를 다시 누르세요.	再次按测试待命以确认。	再按一次測試待命以確認。	
+View: summary and chart	Vista: riepilogo e grafico	Ansicht: Übersicht und Diagramm	Vista: resumen y gráfica	Вид: сводка и график	보기: 요약과 차트	查看：摘要与图表	檢視：摘要與圖表	
+Show on the	Mostra nella pagina	Zeigen auf der Seite	Mostrar en la página	Показать на странице	다음 페이지에 표시:	显示在	顯示在	
+Disarm first to look at a saved run	Prima disarma per vedere una prova salvata	Zuerst entschärfen, um einen gespeicherten Lauf anzusehen	Desarma primero para ver una pasada guardada	Сначала сбросьте, чтобы посмотреть сохранённый заезд	저장된 주행을 보려면 먼저 준비를 해제하세요	先解除待命才能查看已保存的测试	先解除待命才能查看已儲存的測試	
+That run can't be read	Quella prova non si può leggere	Dieser Lauf ist nicht lesbar	No se puede leer esa pasada	Этот заезд не читается	해당 주행을 읽을 수 없습니다	无法读取该测试	無法讀取該測試	
+Deleted	Eliminati	Gelöscht	Borrados	Удалено	삭제됨	已删除	已刪除	
+file	file	Datei	archivo	файл	파일	个文件	個檔案	
+Files needs Screen layout: Full screen and Renderer: GPU (Settings)	File richiede Layout schermo: Schermo intero e Renderer: GPU (Impostazioni)	Dateien braucht Bildschirmlayout: Vollbild und Renderer: GPU (Einstellungen)	Archivos requiere Diseño de pantalla: Pantalla completa y Renderizador: GPU (Ajustes)	Для файлов нужны Макет экрана: Полный экран и Отрисовка: GPU (Настройки)	파일에는 화면 레이아웃: 전체 화면, 렌더러: GPU가 필요합니다 (설정)	文件需要屏幕布局：全屏，渲染器：GPU（设置）	檔案需要螢幕版面：全螢幕，渲染器：GPU（設定）	
+Reading the capture...	Lettura della registrazione...	Aufzeichnung wird gelesen...	Leyendo la captura...	Чтение записи...	기록을 읽는 중...	正在读取记录…	正在讀取記錄…	
+Can't read it:	Impossibile leggerla:	Nicht lesbar:	No se puede leer:	Не читается:	읽을 수 없음:	无法读取：	無法讀取：	
+The capture has no samples	La registrazione non ha campioni	Die Aufzeichnung hat keine Messwerte	La captura no tiene muestras	В записи нет отсчётов	기록에 샘플이 없습니다	记录中没有样本	記錄中沒有樣本	
+Engine speed	Regime motore	Motordrehzahl	Régimen del motor	Обороты двигателя	엔진 회전수	发动机转速	引擎轉速	
+Capture	Registrazione	Aufzeichnung	Captura	Запись	기록	记录	記錄	
+samples	campioni	Messwerte	muestras	отсчётов	샘플	个样本	個樣本	
+Saved on the head unit	Salvati sull'unità centrale	Auf der Headunit gespeichert	Guardado en la unidad principal	Сохранено в головном устройстве	헤드 유닛에 저장됨	已保存在主机上	已儲存在主機上	
+Room for captures:	Spazio per le registrazioni:	Platz für Aufzeichnungen:	Espacio para capturas:	Место для записей:	기록 공간:	记录可用空间：	記錄可用空間：	
+of	di	von	de	из	/	/	/	
+Look at a capture: a summary and its	Guarda una registrazione: un riepilogo e il suo	Eine Aufzeichnung ansehen: Übersicht und ihr	Ver una captura: un resumen y sus	Просмотр записи: сводка и её	기록 보기: 요약과	查看记录：摘要以及	查看記錄：摘要以及	
+rpm and speed over time.	regime e velocità nel tempo.	Drehzahl- und Geschwindigkeitsverlauf.	rpm y velocidad en el tiempo.	обороты и скорость во времени.	시간에 따른 rpm과 속도.	随时间变化的转速与车速。	隨時間變化的轉速與車速。	
+Show a saved dyno or drag run on its page.	Mostra una prova banco o drag salvata nella sua pagina.	Einen gespeicherten Prüfstands- oder Drag-Lauf auf seiner Seite zeigen.	Muestra una pasada de banco o drag guardada en su página.	Показать сохранённый замер на стенде или драг-заезд на его странице.	저장된 다이노 또는 드래그 주행을 해당 페이지에 표시합니다.	在对应页面显示已保存的测功或直线加速测试。	在對應頁面顯示已儲存的測功或直線加速測試。	
+Delete one file or a whole folder	Elimina un file o una cartella intera	Eine Datei oder einen ganzen Ordner löschen	Borra un archivo o una carpeta entera	Удалить файл или целую папку	파일 하나 또는 폴더 전체 삭제	删除单个文件或整个文件夹	刪除單一檔案或整個資料夾	
+(press Delete twice).	(premi Elimina due volte).	(Löschen zweimal drücken).	(pulsa Borrar dos veces).	(нажмите «Удалить» дважды).	(삭제를 두 번 누르세요).	（按两次删除）。	（按兩次刪除）。	
+Power off: press Power on to read the	Spenta: premi Accendi per leggere la	Aus: Einschalten drücken, um die	Apagado: pulsa Encender para leer la	Выключено: нажмите «Включить», чтобы читать	꺼짐: 켜기를 눌러 읽기:	已关闭：按开启以读取	已關閉：按開啟以讀取	
+Car switched off: reading paused	Auto spenta: lettura in pausa	Auto ausgeschaltet: Lesen pausiert	Coche apagado: lectura en pausa	Авто выключено: чтение приостановлено	차량 꺼짐: 읽기 일시 정지	车辆已关闭：读取已暂停	車輛已關閉：讀取已暫停	
+Live from the	Live dalla	Live von der	En vivo desde la	В реальном времени от	실시간:	实时来自	即時來自	
+Connecting to the	Connessione alla	Verbinde mit der	Conectando con la	Подключение к	연결 중:	正在连接	正在連線	
+No answer from the	Nessuna risposta dalla	Keine Antwort von der	Sin respuesta de la	Нет ответа от	응답 없음:	无应答：	無應答：	
+Not connected	Non connesso	Nicht verbunden	No conectado	Не подключено	연결 안 됨	未连接	未連線	
+Connection	Connessione	Verbindung	Conexión	Соединение	연결	连接	連線	
+State	Stato	Zustand	Estado	Состояние	상태	状态	狀態	
+Car bus	Bus auto	Fahrzeugbus	Bus del coche	Шина авто	차량 버스	车辆总线	車輛匯流排	
+Diagnostic index	Indice diagnostico	Diagnoseindex	Índice de diagnóstico	Диагностический индекс	진단 인덱스	诊断索引	診斷索引	
+none (OBD-II channels)	nessuno (canali OBD-II)	keine (OBD-II-Kanäle)	ninguno (canales OBD-II)	нет (каналы OBD-II)	없음 (OBD-II 채널)	无（OBD-II 通道）	無（OBD-II 通道）	
+offered	offerti	angeboten	ofrecidos	доступно	제공	个可用	個可用	
+streamed	in streaming	übertragen	transmitidos	передаётся	스트리밍	个传输中	個傳輸中	
+Sample rate	Frequenza di campionamento	Abtastrate	Frecuencia de muestreo	Частота опроса	샘플링 속도	采样率	取樣率	
+per second	al secondo	pro Sekunde	por segundo	в секунду	초당	每秒	每秒	
+sent	inviate	gesendet	enviadas	отправлено	전송	已发送	已傳送	
+unanswered	senza risposta	unbeantwortet	sin respuesta	без ответа	무응답	未应答	未應答	
+busy	occupato	belegt	ocupado	занят	사용 중	忙	忙碌	
+Log	Log	Protokoll	Registro	Журнал	로그	日志	日誌	
+Other DDE values: A-C	Altri valori DDE: A-C	Weitere DDE-Werte: A-C	Otros valores DDE: A-C	Другие значения DDE: A-C	기타 DDE 값: A-C	其他 DDE 数值：A-C	其他 DDE 數值：A-C	
+values (BMW data)	valori (dati BMW)	Werte (BMW-Daten)	valores (datos BMW)	значений (данные BMW)	값 (BMW 데이터)	个数值（BMW 数据）	個數值（BMW 資料）	
+Your definition files	I tuoi file di definizione	Deine Definitionsdateien	Tus archivos de definición	Ваши файлы описаний	내 정의 파일	你的定义文件	你的定義檔	
+Advanced PIDs	PID avanzati	Erweiterte PIDs	PID avanzados	Расширенные PID	고급 PID	高级 PID	進階 PID	
+'s own values	propri valori	eigene Werte	valores propios	собственные значения	자체 값	自身数值	自身數值	
+Always logged: the dyno and the drag timer need it	Sempre registrato: servono al banco e al cronometro drag	Immer erfasst: Prüfstand und Drag-Timer brauchen ihn	Siempre registrado: lo necesitan el banco y el cronómetro de drag	Пишется всегда: нужен стенду и драг-таймеру	항상 기록: 다이노와 드래그 타이머에 필요	始终记录：测功和直线加速计时需要	始終記錄：測功和直線加速計時需要	
+At most	Al massimo	Höchstens	Como máximo	Не более	최대	最多	最多	
+channels: untick one first	canali: togline prima uno	Kanäle: zuerst einen abwählen	canales: desmarca uno primero	каналов: сначала снимите один	채널: 먼저 하나를 해제하세요	个通道：请先取消一个	個通道：請先取消一個	
+Back to the channels the pages show	Torna ai canali delle pagine	Zurück zu den Kanälen der Seiten	Volver a los canales de las páginas	Вернуть каналы страниц	페이지 채널로 되돌리기	恢复页面显示的通道	恢復頁面顯示的通道	
+Defaults: the channels the pages show	Predefiniti: i canali delle pagine	Standard: die Kanäle der Seiten	Predeterminados: los canales de las páginas	По умолчанию: каналы страниц	기본값: 페이지 채널	默认：页面显示的通道	預設：頁面顯示的通道	
+of at most	su un massimo di	von höchstens	de un máximo de	из не более	/ 최대	/ 最多	/ 最多	
+logged	registrati	erfasst	registrados	записывается	기록 중	已记录	已記錄	
+channels. Fewer channels, more samples per second.	canali. Meno canali, più campioni al secondo.	Kanäle. Weniger Kanäle, mehr Messwerte pro Sekunde.	canales. Menos canales, más muestras por segundo.	каналов. Меньше каналов - больше отсчётов в секунду.	채널. 채널이 적을수록 초당 샘플이 많아집니다.	个通道。通道越少，每秒样本越多。	個通道。通道越少，每秒樣本越多。	
+On this page	In questa pagina	Auf dieser Seite	En esta página	На этой странице	이 페이지	本页	本頁	
+(not on this car)	(non su questa auto)	(nicht bei diesem Auto)	(no en este coche)	(нет в этом авто)	(이 차량에 없음)	（此车辆没有）	（此車輛沒有）	
+tiles on a page: take one off first	riquadri per pagina: togline prima uno	Kacheln pro Seite: zuerst eine entfernen	casillas por página: quita una primero	плиток на странице: сначала уберите одну	타일/페이지: 먼저 하나를 빼세요	个磁贴/页：请先移除一个	個磚塊/頁：請先移除一個	
+Back to this page's own tiles	Torna ai riquadri di questa pagina	Zurück zu den Kacheln dieser Seite	Volver a las casillas de esta página	Вернуть плитки этой страницы	이 페이지 타일로 되돌리기	恢复本页磁贴	恢復本頁磚塊	
+Defaults: this page's own tiles	Predefiniti: i riquadri di questa pagina	Standard: die Kacheln dieser Seite	Predeterminados: las casillas de esta página	По умолчанию: плитки этой страницы	기본값: 이 페이지 타일	默认：本页磁贴	預設：本頁磚塊	
+in use	in uso	belegt	en uso	используется	사용 중	使用中	使用中	
+On this page (tap one to take it off)	In questa pagina (tocca per toglierlo)	Auf dieser Seite (antippen zum Entfernen)	En esta página (toca una para quitarla)	На этой странице (нажмите, чтобы убрать)	이 페이지 (탭하면 제거)	本页（点按可移除）	本頁（點按可移除）	
+tiles	riquadri	Kacheln	casillas	плиток	타일	个磁贴	個磚塊	
+on this page	in questa pagina	auf dieser Seite	en esta página	на этой странице	이 페이지에	在本页	在本頁	
+tiles, in the order ticked	riquadri, nell'ordine scelto	Kacheln, in der gewählten Reihenfolge	casillas, en el orden marcado	плиток, в порядке выбора	타일, 선택한 순서대로	个磁贴，按勾选顺序	個磚塊，按勾選順序	
+Show on the Dyno page	Mostra nella pagina Banco	Auf der Prüfstandsseite zeigen	Mostrar en la página Banco	Показать на странице «Стенд»	다이노 페이지에 표시	在测功页面显示	在測功頁面顯示	
+Press again to delete	Premi di nuovo per eliminare	Erneut drücken zum Löschen	Pulsa otra vez para borrar	Нажмите ещё раз для удаления	다시 누르면 삭제	再按一次删除	再按一次刪除	
+Delete	Elimina	Löschen	Borrar	Удалить	삭제	删除	刪除	
+being written	in scrittura	wird geschrieben	escribiéndose	записывается	기록 중	写入中	寫入中	
+Newest first	Più recenti prima	Neueste zuerst	Más recientes primero	Сначала новые	최신순	最新优先	最新優先	
+What ECU Live Data saved: look at it or delete it	Cosa ha salvato Dati live centralina: guardalo o eliminalo	Was Steuergerät-Livedaten gespeichert hat: ansehen oder löschen	Lo que ha guardado Datos en vivo de la centralita: míralo o bórralo	Что сохранили «Данные ЭБУ»: просмотреть или удалить	ECU 실시간 데이터가 저장한 항목: 보거나 삭제하세요	ECU 实时数据保存的内容：查看或删除	ECU 即時資料儲存的內容：查看或刪除	
+The capture is still being written: stop it first	La registrazione è ancora in scrittura: prima fermala	Die Aufzeichnung wird noch geschrieben: zuerst stoppen	La captura aún se está escribiendo: detenla primero	Запись ещё пишется: сначала остановите её	기록이 아직 저장 중입니다: 먼저 중지하세요	记录仍在写入：请先停止	記錄仍在寫入：請先停止	
+Could not delete it	Impossibile eliminarlo	Konnte nicht gelöscht werden	No se pudo borrar	Не удалось удалить	삭제할 수 없습니다	无法删除	無法刪除	
+Nothing to delete	Niente da eliminare	Nichts zu löschen	Nada que borrar	Нечего удалять	삭제할 항목 없음	没有可删除的内容	沒有可刪除的內容	
+pull too short	tirata troppo corta	Zug zu kurz	tirón demasiado corto	разгон слишком короткий	가속 구간이 너무 짧음	加速过短	加速過短	
+Pull too short: at least 1500 rpm in one gear	Tirata troppo corta: almeno 1500 giri in una marcia	Zug zu kurz: mindestens 1500 U/min in einem Gang	Tirón demasiado corto: al menos 1500 rpm en una marcha	Разгон слишком короткий: минимум 1500 об/мин на одной передаче	가속 구간이 너무 짧음: 한 기어에서 최소 1500 rpm	加速过短：同一挡位至少 1500 rpm	加速過短：同一檔位至少 1500 rpm	
+gear	marcia	Gang	marcha	передача	기어	挡	檔	
+No samples in the pull	Nessun campione nella tirata	Keine Messwerte im Zug	Sin muestras en el tirón	В разгоне нет отсчётов	가속 구간에 샘플 없음	加速中没有样本	加速中沒有樣本	
+Idle speed target	Regime minimo obiettivo	Leerlaufdrehzahl Soll	Ralentí objetivo	Целевые обороты ХХ	공회전 목표	怠速目标	怠速目標	
+Oil pressure	Pressione olio	Öldruck	Presión de aceite	Давление масла	오일 압력	机油压力	機油壓力	
+Accelerator pedal	Pedale acceleratore	Fahrpedal	Pedal del acelerador	Педаль газа	가속 페달	油门踏板	油門踏板	
+Throttle angle	Apertura farfalla	Drosselklappenwinkel	Apertura de mariposa	Угол дросселя	스로틀 개도	节气门开度	節氣門開度	
+Throttle angle target	Apertura farfalla obiettivo	Drosselklappenwinkel Soll	Apertura de mariposa objetivo	Цель угла дросселя	스로틀 개도 목표	节气门开度目标	節氣門開度目標	
+Air mass flow	Portata massa d'aria	Luftmassenstrom	Caudal másico de aire	Массовый расход воздуха	공기 질량 유량	空气质量流量	空氣質量流量	
+Air mass flow target	Portata massa d'aria obiettivo	Luftmassenstrom Soll	Caudal másico de aire objetivo	Цель расхода воздуха	공기 질량 유량 목표	空气质量流量目标	空氣質量流量目標	
+Calculated load	Carico calcolato	Berechnete Last	Carga calculada	Расчётная нагрузка	계산 부하	计算负荷	計算負荷	
+Engine load	Carico motore	Motorlast	Carga del motor	Нагрузка двигателя	엔진 부하	发动机负荷	引擎負荷	
+Engine load target	Carico motore obiettivo	Motorlast Soll	Carga del motor objetivo	Целевая нагрузка	엔진 부하 목표	发动机负荷目标	引擎負荷目標	
+Driver torque request	Richiesta coppia del pilota	Fahrerwunschmoment	Par solicitado por el conductor	Запрос момента водителем	운전자 토크 요청	驾驶员扭矩请求	駕駛扭矩請求	
+Engine torque	Coppia motore	Motordrehmoment	Par del motor	Момент двигателя	엔진 토크	发动机扭矩	引擎扭矩	
+Engine torque target	Coppia motore obiettivo	Motordrehmoment Soll	Par del motor objetivo	Целевой момент	엔진 토크 목표	发动机扭矩目标	引擎扭矩目標	
+Active torque limit	Limite coppia attivo	Aktive Momentenbegrenzung	Límite de par activo	Активное ограничение момента	활성 토크 제한	当前扭矩限制	目前扭矩限制	
+Boost pressure	Pressione sovralimentazione	Ladedruck	Presión de sobrealimentación	Давление наддува	부스트 압력	增压压力	增壓壓力	
+Boost target	Sovralimentazione obiettivo	Ladedruck Soll	Sobrealimentación objetivo	Цель наддува	부스트 목표	增压目标	增壓目標	
+Manifold pressure (absolute)	Pressione collettore (assoluta)	Saugrohrdruck (absolut)	Presión del colector (absoluta)	Давление во впуске (абс.)	매니폴드 압력 (절대)	进气歧管压力（绝对）	進氣歧管壓力（絕對）	
+Barometric pressure	Pressione barometrica	Barometrischer Druck	Presión barométrica	Атмосферное давление	대기압	大气压力	大氣壓力	
+Wastegate position	Posizione wastegate	Wastegate-Stellung	Posición de la wastegate	Положение вестгейта	웨이스트게이트 위치	废气旁通阀位置	廢氣旁通閥位置	
+Wastegate target	Wastegate obiettivo	Wastegate Soll	Wastegate objetivo	Цель вестгейта	웨이스트게이트 목표	废气旁通阀目标	廢氣旁通閥目標	
+Rail pressure target	Pressione rail obiettivo	Raildruck Soll	Presión del rail objetivo	Цель давления в рампе	레일 압력 목표	轨压目标	軌壓目標	
+Low-side fuel pressure	Pressione carburante bassa	Kraftstoffniederdruck	Presión de combustible baja	Давление топлива низкого контура	저압 연료 압력	低压燃油压力	低壓燃油壓力	
+Lambda target	Lambda obiettivo	Lambda Soll	Lambda objetivo	Цель лямбды	람다 목표	空燃比 λ 目标	空燃比 λ 目標	
+Short-term fuel trim	Correzione miscela breve termine	Kurzzeit-Gemischadaption	Corrección de mezcla a corto plazo	Краткосрочная коррекция топлива	단기 연료 보정	短期燃油修正	短期燃油修正	
+Long-term fuel trim	Correzione miscela lungo termine	Langzeit-Gemischadaption	Corrección de mezcla a largo plazo	Долгосрочная коррекция топлива	장기 연료 보정	长期燃油修正	長期燃油修正	
+Injection time	Tempo di iniezione	Einspritzzeit	Tiempo de inyección	Время впрыска	분사 시간	喷射时间	噴射時間	
+Ethanol content	Contenuto di etanolo	Ethanolgehalt	Contenido de etanol	Содержание этанола	에탄올 함량	乙醇含量	乙醇含量	
+Ignition timing (average)	Anticipo accensione (medio)	Zündwinkel (Mittel)	Avance de encendido (medio)	Угол зажигания (средний)	점화 시기 (평균)	点火正时（平均）	點火正時（平均）	
+Intake air temp	Temp. aria aspirata	Ansauglufttemp.	Temp. aire de admisión	Темп. впускного воздуха	흡기 온도	进气温度	進氣溫度	
+Coolant temp	Temp. refrigerante	Kühlmitteltemp.	Temp. refrigerante	Темп. ОЖ	냉각수 온도	冷却液温度	冷卻液溫度	
+Oil temp	Temp. olio	Öltemp.	Temp. aceite	Темп. масла	오일 온도	机油温度	機油溫度	
+Ambient temp	Temp. ambiente	Umgebungstemp.	Temp. ambiente	Темп. окружающей среды	외기 온도	环境温度	環境溫度	
+Charge air temp	Temp. aria di sovralimentazione	Ladelufttemp.	Temp. aire de sobrealimentación	Темп. наддувочного воздуха	과급 공기 온도	增压空气温度	增壓空氣溫度	
+Exhaust temp (model)	Temp. scarico (modello)	Abgastemp. (Modell)	Temp. escape (modelo)	Темп. выхлопа (модель)	배기 온도 (모델)	排气温度（模型）	排氣溫度（模型）	
+Transmission oil temp	Temp. olio cambio	Getriebeöltemp.	Temp. aceite de la transmisión	Темп. масла КПП	변속기 오일 온도	变速箱油温	變速箱油溫	
+Intake cam (VANOS)	Camma aspirazione (VANOS)	Einlassnocken (VANOS)	Leva de admisión (VANOS)	Впускной распредвал (VANOS)	흡기 캠 (VANOS)	进气凸轮（VANOS）	進氣凸輪（VANOS）	
+Intake cam target	Camma aspirazione obiettivo	Einlassnocken Soll	Leva de admisión objetivo	Цель впускного распредвала	흡기 캠 목표	进气凸轮目标	進氣凸輪目標	
+Exhaust cam (VANOS)	Camma scarico (VANOS)	Auslassnocken (VANOS)	Leva de escape (VANOS)	Выпускной распредвал (VANOS)	배기 캠 (VANOS)	排气凸轮（VANOS）	排氣凸輪（VANOS）	
+Exhaust cam target	Camma scarico obiettivo	Auslassnocken Soll	Leva de escape objetivo	Цель выпускного распредвала	배기 캠 목표	排气凸轮目标	排氣凸輪目標	
+Valvetronic lift	Alzata Valvetronic	Valvetronic-Hub	Alzada Valvetronic	Подъём Valvetronic	밸브트로닉 리프트	Valvetronic 升程	Valvetronic 升程	
+Vehicle speed	Velocità veicolo	Fahrzeuggeschwindigkeit	Velocidad del vehículo	Скорость автомобиля	차량 속도	车速	車速	
+Wheel slip	Slittamento ruote	Radschlupf	Patinamiento de ruedas	Пробуксовка колёс	휠 슬립	车轮打滑	車輪打滑	
+Battery voltage	Tensione batteria	Batteriespannung	Tensión de la batería	Напряжение АКБ	배터리 전압	蓄电池电压	電瓶電壓	
+Injection quantity	Quantità iniettata	Einspritzmenge	Cantidad inyectada	Цикловая подача	분사량	喷油量	噴油量	
+Injection quantity target	Quantità iniettata obiettivo	Einspritzmenge Soll	Cantidad inyectada objetivo	Целевая цикловая подача	분사량 목표	喷油量目标	噴油量目標	
+Air mass per stroke target	Massa d'aria per corsa obiettivo	Luftmasse pro Hub Soll	Masa de aire por carrera objetivo	Цель массы воздуха за такт	행정당 공기 질량 목표	每冲程空气质量目标	每衝程空氣質量目標	
+Fuel temp	Temp. carburante	Kraftstofftemp.	Temp. combustible	Темп. топлива	연료 온도	燃油温度	燃油溫度	
+Charge air temp after HP compressor	Temp. aria dopo compressore AP	Ladelufttemp. nach HD-Verdichter	Temp. aire tras compresor AP	Темп. воздуха после компрессора ВД	HP 컴프레서 후 과급 공기 온도	高压压气机后增压空气温度	高壓壓氣機後增壓空氣溫度	
+VNT position (HP turbo)	Posizione VNT (turbo AP)	VNT-Stellung (HD-Turbo)	Posición VNT (turbo AP)	Положение VNT (турбина ВД)	VNT 위치 (HP 터보)	VNT 位置（高压涡轮）	VNT 位置（高壓渦輪）	
+VNT target (HP turbo)	VNT obiettivo (turbo AP)	VNT Soll (HD-Turbo)	VNT objetivo (turbo AP)	Цель VNT (турбина ВД)	VNT 목표 (HP 터보)	VNT 目标（高压涡轮）	VNT 目標（高壓渦輪）	
+VNT actuator duty (HP turbo)	Duty attuatore VNT (turbo AP)	VNT-Stellertastverhältnis (HD-Turbo)	Ciclo del actuador VNT (turbo AP)	Скважность привода VNT (турбина ВД)	VNT 액추에이터 듀티 (HP 터보)	VNT 执行器占空比（高压涡轮）	VNT 致動器工作比（高壓渦輪）	
+HP turbine bypass position	Posizione bypass turbina AP	HD-Turbinenbypass-Stellung	Posición bypass turbina AP	Положение байпаса турбины ВД	HP 터빈 바이패스 위치	高压涡轮旁通位置	高壓渦輪旁通位置	
+HP turbine bypass target	Bypass turbina AP obiettivo	HD-Turbinenbypass Soll	Bypass turbina AP objetivo	Цель байпаса турбины ВД	HP 터빈 바이패스 목표	高压涡轮旁通目标	高壓渦輪旁通目標	
+HP compressor bypass position	Posizione bypass compressore AP	HD-Verdichterbypass-Stellung	Posición bypass compresor AP	Положение байпаса компрессора ВД	HP 컴프레서 바이패스 위치	高压压气机旁通位置	高壓壓氣機旁通位置	
+LP turbine actuator position	Posizione attuatore turbina BP	ND-Turbinensteller-Stellung	Posición actuador turbina BP	Положение привода турбины НД	LP 터빈 액추에이터 위치	低压涡轮执行器位置	低壓渦輪致動器位置	
+LP turbine actuator target	Attuatore turbina BP obiettivo	ND-Turbinensteller Soll	Actuador turbina BP objetivo	Цель привода турбины НД	LP 터빈 액추에이터 목표	低压涡轮执行器目标	低壓渦輪致動器目標	
+LP turbine bypass position	Posizione bypass turbina BP	ND-Turbinenbypass-Stellung	Posición bypass turbina BP	Положение байпаса турбины НД	LP 터빈 바이패스 위치	低压涡轮旁通位置	低壓渦輪旁通位置	
+Boost target LP stage (absolute)	Obiettivo sovralimentazione stadio BP (assoluto)	Ladedruck Soll ND-Stufe (absolut)	Objetivo sobrealimentación etapa BP (absoluto)	Цель наддува ступени НД (абс.)	LP 단 부스트 목표 (절대)	低压级增压目标（绝对）	低壓級增壓目標（絕對）	
+Boost control deviation	Scostamento regolazione sovralimentazione	Ladedruckregelabweichung	Desviación del control de sobrealimentación	Отклонение регулирования наддува	부스트 제어 편차	增压控制偏差	增壓控制偏差	
+Exhaust pressure before turbine (absolute)	Pressione scarico prima della turbina (assoluta)	Abgasdruck vor Turbine (absolut)	Presión de escape antes de la turbina (absoluta)	Давление выхлопа перед турбиной (абс.)	터빈 전 배기 압력 (절대)	涡轮前排气压力（绝对）	渦輪前排氣壓力（絕對）	
+EGR valve position (HP)	Posizione valvola EGR (AP)	AGR-Ventilstellung (HD)	Posición válvula EGR (AP)	Положение клапана EGR (ВД)	EGR 밸브 위치 (HP)	EGR 阀位置（高压）	EGR 閥位置（高壓）	
+EGR valve target (HP)	Valvola EGR obiettivo (AP)	AGR-Ventil Soll (HD)	Válvula EGR objetivo (AP)	Цель клапана EGR (ВД)	EGR 밸브 목표 (HP)	EGR 阀目标（高压）	EGR 閥目標（高壓）	
+EGR valve position (LP)	Posizione valvola EGR (BP)	AGR-Ventilstellung (ND)	Posición válvula EGR (BP)	Положение клапана EGR (НД)	EGR 밸브 위치 (LP)	EGR 阀位置（低压）	EGR 閥位置（低壓）	
+EGR valve target (LP)	Valvola EGR obiettivo (BP)	AGR-Ventil Soll (ND)	Válvula EGR objetivo (BP)	Цель клапана EGR (НД)	EGR 밸브 목표 (LP)	EGR 阀目标（低压）	EGR 閥目標（低壓）	
+Throttle flap position	Posizione farfalla	Drosselklappenstellung	Posición de la mariposa	Положение дроссельной заслонки	스로틀 플랩 위치	节流阀位置	節流閥位置	
+Swirl flap position	Posizione flap di turbolenza	Drallklappenstellung	Posición de las aletas de turbulencia	Положение вихревых заслонок	스월 플랩 위치	涡流阀位置	渦流閥位置	
+EGT after manifold (model)	EGT dopo collettore (modello)	Abgastemp. nach Krümmer (Modell)	EGT tras colector (modelo)	EGT после коллектора (модель)	매니폴드 후 배기 온도 (모델)	排气歧管后排气温度（模型）	排氣歧管後排氣溫度（模型）	
+EGT before catalyst	EGT prima del catalizzatore	Abgastemp. vor Katalysator	EGT antes del catalizador	EGT перед катализатором	촉매 전 배기 온도	催化器前排气温度	觸媒前排氣溫度	
+EGT before DPF	EGT prima del DPF	Abgastemp. vor DPF	EGT antes del DPF	EGT перед DPF	DPF 전 배기 온도	DPF 前排气温度	DPF 前排氣溫度	
+EGT before SCR	EGT prima dell'SCR	Abgastemp. vor SCR	EGT antes del SCR	EGT перед SCR	SCR 전 배기 온도	SCR 前排气温度	SCR 前排氣溫度	
+DPF soot mass (measured)	Massa fuliggine DPF (misurata)	DPF-Rußmasse (gemessen)	Masa de hollín DPF (medida)	Масса сажи DPF (измеренная)	DPF 매연 질량 (측정)	DPF 碳烟质量（实测）	DPF 碳煙質量（實測）	
+DPF soot mass (calculated)	Massa fuliggine DPF (calcolata)	DPF-Rußmasse (berechnet)	Masa de hollín DPF (calculada)	Масса сажи DPF (расчётная)	DPF 매연 질량 (계산)	DPF 碳烟质量（计算）	DPF 碳煙質量（計算）	
+DPF differential pressure	Pressione differenziale DPF	DPF-Differenzdruck	Presión diferencial DPF	Перепад давления DPF	DPF 차압	DPF 压差	DPF 壓差	
+Distance since last DPF regen	Distanza dall'ultima rigenerazione DPF	Strecke seit letzter DPF-Regeneration	Distancia desde la última regeneración DPF	Пробег с последней регенерации DPF	마지막 DPF 재생 후 거리	自上次 DPF 再生行驶距离	自上次 DPF 再生行駛距離	
+Fuel since last DPF regen	Carburante dall'ultima rigenerazione DPF	Kraftstoff seit letzter DPF-Regeneration	Combustible desde la última regeneración DPF	Топливо с последней регенерации DPF	마지막 DPF 재생 후 연료	自上次 DPF 再生油耗	自上次 DPF 再生油耗	
+Average DPF regen interval	Intervallo medio rigenerazione DPF	Mittleres DPF-Regenerationsintervall	Intervalo medio de regeneración DPF	Средний интервал регенерации DPF	평균 DPF 재생 간격	平均 DPF 再生间隔	平均 DPF 再生間隔	
+DPF regeneration request	Richiesta rigenerazione DPF	DPF-Regenerationsanforderung	Solicitud de regeneración DPF	Запрос регенерации DPF	DPF 재생 요청	DPF 再生请求	DPF 再生請求	
+NOx after SCR	NOx dopo l'SCR	NOx nach SCR	NOx después del SCR	NOx после SCR	SCR 후 NOx	SCR 后 NOx	SCR 後 NOx	
+Air mass through throttle	Massa d'aria attraverso la farfalla	Luftmasse durch Drosselklappe	Masa de aire por la mariposa	Масса воздуха через дроссель	스로틀 통과 공기 질량	通过节气门的空气质量	通過節氣門的空氣質量	
+Torque reserve target	Riserva di coppia obiettivo	Momentenreserve Soll	Reserva de par objetivo	Целевой резерв момента	토크 예비 목표	扭矩储备目标	扭矩儲備目標	
+Exhaust temp	Temp. scarico	Abgastemp.	Temp. escape	Темп. выхлопа	배기 온도	排气温度	排氣溫度	
+Throttle	Farfalla	Drosselklappe	Mariposa	Дроссель	스로틀	节气门	節氣門	
+Load	Carico	Last	Carga	Нагрузка	부하	负荷	負荷	
+Boost	Sovralimentazione	Ladedruck	Sobrealimentación	Наддув	부스트	增压	增壓	
+Ignition	Accensione	Zündung	Encendido	Зажигание	점화	点火	點火	
+Temperatures	Temperature	Temperaturen	Temperaturas	Температуры	온도	温度	溫度	
+Vehicle	Veicolo	Fahrzeug	Vehículo	Автомобиль	차량	车辆	車輛	
+Electrical	Impianto elettrico	Elektrik	Sistema eléctrico	Электрика	전기	电气	電氣	
+Exhaust	Scarico	Abgas	Escape	Выхлоп	배기	排气	排氣	
+Demo	Demo	Demo	Demo	Демо	데모	演示	示範	kit
+Elevation	Quota	Höhe	Altitud	Высота	고도	海拔	海拔	kit
+BMW DME data	Dati BMW DME	BMW-DME-Daten	Datos BMW DME	Данные BMW DME	BMW DME 데이터	BMW DME 数据	BMW DME 資料	kit
+Cyl 1	Cil. 1	Zyl. 1	Cil. 1	Цил. 1	1번 실린더	1 缸	1 缸	kit
+Cyl 2	Cil. 2	Zyl. 2	Cil. 2	Цил. 2	2번 실린더	2 缸	2 缸	kit
+Cyl 3	Cil. 3	Zyl. 3	Cil. 3	Цил. 3	3번 실린더	3 缸	3 缸	kit
+Cyl 4	Cil. 4	Zyl. 4	Cil. 4	Цил. 4	4번 실린더	4 缸	4 缸	kit
+Cyl 5	Cil. 5	Zyl. 5	Cil. 5	Цил. 5	5번 실린더	5 缸	5 缸	kit
+Cyl 6	Cil. 6	Zyl. 6	Cil. 6	Цил. 6	6번 실린더	6 缸	6 缸	kit
