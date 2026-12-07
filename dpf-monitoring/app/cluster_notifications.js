@@ -1,6 +1,5 @@
 'use strict';
 const fs = require('fs');
-const { regenerationState } = require('./regeneration-status');
 const { Canvas } = require('./kit/canvas');
 const { ClusterRender, DEFAULT_PATH } = require('./cluster_render_client');
 const colors = { requested:'#ffbc42', running:'#FC9D03', completed:'#57ce82' };
@@ -65,11 +64,11 @@ class Notifications {
     duration() { return (Number(this.s.get('clusterDuration'))||20)*1000; }
     complete() { if(this.s.get('clusterEnabled') && this.s.get('clusterCompleted')) this.doneUntil=this.now()+this.duration(); }
     test(enabled) { this.testActive=!!enabled; }
+    /** state: 'requested' | 'running' | null (main.js decides it); fresh: the engine unit answers. */
     update(raw, fresh, stationary) {
         const now=this.now();
         if(!this.s.get('clusterEnabled')) { this.close(); this.state=null; this.doneUntil=0; return; }
-        const decoded = fresh ? regenerationState(raw) : null;
-        const state = decoded === 'idle' ? null : decoded;
+        const state = fresh && (raw === 'requested' || raw === 'running') ? raw : null;
         if(state!==this.state) { this.state=state; this.since=now; }
         if(!fresh || state) this.doneUntil=0;
         // Explicit test remains available regardless of vehicle speed.
