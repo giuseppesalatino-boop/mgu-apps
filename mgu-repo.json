@@ -52,7 +52,7 @@
       "kind": "app",
       "path": "dpf-monitoring/app",
       "title": "DPF Monitoring",
-      "description": "Diesel particulate filter in the iDrive 7 look: soot and ash load, regenerations, differential pressure and exhaust temperatures from the DDE, read-only",
+      "description": "Diesel particulate filter in the iDrive 7 look: soot and ash load, regenerations, differential pressure, exhaust temperatures, AdBlue, EGR and injectors from the DDE; an optional regeneration request (experimental, off by default)",
       "mguHmi": [
         "ID7"
       ],
