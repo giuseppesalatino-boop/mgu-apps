@@ -113,6 +113,13 @@ class Display {
             if (k === 'theme') this.bgShown = null;
             if (k === 'renderer') this._mode();
         });
+        // run-time language (app.json "i18n", kit/runtime/mgu.js): every text is drawn again in it; apps that keep
+        // drawn layers (gauges, frames) rebuild them as for a new layout
+        require('./i18n').onChange(() => {
+            this.lastWords = null; this.bgShown = null;
+            this._layoutChanged();
+            this.tickHandlers.forEach((fn) => fn());
+        });
         this._mode();
         // slim bar: light the button the controller is on (HMI focus events) and flash on press
         (this.screen.buttons || []).forEach((b) => {
