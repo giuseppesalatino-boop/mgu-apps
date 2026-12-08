@@ -22,6 +22,7 @@
 "Ambient pressure": "Атмосферное давление",
 "Ash": "Зола",
 "Asked for from the app.": "Запрошена приложением.",
+"Auto (from the engine unit)": "Авто (по блоку управления двигателем)",
 "Average": "Среднее",
 "Average conversion (stored)": "Средняя конверсия (сохр.)",
 "Average interval": "Средний интервал",
@@ -47,6 +48,7 @@
 "Connecting": "Подключение",
 "Connecting...": "Подключение...",
 "Cyl": "Цил.",
+"DDE 8.x (G series: B37, B47, B57)": "DDE 8.x (серия G: B37, B47, B57)",
 "Demo: nothing was sent.": "Демо: ничего не отправлено.",
 "Demo: the first one comes in a minute": "Демо: первая будет через минуту",
 "Details": "Подробности",
@@ -64,6 +66,7 @@
 "Engine coolant": "Охлаждающая жидкость",
 "Engine not warm yet (coolant under": "Двигатель не прогрет (ОЖ ниже",
 "Engine time since regeneration": "Работа двигателя с регенерации",
+"Engine unit": "Блок управления двигателем",
 "Engine unit 0x12": "Блок двигателя 0x12",
 "Engine unit:": "Блок двигателя:",
 "Exhaust": "Выхлоп",
@@ -78,6 +81,7 @@
 "Fuel": "Топливо",
 "Fuel not on reserve, no exhaust or sensor faults stored.": "Топливо не на резерве, нет ошибок выхлопа или датчиков.",
 "Fuel since regeneration": "Топливо с регенерации",
+"Hide values this car doesn't have": "Скрывать значения, которых нет у этой машины",
 "History": "История",
 "Idle": "Простой",
 "Idle (no active notification)": "Простой (нет активного уведомления)",
@@ -215,5 +219,6 @@
 "sent": "отправлено",
 "successful": "успешных",
 "to": "до",
-"values": "значений"
+"values": "значений",
+"values this car doesn't have are hidden (Settings)": "значений, которых нет у этой машины, скрыто (Настройки)"
 }

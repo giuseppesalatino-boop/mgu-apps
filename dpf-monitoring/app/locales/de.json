@@ -22,6 +22,7 @@
 "Ambient pressure": "Umgebungsdruck",
 "Ash": "Asche",
 "Asked for from the app.": "Von der App angefordert.",
+"Auto (from the engine unit)": "Automatisch (vom Motorsteuergerät)",
 "Average": "Mittel",
 "Average conversion (stored)": "Mittlere Umsetzung (gespeichert)",
 "Average interval": "Mittleres Intervall",
@@ -47,6 +48,7 @@
 "Connecting": "Verbinde",
 "Connecting...": "Verbinde...",
 "Cyl": "Zyl.",
+"DDE 8.x (G series: B37, B47, B57)": "DDE 8.x (G-Reihe: B37, B47, B57)",
 "Demo: nothing was sent.": "Demo: es wurde nichts gesendet.",
 "Demo: the first one comes in a minute": "Demo: die erste kommt in einer Minute",
 "Details": "Details",
@@ -64,6 +66,7 @@
 "Engine coolant": "Kühlmittel",
 "Engine not warm yet (coolant under": "Motor noch nicht warm (Kühlmittel unter",
 "Engine time since regeneration": "Motorlaufzeit seit Regeneration",
+"Engine unit": "Motorsteuergerät",
 "Engine unit 0x12": "Motorsteuergerät 0x12",
 "Engine unit:": "Motorsteuergerät:",
 "Exhaust": "Abgas",
@@ -78,6 +81,7 @@
 "Fuel": "Kraftstoff",
 "Fuel not on reserve, no exhaust or sensor faults stored.": "Kraftstoff nicht in Reserve, keine Abgas- oder Sensorfehler gespeichert.",
 "Fuel since regeneration": "Kraftstoff seit Regeneration",
+"Hide values this car doesn't have": "Werte ausblenden, die dieses Auto nicht hat",
 "History": "Verlauf",
 "Idle": "Leerlauf",
 "Idle (no active notification)": "Ruhe (kein aktiver Hinweis)",
@@ -215,5 +219,6 @@
 "sent": "gesendet",
 "successful": "erfolgreich",
 "to": "bis",
-"values": "Werte"
+"values": "Werte",
+"values this car doesn't have are hidden (Settings)": "Werte, die dieses Auto nicht hat, sind ausgeblendet (Einstellungen)"
 }

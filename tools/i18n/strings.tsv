@@ -707,3 +707,8 @@ Cyl 3	Cil. 3	Zyl. 3	Cil. 3	Цил. 3	3번 실린더	3 缸	3 缸	kit
 Cyl 4	Cil. 4	Zyl. 4	Cil. 4	Цил. 4	4번 실린더	4 缸	4 缸	kit
 Cyl 5	Cil. 5	Zyl. 5	Cil. 5	Цил. 5	5번 실린더	5 缸	5 缸	kit
 Cyl 6	Cil. 6	Zyl. 6	Cil. 6	Цил. 6	6번 실린더	6 缸	6 缸	kit
+Engine unit	Centralina motore	Motorsteuergerät	Centralita del motor	Блок управления двигателем				
+Auto (from the engine unit)	Automatica (dalla centralina motore)	Automatisch (vom Motorsteuergerät)	Automático (desde la centralita del motor)	Авто (по блоку управления двигателем)				
+DDE 8.x (G series: B37, B47, B57)	DDE 8.x (serie G: B37, B47, B57)	DDE 8.x (G-Reihe: B37, B47, B57)	DDE 8.x (serie G: B37, B47, B57)	DDE 8.x (серия G: B37, B47, B57)				
+Hide values this car doesn't have	Nascondi i valori che quest'auto non ha	Werte ausblenden, die dieses Auto nicht hat	Ocultar los valores que este coche no tiene	Скрывать значения, которых нет у этой машины				
+values this car doesn't have are hidden (Settings)	valori che quest'auto non ha sono nascosti (Impostazioni)	Werte, die dieses Auto nicht hat, sind ausgeblendet (Einstellungen)	valores que este coche no tiene están ocultos (Ajustes)	значений, которых нет у этой машины, скрыто (Настройки)				

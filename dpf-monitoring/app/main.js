@@ -23,7 +23,11 @@
  *               the app sends (regen-request.js), after a second press to confirm it
  *
  * Reading: UDS 0x22 over the kit's read-only link (app.json config.dpf; identifiers from the public SGBDs). The
- * engine unit's family (its SGBD index) picks the layouts that differ between DDE 7 and DDE 8.
+ * engine unit's family (its SGBD index) picks the layouts that differ between DDE 7 and DDE 8; the setting "Engine
+ * unit" can name the family instead. A value whose every identifier the engine unit refuses as not there (NRC 31,
+ * 11 or 12, twice) is not shown and no longer read, nor a page left without any (setting "Hide values this car
+ * doesn't have", on by default); the list is kept per engine unit and starts again when the setting or the engine
+ * unit changes.
  */
 const fs = require('fs');
 const path = require('path');
@@ -43,6 +47,10 @@ const W = 1600, H = 520;
 const PAGES = ['Overview', 'Live data', 'History', 'AdBlue', 'Engine', 'Details'];
 const BUTTONS = ['BTN_OVERVIEW', 'BTN_LIVE', 'BTN_HISTORY', 'BTN_ADBLUE', 'BTN_ENGINE', 'BTN_DETAILS', 'BTN_REGEN'];
 const REGEN_PAGE = 6;              // (Settings > Experimental)
+// the values that make the AdBlue and Engine pages: with all of them hidden, the page's tab goes too
+const PAGE_OWN = { 3: ['adRange', 'adQual', 'adMass', 'adLevel', 'noxIn', 'noxOut', 'scrT', 'tScr', 'scrEff'],
+    4: ['egrHp', 'egrHpSet', 'egrLp', 'egrLpSet', 'egrRate', 'air', 'airSet', 'rail', 'railSet', 'boost', 'boostSet', 'inj1', 'inj2', 'inj3', 'inj4', 'inj5', 'inj6'] };
+const NA_TIMES = 2;                // refused as not there this many times in a row: hidden
 // what is read: the regeneration tracker's values always (in the background too), each page's while it is shown;
 // FAST every round, the rest every 5th
 const TRACK = ['soot', 'regenReq', 'tDpf', 'distSince', 'opMode', 'pid8b', 'loadPct', 'lock'];
@@ -157,8 +165,10 @@ mgu.run({
          * marked "dde" have. d94 and an unknown index are read with d83's, shown as unverified. */
         const FAM = cfg.families || {};
         let ddeIndex = null, family = null, identAt = 0;
-        const layout = () => (family === 'd7x' ? 'd7x' : 'd83');
-        const verified = () => family === 'd83' || family === 'd7x';
+        // setting "Engine unit": auto (the SGBD index), or the family named
+        const forced = () => { const e = settings.get('engine'); return e === 'd83' || e === 'd7x' ? e : null; };
+        const layout = () => ((forced() || family) === 'd7x' ? 'd7x' : 'd83');
+        const verified = () => !!forced() || family === 'd83' || family === 'd7x';
         async function identify() {
             identAt = mono();
             let u = null;
@@ -170,6 +180,30 @@ mgu.run({
         }
         /** A value's candidates for this engine unit (those marked "dde" only for their family). */
         const cands = (k) => (cfg[k] || []).filter((c) => !c.dde || c.dde.indexOf(layout()) >= 0);
+
+        /* Values this engine unit doesn't have: every candidate refused with NRC 31 / 11 / 12, NA_TIMES times in a row.
+         * Kept in dpf.json for this engine unit (its SGBD index and the setting "Engine unit"), so they are hidden and
+         * not read from the start; a value that answers again comes back. */
+        const naId = () => (forced() || 'auto') + ':' + (ddeIndex || '');
+        const naCount = {};
+        // the survey: with the app on screen, every value not known yet is asked for, a few each round, until it either
+        // answers or is found not there; so a page without any (AdBlue on a car without SCR) goes before it is opened
+        const surveyed = {};
+        const SURVEY_N = 4;
+        const naKeys = () => (store.na && store.na.id === naId() ? store.na.keys : {});
+        const notThere = (k) => {
+            const r = cands(k).map((c) => rd.raws[rd.key(c)]);
+            return r.length > 0 && r.every((x) => x && /NRC (31|11|12)/.test(x.why));
+        };
+        function markNa(k, on) {
+            if (!ddeIndex && !forced()) return;                // (not before the engine unit is known)
+            if (!store.na || store.na.id !== naId()) store.na = { id: naId(), keys: {} };
+            if (!!store.na.keys[k] === on) return;
+            if (on) store.na.keys[k] = true; else delete store.na.keys[k];
+            log.info('engine unit ' + naId() + ': ' + k + (on ? ' not there, hidden' : ' answers again, shown'));
+            save();
+        }
+        const hideOn = () => settings.get('hideMissing') !== false;
 
         /** The reply bytes of a value go to the log the first time it answers and the first time it doesn't. */
         function logRaw(k, c, ok) {
@@ -188,7 +222,14 @@ mgu.run({
             tryAt[k] = mono();
             const v = await rd.value(k, list), c = list[rd.pick[k] || 0];
             if (!enabled()) return;
-            if (v === null) { fail[k] = (fail[k] || 0) + 1; logRaw(k, c, false); return; }
+            if (v === null) {
+                fail[k] = (fail[k] || 0) + 1; logRaw(k, c, false);
+                if (notThere(k)) { naCount[k] = (naCount[k] || 0) + 1; if (naCount[k] >= NA_TIMES) { markNa(k, true); surveyed[k] = true; } }
+                else { naCount[k] = 0; surveyed[k] = true; }
+                return;
+            }
+            surveyed[k] = true;
+            naCount[k] = 0; if (naKeys()[k]) markNa(k, false);
             fail[k] = 0; live[k] = v; at[k] = mono(); lastReal = mono();
             logRaw(k, c, true);
         }
@@ -216,7 +257,9 @@ mgu.run({
                 const f = PAGE_FAST[viewPage], sl = PAGE_SLOW[viewPage];
                 out = f === null ? ALL : out.concat(f || [], slow ? sl || [] : []);
             }
-            return out.filter((k, i) => out.indexOf(k) === i && cfg[k]);
+            const na = hideOn() ? naKeys() : {};
+            if (foreground && hideOn() && (family || forced())) out = out.concat(ALL.filter((k) => cfg[k] && !surveyed[k] && !na[k] && out.indexOf(k) < 0).slice(0, SURVEY_N));
+            return out.filter((k, i) => out.indexOf(k) === i && cfg[k] && !na[k]);
         }
         let round = 0, pollTimer = null, wantHistory = true, wantSlow = false;
         let polling = false, offline = 0, paused = !enabled();
@@ -278,6 +321,14 @@ mgu.run({
             else { offline = 0; wantSlow = true; wantHistory = true; if (!polling) schedule(0); }
         }
         settings.onChange(k => { if (k === 'backgroundMonitor') refreshPolicy(); });
+        // another engine family: its identifiers are tried afresh (and the list of values not there is its own)
+        settings.onChange((k) => {
+            if (k !== 'engine' && k !== 'hideMissing') return;
+            if (k === 'engine') { Object.keys(rd.pick).forEach((x) => delete rd.pick[x]); Object.keys(fail).forEach((x) => delete fail[x]); log.info('engine unit: ' + (forced() || 'auto (' + (family || 'identifying') + ')')); }
+            Object.keys(naCount).forEach((x) => delete naCount[x]);
+            Object.keys(surveyed).forEach((x) => delete surveyed[x]);
+            wantSlow = true; if (!polling && !paused) schedule(0);
+        });
         schedule(1500);
 
         /* ---------- demo (PC preview, emulator, bench unit) ---------- */
@@ -490,6 +541,11 @@ mgu.run({
             return 'No reading from the engine unit';
         }
 
+        /** hidden(k): a value this car doesn't have (setting "Hide values this car doesn't have"; never in the demo). */
+        const hidden = (k) => hideOn() && !(snap && snap.demo) && !!naKeys()[k];
+        /** shows(...keys): at least one of them is shown */
+        const shows = (...ks) => ks.some((k) => !hidden(k));
+
         /** km until the soot reaches the threshold, from the soot built up since the last regeneration. */
         function kmLeft(d, thr) {
             if (!G.isNum(d.soot) || !G.isNum(d.distSince) || d.distSince < 10 || d.soot < 0.5) return null;
@@ -518,9 +574,9 @@ mgu.run({
             // a line under it, like BMW's "Recommended rev limit" (km and fuel since, the usual interval)
             let x = 64;
             const seg = (label, val) => { x += cv.text(label, x, 488, 22, P.dim) + 8; x += cv.text(val, x, 488, 22, P.text2) + 34; };
-            seg('Since regeneration', dist(d.distSince));
-            seg('Fuel', num(d.fuelSince, 1, 'l'));
-            seg('Average', dist(d.avgInterval));
+            if (shows('distSince')) seg('Since regeneration', dist(d.distSince));
+            if (shows('fuelSince')) seg('Fuel', num(d.fuelSince, 1, 'l'));
+            if (shows('avgInterval')) seg('Average', dist(d.avgInterval));
 
             // the filter drawing, its status under it
             drawDpf(cv, P, 830, 40, { soot: d.soot, sootMax: thr, ash: d.ash, tDpf: d.tDpf, dp: d.dp, regen: running(), T, tUnit: tU() });
@@ -556,24 +612,24 @@ mgu.run({
                 { label: 'Pressure difference', value: d.dp, unit: 'mbar', history: recent(4), k: 'dp' },
                 { label: 'Before DPF', value: T(d.tDpf), unit: tU(), history: recent(2, T), k: 'tDpf' },
                 { label: 'Before oxidation catalyst', value: T(d.tOxi), unit: tU(), history: recent(3, T), k: 'tOxi' },
-            ];
+            ].filter((g) => shows(g.k));
             items.forEach((g, i) => {
                 const x = 40 + (i % 2) * 480, y = 52 + Math.floor(i / 2) * 230;
                 ID7.stat(cv, P, x, y, 420, Object.assign({ caption: 'History  -  last 5 min', sub: G.isNum(g.value) ? null : why(g.k) }, g));
             });
             cv.fillRect(1004, 52, 1, 440, P.line);
             const rows = [
-                ['Oil ash mass', num(d.ash, 1, 'g')],
-                ['Soot (pressure drop / model)', num(d.sootMeas, 1) + ' / ' + num(d.sootSim, 1, 'g')],
-                ['Since regeneration', dist(d.distSince, 1)],
-                ['Fuel since regeneration', num(d.fuelSince, 1, 'l')],
-                ['Engine time since regeneration', G.isNum(d.timeSince) ? (d.timeSince / 3600).toFixed(1) + ' h' : '--'],
-                ['Average interval', dist(d.avgInterval)],
-                ['Successful regenerations', num(d.regens, 0)],
-                ['Filter life left', G.isNum(d.lifeKm) ? thousands(Dk(d.lifeKm)) + ' ' + dU() : '--'],
-                ['Regeneration', statusWord(d) + (G.isNum(d.regenReq) ? '  (44BB ' + d.regenReq + ')' : '')],
-                ['Locked / interrupted', (G.isNum(d.lock) ? (d.lock === 1 ? 'Yes' : 'No') : '--') + ' / ' + (G.isNum(d.interrupted) ? (d.interrupted === 1 ? 'Yes' : 'No') : '--')],
-            ];
+                ['Oil ash mass', num(d.ash, 1, 'g'), ['ash']],
+                ['Soot (pressure drop / model)', num(d.sootMeas, 1) + ' / ' + num(d.sootSim, 1, 'g'), ['sootMeas', 'sootSim']],
+                ['Since regeneration', dist(d.distSince, 1), ['distSince']],
+                ['Fuel since regeneration', num(d.fuelSince, 1, 'l'), ['fuelSince']],
+                ['Engine time since regeneration', G.isNum(d.timeSince) ? (d.timeSince / 3600).toFixed(1) + ' h' : '--', ['timeSince']],
+                ['Average interval', dist(d.avgInterval), ['avgInterval']],
+                ['Successful regenerations', num(d.regens, 0), ['regens']],
+                ['Filter life left', G.isNum(d.lifeKm) ? thousands(Dk(d.lifeKm)) + ' ' + dU() : '--', ['lifeKm']],
+                ['Regeneration', statusWord(d) + (G.isNum(d.regenReq) ? '  (44BB ' + d.regenReq + ')' : ''), ['regenReq', 'opMode', 'pid8b']],
+                ['Locked / interrupted', (G.isNum(d.lock) ? (d.lock === 1 ? 'Yes' : 'No') : '--') + ' / ' + (G.isNum(d.interrupted) ? (d.interrupted === 1 ? 'Yes' : 'No') : '--'), ['lock', 'interrupted']],
+            ].filter((r) => shows(...r[2]));
             rows.forEach((r, i) => ID7.row(cv, P, 1030, 46 + i * 46, 530, 46, r[0], r[1], { size: 21, valueSize: 23 }));
         }
 
@@ -667,14 +723,14 @@ mgu.run({
 
             cv.fillRect(820, 52, 1, 440, P.line);
             const conv = G.isNum(d.noxIn) && G.isNum(d.noxOut) && d.noxIn >= 20 && G.isNum(d.scrT) && d.scrT >= SCR_WARM_C ? G.clamp((1 - d.noxOut / d.noxIn) * 100, 0, 100) : null;
-            ID7.stat(cv, P, 850, 52, 330, { label: 'NOx before SCR', value: d.noxIn, unit: 'ppm', history: recent(6), caption: 'Last 5 min', sub: G.isNum(d.noxIn) ? null : why('noxIn') });
-            ID7.stat(cv, P, 1220, 52, 330, { label: 'Removed now', value: conv, unit: '%', sub: G.isNum(conv) ? 'NOx after: ' + num(d.noxOut, 0, 'ppm') : G.isNum(d.noxIn) ? 'Catalyst cold or little NOx' : '' });
+            if (shows('noxIn')) ID7.stat(cv, P, 850, 52, 330, { label: 'NOx before SCR', value: d.noxIn, unit: 'ppm', history: recent(6), caption: 'Last 5 min', sub: G.isNum(d.noxIn) ? null : why('noxIn') });
+            if (shows('noxIn')) ID7.stat(cv, P, 1220, 52, 330, { label: 'Removed now', value: conv, unit: '%', sub: G.isNum(conv) ? 'NOx after: ' + num(d.noxOut, 0, 'ppm') : G.isNum(d.noxIn) ? 'Catalyst cold or little NOx' : '' });
             const rows = [
-                ['SCR catalyst', num(T(d.scrT), 0, tU())],
-                ['Before the SCR catalyst', num(T(d.tScr), 0, tU())],
-                ['Average conversion (stored)', num(d.scrEff, 1, '%')],
-                ['AdBlue quality', num(d.adQual, 1, '%')],
-            ];
+                ['SCR catalyst', num(T(d.scrT), 0, tU()), 'scrT'],
+                ['Before the SCR catalyst', num(T(d.tScr), 0, tU()), 'tScr'],
+                ['Average conversion (stored)', num(d.scrEff, 1, '%'), 'scrEff'],
+                ['AdBlue quality', num(d.adQual, 1, '%'), 'adQual'],
+            ].filter((r) => shows(r[2]));
             rows.forEach((r, i) => ID7.row(cv, P, 840, 280 + i * 52, 720, 52, r[0], r[1], { size: 22 }));
         }
 
@@ -689,24 +745,26 @@ mgu.run({
         }
 
         function drawEngine(cv, P, d) {
-            egr(cv, P, 64, 84, 'EGR valve, high pressure', d.egrHp, d.egrHpSet, 'egrHp');
-            egr(cv, P, 64, 264, 'EGR valve, low pressure', d.egrLp, d.egrLpSet, 'egrLp');
+            let ey = 84;
+            if (shows('egrHp', 'egrHpSet')) { egr(cv, P, 64, ey, 'EGR valve, high pressure', d.egrHp, d.egrHpSet, 'egrHp'); ey += 180; }
+            if (shows('egrLp', 'egrLpSet')) egr(cv, P, 64, ey, 'EGR valve, low pressure', d.egrLp, d.egrLpSet, 'egrLp');
             const amb = G.isNum(d.ambient) ? d.ambient : 1013;
             const bar = (v) => (G.isNum(v) ? (v - amb) / 1000 : null);
             const pair = (a, b, dec, unit) => num(a, dec) + (G.isNum(b) ? ' / ' + num(b, dec) : '') + ' ' + unit;
             const rows = [
-                ['EGR rate', num(d.egrRate, 1, '%')],
-                ['Air mass per stroke / target', pair(d.air, d.airSet, 0, 'mg')],
-            ];
+                ['EGR rate', num(d.egrRate, 1, '%'), ['egrRate']],
+                ['Air mass per stroke / target', pair(d.air, d.airSet, 0, 'mg'), ['air', 'airSet']],
+            ].filter((r) => shows(...r[2]));
             rows.forEach((r, i) => ID7.row(cv, P, 48, 420 + i * 44, 730, 44, r[0], r[1], { size: 21, valueSize: 23 }));
 
             cv.fillRect(820, 52, 1, 440, P.line);
             const right = [
-                ['Rail pressure / target', pair(d.rail, d.railSet, 0, 'bar')],
-                ['Boost / target', pair(bar(d.boost), bar(d.boostSet), 2, 'bar')],
-            ];
+                ['Rail pressure / target', pair(d.rail, d.railSet, 0, 'bar'), ['rail', 'railSet']],
+                ['Boost / target', pair(bar(d.boost), bar(d.boostSet), 2, 'bar'), ['boost', 'boostSet']],
+            ].filter((r) => shows(...r[2]));
             right.forEach((r, i) => ID7.row(cv, P, 840, 46 + i * 50, 720, 50, r[0], r[1], { size: 22 }));
             // injector quantity corrections, each under its cylinder (they come in firing order)
+            if (!shows('inj1', 'inj2', 'inj3', 'inj4', 'inj5', 'inj6')) return;
             cv.text('Injector corrections (mg/stroke, warm idle)', 856, 186, 22, P.dim);
             const inj = ['inj1', 'inj2', 'inj3', 'inj4', 'inj5', 'inj6'].map((k) => d[k]);
             const n = inj.slice(4).some((v) => G.isNum(v) && Math.abs(v) > 0.005) ? 6 : 4;
@@ -734,10 +792,10 @@ mgu.run({
             cv.text('Engine unit 0x12' + (ddeIndex ? '  index ' + ddeIndex : '') + '  -  ' + fam, 56, 66, 20, P.dim);
             cv.text((link.ready ? link.available ? 'Link up' : 'Link down' : link.error || 'Connecting') + '   Requests ' + s.sent + '   Replies ' + s.replies + '   No answer ' + s.missed,
                 1544, 66, 20, P.dim, { align: 'right' });
-            const PER = 28, pages = Math.ceil(ALL.length / PER);
+            const LIST = ALL.filter((k) => !hidden(k)), PER = 28, pages = Math.max(1, Math.ceil(LIST.length / PER));
             if (Date.now() - detailT > 8000) { detailT = Date.now(); detailPage = (detailPage + 1) % pages; }
             if (detailPage >= pages) detailPage = 0;
-            ALL.slice(detailPage * PER, detailPage * PER + PER).forEach((k, i) => {
+            LIST.slice(detailPage * PER, detailPage * PER + PER).forEach((k, i) => {
                 const x = 40 + Math.floor(i / 14) * 770, y = 80 + (i % 14) * 30, list = cands(k);
                 const c = list[rd.pick[k] || 0], r = c && rd.raws[rd.key(c)], v = d[k];
                 cv.text(NAMES[k], x + 12, y + 22, 18, P.text2);
@@ -747,6 +805,8 @@ mgu.run({
                 cv.text(tail, x + 750, y + 22, 18, G.isNum(v) ? P.text : P.dim, { align: 'right' });
                 cv.fillRect(x, y + 29, 750, 1, P.line);
             });
+            const nHidden = ALL.length - LIST.length;
+            if (nHidden) cv.text(nHidden + ' values this car doesn\'t have are hidden (Settings)', 56, 506, 16, P.faint);
             cv.text('Page ' + (detailPage + 1) + ' / ' + pages + '  (turns every 8 s)', 1544, 506, 16, P.faint, { align: 'right' });
         }
 
@@ -818,14 +878,17 @@ mgu.run({
         if (ui.onFocus) ui.onFocus(refreshForeground);
         refreshForeground();
         if (ctx.settingsRow) ctx.settingsRow({label:'Cluster Render status',value:()=>cluster.status()});
-        const pages = () => settings.get('experimentalRegen') ? PAGES.concat('Regeneration') : PAGES;
+        // the pages shown (their indexes in PAGES / DRAW): AdBlue and Engine only while one of their values is there
+        const shownPages = () => PAGES.concat(settings.get('experimentalRegen') ? ['Regeneration'] : [])
+            .map((n, i) => i).filter((i) => !PAGE_OWN[i] || shows(...PAGE_OWN[i]));
+        const pages = () => shownPages().map((i) => (i === REGEN_PAGE ? 'Regeneration' : PAGES[i]));
         const DRAW = [drawOverview, drawLive, drawHistory, drawAdblue, drawEngine, drawDetails];
         /* ---------- screen ---------- */
         let page = 0;
         async function render() {
             const P = ID7.palette(settings.get('accent')), d = snap;
             const cv = ctx.canvas(W, H).clear(P.bg);
-            if (page >= pages().length) page = 0;
+            if (shownPages().indexOf(page) < 0) page = 0;
             viewPage = page;
             if (page === REGEN_PAGE) {
                 if (req.phase === 'armed' && req.until < mono()) req.phase = '';
@@ -837,7 +900,7 @@ mgu.run({
             }
             if (cv.chrome) {
                 // full-screen layout: the kit's header with the pages as tabs
-                G.frame(cv, P, pages(), page, [d.demo && { text: 'DEMO' }, running() && { text: 'REGENERATING', color: P.heat }, requested(d) && { text: 'REQUESTED', color: P.warn }]);
+                G.frame(cv, P, pages(), shownPages().indexOf(page), [d.demo && { text: 'DEMO' }, running() && { text: 'REGENERATING', color: P.heat }, requested(d) && { text: 'REQUESTED', color: P.warn }]);
             } else {
                 // iDrive layout: the HMI's title is over the page; the badges go top right of the page
                 // (a running regeneration: Overview says so in its status, the other pages here)
@@ -853,15 +916,16 @@ mgu.run({
             }
             return ui.image('MAIN_GFX', cv);
         }
+        // go(i): page i of PAGES (the bar's buttons); a tab is the i-th of the pages shown
         const go = (i) => {
-            if (i >= 0 && i < pages().length && i !== page) { page = i; viewPage = i; wantSlow = true; if (!polling && !paused) schedule(0); }
+            if (shownPages().indexOf(i) >= 0 && i !== page) { page = i; viewPage = i; wantSlow = true; if (!polling && !paused) schedule(0); }
             return render();
         };
         BUTTONS.forEach((b, i) => {
             ui.onClick(b, () => go(i));
             ctx.hideButton(b);
         });
-        ctx.onTab(go);
+        ctx.onTab((t) => go(shownPages()[t]));
         settings.onChange((k) => { if (k === 'sootMax' && demo) demo.thr = threshold(); if (k === 'demo') { regen = null; } if (k === 'experimentalRegen') { if (!settings.get(k) && page === REGEN_PAGE) page = 0; } });
         // every screen refresh (60 fps) with the GPU renderer; 4 fps in software (PNG frames)
         ctx.loop('MAIN', 4, render);

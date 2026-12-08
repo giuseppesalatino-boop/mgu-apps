@@ -22,6 +22,7 @@
 "Ambient pressure": "Presión ambiente",
 "Ash": "Ceniza",
 "Asked for from the app.": "Solicitada desde la app.",
+"Auto (from the engine unit)": "Automático (desde la centralita del motor)",
 "Average": "Media",
 "Average conversion (stored)": "Conversión media (guardada)",
 "Average interval": "Intervalo medio",
@@ -47,6 +48,7 @@
 "Connecting": "Conectando",
 "Connecting...": "Conectando...",
 "Cyl": "Cil.",
+"DDE 8.x (G series: B37, B47, B57)": "DDE 8.x (serie G: B37, B47, B57)",
 "Demo: nothing was sent.": "Demo: no se ha enviado nada.",
 "Demo: the first one comes in a minute": "Demo: la primera llega en un minuto",
 "Details": "Detalles",
@@ -64,6 +66,7 @@
 "Engine coolant": "Refrigerante del motor",
 "Engine not warm yet (coolant under": "Motor aún no caliente (refrigerante por debajo de",
 "Engine time since regeneration": "Tiempo de motor desde la regeneración",
+"Engine unit": "Centralita del motor",
 "Engine unit 0x12": "Centralita del motor 0x12",
 "Engine unit:": "Centralita del motor:",
 "Exhaust": "Escape",
@@ -78,6 +81,7 @@
 "Fuel": "Combustible",
 "Fuel not on reserve, no exhaust or sensor faults stored.": "Combustible fuera de reserva, sin fallos de escape ni de sensores guardados.",
 "Fuel since regeneration": "Combustible desde la regeneración",
+"Hide values this car doesn't have": "Ocultar los valores que este coche no tiene",
 "History": "Historial",
 "Idle": "Inactivo",
 "Idle (no active notification)": "Inactivo (ningún aviso activo)",
@@ -215,5 +219,6 @@
 "sent": "enviadas",
 "successful": "correctas",
 "to": "a",
-"values": "valores"
+"values": "valores",
+"values this car doesn't have are hidden (Settings)": "valores que este coche no tiene están ocultos (Ajustes)"
 }
