@@ -1,8 +1,8 @@
 {
   "id": "cluster_themes",
   "title": "Cluster Themes",
-  "description": "Redraws the instrument cluster: GT3 race dash, M-style, M view, Vector (with a music panel), Sport, Minimal, Track, Drag, Rally, Retro 80s, Cruise, Dyno (BMW-coloured readout tiles) or Ribbon (with holiday editions), with shift lights, boost, temps, tyres, a G-meter and a 0-60 timer",
-  "version": "0.19.11",
+  "description": "Redraws the instrument cluster in the Rosso theme: a big central rev counter (4 face colours, diesel / petrol scale, shift lights, oil-temperature red zone), the Waze map in the left wing and water, gearbox oil, boost and fuel plus BC-button pages (torque and power, tyres, media, consumption) in the right one; with calibration themes",
+  "version": "0.20.0",
   "vendor": "custom",
   "loggingId": "OAC1",
   "autostart": true,
@@ -23,18 +23,16 @@
     "visible.js",
     "page.js",
     "waze.js",
+    "bc_button.js",
     "previews.js",
     "sensors.js",
     "badges.js",
     "screen.js",
     "runs.js",
     "tz.js",
-    "holidays.js",
     "vehicle_state.js",
     "shift_cue.js",
-    "smart_temps.js",
-    "hud_holiday.js",
-    "garland.js"
+    "smart_temps.js"
   ],
   "signals": {
     "de.bmw.infotainment.vehicle.CDS": {
@@ -68,7 +66,13 @@
       ]
     },
     "de.bmw.infotainment.KombiIF": {
-      "statusRangeTankStatus": "rs"
+      "statusRangeTankStatus": "rs",
+      "statusKombiSelection": "rs"
+    },
+    "de.bmw.body.Light": {
+      "_optional": "the BC button on the left stalk (bit 0x40), for Rosso's info pages",
+      "IndicatorSteeringColumn": "s",
+      "IndicatorSteeringColumnComplete": "s"
     },
     "de.bmw.infotainment.vehicle.Vehicle": {
       "statusNewCurrentUnitsStatusExt": "rs",
@@ -116,63 +120,15 @@
       "key": "hudLayout",
       "label": "Theme (when not by drive mode)",
       "type": "choice",
-      "default": "gt3",
+      "default": "rosso",
       "options": [
         [
           "off",
           "Off (BMW's own cluster)"
         ],
         [
-          "gt3",
-          "GT3"
-        ],
-        [
-          "m",
-          "M"
-        ],
-        [
-          "mview",
-          "M view"
-        ],
-        [
-          "vector",
-          "Vector"
-        ],
-        [
-          "sport",
-          "Sport"
-        ],
-        [
-          "minimal",
-          "Minimal"
-        ],
-        [
-          "track",
-          "Track"
-        ],
-        [
-          "drag",
-          "Drag"
-        ],
-        [
-          "rally",
-          "Rally"
-        ],
-        [
-          "retro80s",
-          "Retro 80s"
-        ],
-        [
-          "cruise",
-          "Cruise"
-        ],
-        [
-          "dyno",
-          "Dyno"
-        ],
-        [
-          "ribbon",
-          "Ribbon"
+          "rosso",
+          "Rosso"
         ],
         [
           "grid",
@@ -205,56 +161,8 @@
           "Off (BMW's own cluster)"
         ],
         [
-          "gt3",
-          "GT3"
-        ],
-        [
-          "m",
-          "M"
-        ],
-        [
-          "mview",
-          "M view"
-        ],
-        [
-          "vector",
-          "Vector"
-        ],
-        [
-          "sport",
-          "Sport"
-        ],
-        [
-          "minimal",
-          "Minimal"
-        ],
-        [
-          "track",
-          "Track"
-        ],
-        [
-          "drag",
-          "Drag"
-        ],
-        [
-          "rally",
-          "Rally"
-        ],
-        [
-          "retro80s",
-          "Retro 80s"
-        ],
-        [
-          "cruise",
-          "Cruise"
-        ],
-        [
-          "dyno",
-          "Dyno"
-        ],
-        [
-          "ribbon",
-          "Ribbon"
+          "rosso",
+          "Rosso"
         ]
       ]
     },
@@ -262,63 +170,15 @@
       "key": "inSport",
       "label": "In Sport",
       "type": "choice",
-      "default": "gt3",
+      "default": "rosso",
       "options": [
         [
           "off",
           "Off (BMW's own cluster)"
         ],
         [
-          "gt3",
-          "GT3"
-        ],
-        [
-          "m",
-          "M"
-        ],
-        [
-          "mview",
-          "M view"
-        ],
-        [
-          "vector",
-          "Vector"
-        ],
-        [
-          "sport",
-          "Sport"
-        ],
-        [
-          "minimal",
-          "Minimal"
-        ],
-        [
-          "track",
-          "Track"
-        ],
-        [
-          "drag",
-          "Drag"
-        ],
-        [
-          "rally",
-          "Rally"
-        ],
-        [
-          "retro80s",
-          "Retro 80s"
-        ],
-        [
-          "cruise",
-          "Cruise"
-        ],
-        [
-          "dyno",
-          "Dyno"
-        ],
-        [
-          "ribbon",
-          "Ribbon"
+          "rosso",
+          "Rosso"
         ]
       ]
     },
@@ -333,56 +193,8 @@
           "Off (BMW's own cluster)"
         ],
         [
-          "gt3",
-          "GT3"
-        ],
-        [
-          "m",
-          "M"
-        ],
-        [
-          "mview",
-          "M view"
-        ],
-        [
-          "vector",
-          "Vector"
-        ],
-        [
-          "sport",
-          "Sport"
-        ],
-        [
-          "minimal",
-          "Minimal"
-        ],
-        [
-          "track",
-          "Track"
-        ],
-        [
-          "drag",
-          "Drag"
-        ],
-        [
-          "rally",
-          "Rally"
-        ],
-        [
-          "retro80s",
-          "Retro 80s"
-        ],
-        [
-          "cruise",
-          "Cruise"
-        ],
-        [
-          "dyno",
-          "Dyno"
-        ],
-        [
-          "ribbon",
-          "Ribbon"
+          "rosso",
+          "Rosso"
         ]
       ]
     },
@@ -401,56 +213,8 @@
           "Off (BMW's own cluster)"
         ],
         [
-          "gt3",
-          "GT3"
-        ],
-        [
-          "m",
-          "M"
-        ],
-        [
-          "mview",
-          "M view"
-        ],
-        [
-          "vector",
-          "Vector"
-        ],
-        [
-          "sport",
-          "Sport"
-        ],
-        [
-          "minimal",
-          "Minimal"
-        ],
-        [
-          "track",
-          "Track"
-        ],
-        [
-          "drag",
-          "Drag"
-        ],
-        [
-          "rally",
-          "Rally"
-        ],
-        [
-          "retro80s",
-          "Retro 80s"
-        ],
-        [
-          "cruise",
-          "Cruise"
-        ],
-        [
-          "dyno",
-          "Dyno"
-        ],
-        [
-          "ribbon",
-          "Ribbon"
+          "rosso",
+          "Rosso"
         ]
       ]
     },
@@ -469,56 +233,128 @@
           "Off (BMW's own cluster)"
         ],
         [
-          "gt3",
-          "GT3"
+          "rosso",
+          "Rosso"
+        ]
+      ]
+    },
+    {
+      "key": "rFace",
+      "label": "Rosso: rev counter face",
+      "type": "choice",
+      "default": "yellow",
+      "options": [
+        [
+          "yellow",
+          "Yellow"
         ],
         [
-          "m",
-          "M"
+          "white",
+          "White"
         ],
         [
-          "mview",
-          "M view"
+          "red",
+          "Red"
         ],
         [
-          "vector",
-          "Vector"
+          "black",
+          "Black"
+        ]
+      ]
+    },
+    {
+      "key": "rEngine",
+      "label": "Rosso: engine (rev scale, shift lights)",
+      "type": "choice",
+      "default": "diesel",
+      "options": [
+        [
+          "diesel",
+          "Diesel, 0-6000"
         ],
         [
-          "sport",
-          "Sport"
+          "petrol",
+          "Petrol, 0-8000"
+        ]
+      ]
+    },
+    {
+      "key": "rRedline",
+      "label": "Rosso: petrol red zone from",
+      "type": "choice",
+      "default": "7000",
+      "options": [
+        [
+          "7000",
+          "7000 rpm"
         ],
         [
-          "minimal",
-          "Minimal"
+          "7250",
+          "7250 rpm"
         ],
         [
-          "track",
-          "Track"
+          "7500",
+          "7500 rpm"
+        ]
+      ]
+    },
+    {
+      "key": "rBoostMax",
+      "label": "Rosso: boost scale",
+      "type": "choice",
+      "default": "3",
+      "options": [
+        [
+          "2",
+          "0-2 bar"
         ],
         [
-          "drag",
-          "Drag"
+          "3",
+          "0-3 bar"
         ],
         [
-          "rally",
-          "Rally"
+          "4",
+          "0-4 bar"
+        ]
+      ]
+    },
+    {
+      "key": "rCons",
+      "label": "Rosso: consumption unit",
+      "type": "choice",
+      "default": "l100",
+      "options": [
+        [
+          "l100",
+          "l/100 km"
         ],
         [
-          "retro80s",
-          "Retro 80s"
+          "kml",
+          "km/l"
+        ]
+      ]
+    },
+    {
+      "key": "rPage",
+      "label": "Rosso: info page (BC)",
+      "type": "choice",
+      "default": "power",
+      "options": [
+        [
+          "power",
+          "Torque and power"
         ],
         [
-          "cruise",
-          "Cruise"
+          "tyres",
+          "Tyres"
         ],
         [
-          "dyno",
-          "Dyno"
+          "media",
+          "Media and phone"
         ],
         [
-          "ribbon",
-          "Ribbon"
+          "cons",
+          "Consumption"
         ]
       ]
     },
@@ -913,38 +749,6 @@
       "label": "Leave room for the driver camera",
       "type": "bool",
       "default": false
-    },
-    {
-      "key": "holiday",
-      "label": "Holiday editions",
-      "type": "choice",
-      "default": "auto",
-      "options": [
-        [
-          "auto",
-          "Auto, by the date"
-        ],
-        [
-          "off",
-          "Off"
-        ],
-        [
-          "xmas",
-          "Christmas"
-        ],
-        [
-          "thanks",
-          "Thanksgiving"
-        ],
-        [
-          "newyear",
-          "New Year"
-        ],
-        [
-          "july4",
-          "Fourth of July"
-        ]
-      ]
     },
     {
       "key": "warnOil",
