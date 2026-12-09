@@ -21,6 +21,7 @@ const mgu = require('./kit/mgu');
 const G = require('./da_geo');
 const { Db } = require('./da_db');
 const { ClusterSigns, SLI } = require('./da_cluster');
+const { CarSignals } = require('./da_car');
 const S = require('./da_signs');
 const K = require('./kit/gauges');
 
@@ -75,6 +76,10 @@ mgu.run({
         catch (e) { log.warn('osm: ' + e.message); }
         const cluster = new ClusterSigns(log);
         process.on('exit', () => cluster.close());
+        // the car's own speed limit, no overtaking and lane departure services (da_car.js): read and logged to
+        // car-signals.log from the start, shown with Settings > Diagnostics > Car signals
+        const car = new CarSignals({ signals: ctx.signals, log: log, dataDir: ctx.dataDir });
+        try { car.start(); } catch (e) { log.warn('car signals: ' + (e.stack || e)); }
 
         /* ---------- position, speed, heading ---------- */
         const st = { fix: null, fixAt: 0, heading: null, speed: null, raw: null, rawAt: 0, enc: null, fixes: 0,
@@ -320,6 +325,21 @@ mgu.run({
                     st.gps.forEach((ln) => { const txt = ln.replace(/^de\.bmw\.(infotainment\.)?/, ''); for (let k = 0; k < txt.length; k += 64) rows.push((k ? '    ' : '') + txt.slice(k, k + 64)); });
                     rows.slice(0, 16).forEach((txt, i) => cv.text(txt, R.x + 18, R.y + 74 + i * 23, 17, t.text, { literal: true }));
                     if (rows.length > 16) cv.text('+ ' + (rows.length - 16) + ' more lines in gps-sources.log', R.x + 18, R.y + R.h - 16, 17, t.dim, { literal: true });
+                    return ui.image('MAIN_GFX', cv);
+                }
+                if (settings.get('carsig') === true) {
+                    // Car signals (diagnostics): the car's speed limit, no overtaking and lane departure, as they come
+                    const c = car.summary(), v = (x) => (x == null ? '-' : String(x));
+                    const R = K.panel(cv, t, 800, 56, 776, 456, 'Car signals (car-signals.log)');
+                    const head = [
+                        'limit ' + v(c.limit) + ' unit ' + v(c.limitUnit) + ' warn ' + v(c.limitWarn) + ' supp ' + v(c.limitSupp) + '  next ' + v(c.nextLimit),
+                        'SLA ' + (c.sla ? v(c.sla.value) + ' unit ' + v(c.sla.unit) + ' state ' + v(c.sla.state) : '-') + '  no pass ' + v(c.noPass) + ' / cam ' + v(c.noPassCam),
+                        'LDW ' + v(c.ldw) + ' moment ' + v(c.ldwMoment) + '  qualifier ' + v(c.ldwQual) + ' warning ' + v(c.ldwWarn),
+                    ];
+                    head.forEach((txt, i) => cv.text(txt.slice(0, 66), R.x + 14, R.y + 66 + i * 24, 18, t.warn, { literal: true }));
+                    const rows = car.rows();
+                    rows.slice(0, 12).forEach((txt, i) => cv.text(txt.slice(0, 74), R.x + 14, R.y + 66 + (head.length + i) * 24 + 8, 16, /: (no|waiting)/.test(txt) ? t.dim : t.text, { literal: true }));
+                    if (rows.length > 12) cv.text('+ ' + (rows.length - 12) + ' more lines in car-signals.log', R.x + 14, R.y + R.h - 14, 16, t.dim, { literal: true });
                     return ui.image('MAIN_GFX', cv);
                 }
                 if (settings.get('slots') === true) {

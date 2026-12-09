@@ -129,5 +129,74 @@ test('wrong way: only against a motorway carriageway', () => {
     assert.strictEqual(db.road(LAT, east(200), 0).limit, 130);
 });
 
-console.log('\n' + passed + ' passed, ' + failed + ' failed');
-process.exit(failed ? 1 : 0);
+/* ---------- car signals probe (da_car.js) ---------- */
+const C = require(path.join(__dirname, '..', 'app', 'da_car'));
+const os = require('os');
+const fs = require('fs');
+
+test('car signals: app.json lists every probed service as optional, with the catalog flags', () => {
+    const spec = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'app', 'app.json'), 'utf8'));
+    const want = C.appSignals();
+    Object.keys(want).forEach((i) => {
+        assert.deepStrictEqual(spec.signals[i], want[i], i);
+        assert.ok(spec.signals[i]._optional, i + ' not optional');
+    });
+    // fields with no real getter on the MGU (notify only) must not ask for reading
+    assert.strictEqual(spec.signals['de.bmw.dass.driverassistanceapplications.TrafficSignDisplayControl'].displaySpeedLimitAndNoPassingRestriction, 's');
+    assert.strictEqual(spec.signals['de.bmw.infotainment.fasus.FASuS'].statusIDriveFAS, 'rs');
+    assert.deepStrictEqual(spec.signals['de.bmw.dass.TrafficSignRecognition']._broadcasts, ['TrafficSignRecognition']);
+    assert.ok(spec.settings.some((s) => s.key === 'carsig' && s.default === false));
+});
+
+test('car signals: values kept, logged first and on change only, summary picks the members', () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'da-car-'));
+    let t = 1000;
+    const car = new C.CarSignals({ signals: null, log: null, dataDir: dir, now: () => t });
+    const sl = { displaySpeedLimit: 50, displaySpeedLimitUnit: 0, displaySpeedLimitWarning: 0, displayNoPassingRestriction: 1 };
+    car.take('TSDC.displaySpeedLimitAndNoPassingRestriction', sl);
+    t += 1000; car.take('TSDC.displaySpeedLimitAndNoPassingRestriction', sl);
+    t += 1000; car.take('TSDC.displaySpeedLimitAndNoPassingRestriction', Object.assign({}, sl, { displaySpeedLimit: 70 }));
+    car.take('FASuS.statusIDriveFAS', { statusLaneDepartureWarning: 1, statusMomentOfWarningLaneDepartureWarning: 2 });
+    car.take('LCA.lateralCollisionAvoidanceQualifiers', { qualifierLaneDepartureWarning: 0, extendedQualifierLaneDepartureWarning: { value: 2 } });
+    car.take('DDS2.functionalLibraryData', { xSpeedLimitAssist: { sliValue: 70, sliUnit: 0, sliState: 1 } });
+    const lines = fs.readFileSync(path.join(dir, 'car-signals.log'), 'utf8').trim().split('\n');
+    assert.strictEqual(lines.filter((l) => /TSDC\./.test(l)).length, 2);       // first + one change, not the repeat
+    assert.ok(/TSDC\.displaySpeedLimitAndNoPassingRestriction FIRST/.test(lines[0]));
+    const s = car.summary();
+    assert.strictEqual(s.limit, 70); assert.strictEqual(s.noPass, 1); assert.strictEqual(s.ldw, 1);
+    assert.strictEqual(s.ldwWarn, 2); assert.strictEqual(s.sla.value, 70); assert.strictEqual(s.nextLimit, null);
+    assert.ok(car.rows().some((r) => /displaySpeedLimitAndNoPassingRestriction x3 0s/.test(r)));
+});
+
+async function asyncTests() {
+    // start(): fields through watch(), events through on(), a service the car lacks only marked, nothing thrown
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'da-car-'));
+    const fake = { cbs: {}, watched: [], evts: [],
+        watch(iface, inst, h) {
+            this.watched.push(iface);
+            if (/SettingsDriver/.test(iface)) return Promise.resolve({ error: 'no SOME/IP config for ' + iface });
+            Object.keys(h).forEach((f) => { this.cbs[iface + '.' + f] = h[f]; });
+            return Promise.resolve({ available: true, proxy: { iface: iface } });
+        },
+        proxy(iface) { return /Legacy/.test(iface) ? Promise.reject(new Error('not offered')) : Promise.resolve({ iface: iface }); },
+        on(p, ev, fn) { this.evts.push(p.iface + '!' + ev); this.cbs[p.iface + '!' + ev] = fn; return Promise.resolve(); },
+        onAvailable(p, fn) { fn(true); return Promise.resolve(); } };
+    const car = new C.CarSignals({ signals: fake, log: null, dataDir: dir }).start();
+    await new Promise((r) => setTimeout(r, 20));
+    test('car signals: start subscribes fields and events, missing services only marked', () => {
+        assert.strictEqual(car.subs.TSDC, 'available');
+        assert.ok(/^no: no SOME\/IP config/.test(car.subs.SDAF), car.subs.SDAF);
+        assert.ok(/^no: not offered/.test(car.subs.SRFCL), car.subs.SRFCL);
+        assert.ok(fake.evts.indexOf('de.bmw.dass.TrafficSignRecognition!TrafficSignRecognition') >= 0);
+        assert.ok(fake.evts.indexOf('de.bmw.dass.driverassistanceapplications.LateralCollisionAvoidance!requestWarningSteeringWheelExteriorMirror') >= 0);
+        fake.cbs['de.bmw.dass.TrafficSignRecognition!TrafficSignRecognition']({ sign: 274 });
+        fake.cbs['de.bmw.infotainment.fasus.FASuS.statusOvertakeRecognition']({ recognitionNoPassing: 1 });
+        assert.deepStrictEqual(car.get('TSR!TrafficSignRecognition'), { sign: 274 });
+        assert.strictEqual(car.summary().noPassCam, 1);
+    });
+}
+
+asyncTests().catch((e) => { failed++; console.log('  FAIL async: ' + (e.stack || e)); }).then(() => {
+    console.log('\n' + passed + ' passed, ' + failed + ' failed');
+    process.exit(failed ? 1 : 0);
+});
