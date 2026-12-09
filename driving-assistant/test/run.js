@@ -168,6 +168,32 @@ test('car signals: values kept, logged first and on change only, summary picks t
     assert.ok(car.rows().some((r) => /displaySpeedLimitAndNoPassingRestriction x3 0s/.test(r)));
 });
 
+test('car signals: the signs the values make (SLA code x 5, no overtaking and its end, LDW states)', () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'da-car-'));
+    const car = new C.CarSignals({ signals: null, log: null, dataDir: dir });
+    let s = car.signs();
+    assert.deepStrictEqual(s.map((g) => g.note), ['no data', 'no data', 'no data', 'no data']);
+    car.take('DDS2.functionalLibraryData', { xSpeedLimitAssist: { sliValue: 10, sliUnit: 1, sliState: 1 } });
+    car.take('TSDC.displaySpeedLimitAndNoPassingRestriction', { displaySpeedLimit: 50, displayNoPassingRestriction: 2 });
+    car.take('LCA.lateralCollisionAvoidanceQualifiers', { extendedQualifierLaneDepartureWarning: 3 });
+    s = car.signs();
+    assert.deepStrictEqual(s[0].what, { kind: 'limit', kmh: 50 });
+    assert.deepStrictEqual(s[1].what, { kind: 'limit', kmh: 50 });
+    assert.deepStrictEqual(s[2].what, { kind: 'nopass' }); assert.strictEqual(s[2].note, 'end');
+    assert.strictEqual(s[3].ldw, 'warning');
+    car.take('DDS2.functionalLibraryData', { xSpeedLimitAssist: { sliValue: 255, sliUnit: 1, sliState: 5 } });
+    car.take('TSDC.displaySpeedLimitAndNoPassingRestriction', { displaySpeedLimit: 255, displayNoPassingRestriction: 0 });
+    car.take('FASuS.statusOvertakeRecognition', { recognitionNoPassing: 1 });          // the camera's, when 13301 says none
+    s = car.signs();
+    assert.strictEqual(s[0].what, null); assert.strictEqual(s[1].what, null);
+    assert.deepStrictEqual(s[2].what, { kind: 'nopass' });
+    // the demo's values are not logged
+    const before = fs.readFileSync(path.join(dir, 'car-signals.log'), 'utf8');
+    car.demo(1);
+    assert.strictEqual(fs.readFileSync(path.join(dir, 'car-signals.log'), 'utf8'), before);
+    assert.strictEqual(car.signs()[0].what.kmh, 70);
+});
+
 async function asyncTests() {
     // start(): fields through watch(), events through on(), a service the car lacks only marked, nothing thrown
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'da-car-'));

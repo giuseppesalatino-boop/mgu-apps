@@ -97,16 +97,25 @@ class CarSignals {
         try { fs.appendFileSync(this.file, s); this.bytes += s.length; } catch (e) { /* full or read-only */ }
     }
 
-    /** A value arrived: kept, and logged when new or changed. */
-    take(key, v) {
+    /** A value arrived: kept, and logged when new or changed (not the demo's: quiet). */
+    take(key, v, quiet) {
         const txt = short(v), o = this.values[key];
         if (!o) {
             this.values[key] = { v: v, txt: txt, at: this.now(), n: 1, changes: 0 };
-            this.write(key + ' FIRST ' + txt);
+            if (!quiet) this.write(key + ' FIRST ' + txt);
             return;
         }
         o.n++; o.at = this.now(); o.v = v;
-        if (o.txt !== txt) { o.txt = txt; o.changes++; this.write(key + ' ' + txt); }
+        if (o.txt !== txt) { o.txt = txt; o.changes++; if (!quiet) this.write(key + ' ' + txt); }
+    }
+
+    /** Demo drive (no car): made-up values, step by step, not logged; shows the screen working. */
+    demo(step) {
+        const k = step % 4;
+        this.take('TSDC.displaySpeedLimitAndNoPassingRestriction', { displaySpeedLimit: [50, 70, 90, 130][k], displaySpeedLimitUnit: 0,
+            displaySpeedLimitWarning: k === 3 ? 1 : 0, displayNoPassingRestriction: [0, 1, 2, 0][k] }, true);
+        this.take('DDS2.functionalLibraryData', { xSpeedLimitAssist: { sliValue: [10, 14, 18, 26][k], sliUnit: 1, sliState: 1 } }, true);
+        this.take('LCA.lateralCollisionAvoidanceQualifiers', { qualifierLaneDepartureWarning: 0, extendedQualifierLaneDepartureWarning: [1, 2, 1, 0][k] }, true);
     }
 
     start() {
@@ -174,6 +183,40 @@ class CarSignals {
             ldwQual: num(pick(lca, 'qualifierLaneDepartureWarning')),
             ldwWarn: num(pick(lca, 'extendedQualifierLaneDepartureWarning')),
         };
+    }
+
+    /**
+     * The signs as the car's values say, for the app's screen next to the raw values (is it working?):
+     * [{ label, what (da_signs: { kind: 'limit', kmh } | { kind: 'nopass' }) or null, note }, ..., { label: 'LDW', ldw }].
+     *   SLA      DisplayDataServer2 xSpeedLimitAssist: sliValue is km/h / 5 (SLIValue: LIMIT_5 = 1 ... LIMIT_300 = 60),
+     *            shown while sliState is a limit (1, 3, 4) or its end (2)
+     *   13301    displaySpeedLimit as it comes (UInt8, its scale not known yet: compare with the SLA one and the road)
+     *   no pass  13301 displayNoPassingRestriction, else FASuS recognitionNoPassing: 1, 3, 5, 7, 8 no overtaking,
+     *            2, 4, 6 its end
+     *   LDW      LateralCollisionAvoidance extendedQualifier: 0 off, 1 on, 2 / 3 / 6 warning, 4 / 5 not available,
+     *            7 standby; else FASuS statusLaneDepartureWarning (0 off, 1 on, 2 not available)
+     */
+    signs() {
+        const c = this.summary(), out = [];
+        const sla = c.sla || {};
+        const slaOn = [1, 2, 3, 4].indexOf(sla.state) >= 0 && sla.value >= 1 && sla.value <= 60;
+        out.push({ label: 'SLA (45222)', what: slaOn ? { kind: 'limit', kmh: sla.value * 5 } : null,
+            note: slaOn ? (sla.state === 2 ? 'end' : sla.unit === 2 ? 'mph' : '') : (c.sla ? 'value ' + sla.value + ' state ' + sla.state : 'no data') });
+        const raw = c.limit;
+        const rawOn = raw != null && raw > 0 && raw < 255;
+        out.push({ label: 'Limit (13301)', what: rawOn ? { kind: 'limit', kmh: raw } : null,
+            note: raw == null ? 'no data' : rawOn ? (c.limitWarn ? 'warning ' + c.limitWarn : 'raw') : 'value ' + raw });
+        const np = c.noPass != null && c.noPass !== 0 ? c.noPass : c.noPassCam != null ? c.noPassCam : c.noPass;
+        const npOn = [1, 3, 5, 7, 8].indexOf(np) >= 0, npEnd = [2, 4, 6].indexOf(np) >= 0;
+        out.push({ label: 'No overtaking', what: npOn || npEnd ? { kind: 'nopass' } : null,
+            note: np == null ? 'no data' : npEnd ? 'end' : npOn ? (np === 5 ? 'trucks' : '') : 'none' });
+        let ldw = 'no data';
+        if (c.ldwWarn != null) {
+            ldw = [2, 3, 6].indexOf(c.ldwWarn) >= 0 ? 'warning' : c.ldwWarn === 1 ? 'on' : c.ldwWarn === 7 ? 'standby'
+                : c.ldwWarn === 0 ? 'off' : 'n/a';
+        } else if (c.ldw != null) ldw = c.ldw === 1 ? 'on' : c.ldw === 0 ? 'off' : 'n/a';
+        out.push({ label: 'Lane departure', ldw: ldw, note: ldw });
+        return out;
     }
 
     /** Rows for the app's screen: each service's state, then each value (latest, how many, how long ago). */
