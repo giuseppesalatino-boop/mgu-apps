@@ -194,6 +194,26 @@ test('car signals: the signs the values make (SLA code x 5, no overtaking and it
     assert.strictEqual(car.signs()[0].what.kmh, 70);
 });
 
+test('car signals: the values read on the car (2026-12-09, cluster showing 30): TSR class x 5, FASuS enum names', () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'da-car-'));
+    const car = new C.CarSignals({ signals: null, log: null, dataDir: dir });
+    car.take('TSR!TrafficSignRecognition', { presentWithdrawalLimitSpeed: 1, recognitionNoPassing: 0, nextWithdrawalLimitSpeed: 0,
+        presentClassLimitSpeed: 6, nextClassLimitSpeed: 254, countryCodingTrafficSign: 0, unitOfMeasurementSpeedLimit: 0,
+        statusDataMatchingCameraADAS: 2, controlSLIWarning: 0 });
+    car.take('FASuS.statusIDriveFAS', { statusLaneDepartureWarning: 'NICHT_AKTIVIERBAR', statusForwardCollisionWarning: 'EIN' });
+    let s = car.signs();
+    assert.strictEqual(s[1].label, 'Camera (TSR)');
+    assert.deepStrictEqual(s[1].what, { kind: 'limit', kmh: 30 });
+    assert.strictEqual(s[2].what, null); assert.strictEqual(s[2].note, 'none');
+    assert.strictEqual(s[3].ldw, 'not activatable');
+    car.take('FASuS.statusIDriveFAS', { statusLaneDepartureWarning: 'EIN' });
+    assert.strictEqual(car.signs()[3].ldw, 'on');
+    // FASuS's no-passing by name, when the camera event has none
+    const car2 = new C.CarSignals({ signals: null, log: null, dataDir: dir });
+    car2.take('FASuS.statusOvertakeRecognition', { recognitionNoPassing: 'AUFHEBUNG_UEBERHOLVERBOT_PKW_ERKANNT' });
+    assert.strictEqual(car2.signs()[2].note, 'end');
+});
+
 async function asyncTests() {
     // start(): fields through watch(), events through on(), a service the car lacks only marked, nothing thrown
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'da-car-'));

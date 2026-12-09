@@ -69,6 +69,20 @@ function num(v) {
     return null;
 }
 
+/* The binding gives enums as their names (FASuS: "EIN", "NICHT_AKTIVIERBAR"; seen on the car 2026-12-09): back to the wire values */
+const LDW_ENUM = { AUS: 0, EIN: 1, NICHT_AKTIVIERBAR: 2, SIGNAL_UNGUELTIG: 3 };
+const NOPASS_ENUM = { KEIN_UEBERHOLVERBOT_ERKANNT: 0, AUFHEBUNG_UEBERHOLVERBOT_PKW_ERKANNT: 2,
+    AUFHEBUNG_UEBERHOLVERBOT_PKW_MIT_ANHAENGER_ERKANNT: 4, AUFHEBUNG_UEBERHOLVERBOT_LKW: 6, ANDERE_UEBERHOLVERBOTE: 7,
+    NPI_NICHT_VERFUEGBAR: 14, SIGNAL_UNGUELTIG: 15 };
+/** num(), or an enum's name through map; an unknown no-passing name: AUFHEBUNG = its end (2), else UEBERHOLVERBOT = active (1). */
+function code(v, map) {
+    const n = num(v);
+    if (n !== null || typeof v !== 'string') return n;
+    if (map && map[v] !== undefined) return map[v];
+    if (map === NOPASS_ENUM && /UEBERHOLVERBOT/.test(v)) return /AUFHEBUNG/.test(v) ? 2 : /KEIN/.test(v) ? 0 : 1;
+    return null;
+}
+
 const short = (v) => {
     let s;
     try { s = JSON.stringify(v); } catch (e) { s = String(v); }
@@ -116,6 +130,8 @@ class CarSignals {
             displaySpeedLimitWarning: k === 3 ? 1 : 0, displayNoPassingRestriction: [0, 1, 2, 0][k] }, true);
         this.take('DDS2.functionalLibraryData', { xSpeedLimitAssist: { sliValue: [10, 14, 18, 26][k], sliUnit: 1, sliState: 1 } }, true);
         this.take('LCA.lateralCollisionAvoidanceQualifiers', { qualifierLaneDepartureWarning: 0, extendedQualifierLaneDepartureWarning: [1, 2, 1, 0][k] }, true);
+        this.take('TSR!TrafficSignRecognition', { presentClassLimitSpeed: [6, 10, 14, 26][k], nextClassLimitSpeed: 254,
+            recognitionNoPassing: [0, 1, 2, 0][k], unitOfMeasurementSpeedLimit: 0, controlSLIWarning: 0 }, true);
     }
 
     start() {
@@ -166,19 +182,27 @@ class CarSignals {
         const lca = this.get('LCA.lateralCollisionAvoidanceQualifiers');
         const ov = this.get('FASuS.statusOvertakeRecognition');
         const nx = this.get('FASuS.statusNextSpeedLimitRecognition');
+        // the camera's sign recognition (all UInt8): presentClassLimitSpeed is km/h / 5 (6 = 30, checked on the car
+        // 2026-12-09 against the cluster), 0 / 254 / 255 none; recognitionNoPassing as FASuS's enum
+        const tsr = this.get('TSR!TrafficSignRecognition');
+        const camNp = num(pick(tsr, 'recognitionNoPassing'));
         return {
+            cam: tsr === undefined ? undefined : {
+                cls: num(pick(tsr, 'presentClassLimitSpeed')), unit: num(pick(tsr, 'unitOfMeasurementSpeedLimit')),
+                next: num(pick(tsr, 'nextClassLimitSpeed')), warn: num(pick(tsr, 'controlSLIWarning')),
+            },
             limit: num(pick(sl, 'displaySpeedLimit')),
             limitUnit: num(pick(sl, 'displaySpeedLimitUnit')),
             limitWarn: num(pick(sl, 'displaySpeedLimitWarning')),
             limitSupp: num(pick(sl, 'displaySpeedLimitSupplemental')),
             noPass: num(pick(sl, 'displayNoPassingRestriction')),
-            noPassCam: num(pick(ov, 'recognitionNoPassing')),
+            noPassCam: camNp !== null ? camNp : code(pick(ov, 'recognitionNoPassing'), NOPASS_ENUM),
             sla: dd === undefined ? undefined : {
                 value: num(pick(dd, 'xSpeedLimitAssist.sliValue')), unit: num(pick(dd, 'xSpeedLimitAssist.sliUnit')),
                 state: num(pick(dd, 'xSpeedLimitAssist.sliState')),
             },
             nextLimit: num(pick(nx, 'nextClassLimitSpeed')),
-            ldw: num(pick(fs1, 'statusLaneDepartureWarning')),
+            ldw: code(pick(fs1, 'statusLaneDepartureWarning'), LDW_ENUM),
             ldwMoment: num(pick(fs1, 'statusMomentOfWarningLaneDepartureWarning')),
             ldwQual: num(pick(lca, 'qualifierLaneDepartureWarning')),
             ldwWarn: num(pick(lca, 'extendedQualifierLaneDepartureWarning')),
@@ -202,10 +226,16 @@ class CarSignals {
         const slaOn = [1, 2, 3, 4].indexOf(sla.state) >= 0 && sla.value >= 1 && sla.value <= 60;
         out.push({ label: 'SLA (45222)', what: slaOn ? { kind: 'limit', kmh: sla.value * 5 } : null,
             note: slaOn ? (sla.state === 2 ? 'end' : sla.unit === 2 ? 'mph' : '') : (c.sla ? 'value ' + sla.value + ' state ' + sla.state : 'no data') });
-        const raw = c.limit;
-        const rawOn = raw != null && raw > 0 && raw < 255;
-        out.push({ label: 'Limit (13301)', what: rawOn ? { kind: 'limit', kmh: raw } : null,
-            note: raw == null ? 'no data' : rawOn ? (c.limitWarn ? 'warning ' + c.limitWarn : 'raw') : 'value ' + raw });
+        if (c.cam) {   // the camera (TrafficSignRecognition): what the car's SLI really sends here
+            const k = c.cam.cls, camOn = k != null && k >= 1 && k <= 60;
+            out.push({ label: 'Camera (TSR)', what: camOn ? { kind: 'limit', kmh: k * 5 } : null,
+                note: camOn ? (c.cam.next >= 1 && c.cam.next <= 60 ? 'next ' + c.cam.next * 5 : '') : 'class ' + k });
+        } else {
+            const raw = c.limit;
+            const rawOn = raw != null && raw > 0 && raw < 255;
+            out.push({ label: 'Limit (13301)', what: rawOn ? { kind: 'limit', kmh: raw } : null,
+                note: raw == null ? 'no data' : rawOn ? (c.limitWarn ? 'warning ' + c.limitWarn : 'raw') : 'value ' + raw });
+        }
         const np = c.noPass != null && c.noPass !== 0 ? c.noPass : c.noPassCam != null ? c.noPassCam : c.noPass;
         const npOn = [1, 3, 5, 7, 8].indexOf(np) >= 0, npEnd = [2, 4, 6].indexOf(np) >= 0;
         out.push({ label: 'No overtaking', what: npOn || npEnd ? { kind: 'nopass' } : null,
@@ -214,7 +244,7 @@ class CarSignals {
         if (c.ldwWarn != null) {
             ldw = [2, 3, 6].indexOf(c.ldwWarn) >= 0 ? 'warning' : c.ldwWarn === 1 ? 'on' : c.ldwWarn === 7 ? 'standby'
                 : c.ldwWarn === 0 ? 'off' : 'n/a';
-        } else if (c.ldw != null) ldw = c.ldw === 1 ? 'on' : c.ldw === 0 ? 'off' : 'n/a';
+        } else if (c.ldw != null) ldw = c.ldw === 1 ? 'on' : c.ldw === 0 ? 'off' : c.ldw === 2 ? 'not activatable' : 'n/a';
         out.push({ label: 'Lane departure', ldw: ldw, note: ldw });
         return out;
     }
