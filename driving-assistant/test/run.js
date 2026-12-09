@@ -214,6 +214,21 @@ test('car signals: the values read on the car (2026-12-09, cluster showing 30): 
     assert.strictEqual(car2.signs()[2].note, 'end');
 });
 
+test('cluster: Iterio\'s Clusters recognised from cluster-render\'s status, Waze on Cluster not', () => {
+    const K = require(path.join(__dirname, '..', 'app', 'da_iterio'));
+    const head = 'upload: cap 4000 KB/s (ceiling 8000, floor 500): ok\ntarget panel: slot 0x203 scene 0x1 1920x720: shown\n'
+        + 'slot 0x203 status 2: 0x1000400 class 0 map 1\n';
+    const waze = 'layer 4 video of robertn_waze_cluster on map, map z 0: shown\n';
+    const iterio = 'scene 7 of iteriodev-clusterdesign 3 layers: shown\nlayer 9 image of iteriodev-clusterdesign on panel, top z 10: shown\n';
+    assert.strictEqual(K.iterioIn(head + waze), false);
+    assert.strictEqual(K.iterioIn(head + waze + iterio), true);
+    assert.strictEqual(K.iterioIn(head + iterio.replace(/: shown/g, ': hidden - scene')), false);   // stock picked: hidden
+    assert.deepStrictEqual(K.statusApps(head + waze + iterio), { robertn_waze_cluster: true, 'iteriodev-clusterdesign': true });
+    assert.strictEqual(K.iterioFresh(undefined, undefined, 1000), null);              // no answer yet: unknown (signs off)
+    assert.strictEqual(K.iterioFresh(head + iterio, 50000, 55000, 10000), true);
+    assert.strictEqual(K.iterioFresh(head + iterio, 50000, 70000, 10000), null);      // stale: unknown
+});
+
 async function asyncTests() {
     // start(): fields through watch(), events through on(), a service the car lacks only marked, nothing thrown
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'da-car-'));

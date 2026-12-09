@@ -17,6 +17,8 @@ const GAP = 10;
 const SLOTS = 2;          // [0] the speed limit, in BMW's SLI circle; [1] one warning / prohibition sign
 const SLI = { x: 541, y: 625, scale: 0.78 };   // centre and size of BMW's SLI circle (G-series cluster, measured on photos)
 
+const { statusApps, iterioFresh } = require('./da_iterio');
+
 class ClusterSigns {
     constructor(log) {
         this.log = log;
@@ -73,6 +75,17 @@ class ClusterSigns {
 
     /** The slot rows of the last status answer: 'slot 0x203 status 2: 0x1000400 class 0 map 1' ... */
     slots() { return (this.slotsText || '').split(/\r?\n/).filter((l) => /slot 0x/i.test(l)).map((l) => l.trim()); }
+
+    /** The apps with layers on the renderer in the last status answer: { app: shown } (diagnostics). */
+    apps() { return statusApps(this.slotsText); }
+
+    /**
+     * Iterio's Clusters on screen? (da_iterio) true / false from the last status answer, null when there is no
+     * fresh one (older than maxAgeMs, or none yet). Waze on Cluster uses cluster-render too: its layers don't count.
+     */
+    iterioActive(maxAgeMs) {
+        return iterioFresh(this.slotsText, this.slotsAt, Date.now(), maxAgeMs);
+    }
 
     close() {
         const cr = this.cr;

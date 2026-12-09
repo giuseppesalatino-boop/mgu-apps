@@ -251,6 +251,12 @@ mgu.run({
                 if (!list[i]) list[i] = i === 0 ? { kind: 'limit', kmh: 50 } : { kind: 'stop', dist: 120 };
             }
             if (settings.get('test') && st.testUntil && st.testUntil <= now) { st.testUntil = 0; }
+            // only over Iterio's Clusters (setting, default on): over BMW's own cluster the signs' layers dim its right
+            // side; Waze on Cluster also uses cluster-render, so it's Iterio's own layers being shown that counts.
+            // Unknown (no fresh renderer status yet) = not shown. Placing (test) still shows them.
+            const iterio = cluster.iterioActive(10000);
+            if (iterio !== st.iterio) { st.iterio = iterio; log.info('cluster: Iterio\'s Clusters ' + (iterio === null ? 'unknown' : iterio ? 'on' : 'off')); }
+            if (settings.get('onlyIterio') !== false && iterio !== true && !(st.testUntil > now)) list = [null, null];
             st.shown = list;
             try { cluster.show(list); } catch (e) { log.warn('cluster: ' + (e.stack || e)); }
         };
@@ -260,9 +266,10 @@ mgu.run({
         const SLOTS_LOG = path.join(ctx.dataDir, 'cluster-slots.log');
         let slotsLast = '';
         setInterval(() => {
+            if (settings.get('onlyIterio') !== false && cluster.available()) cluster.askSlots();   // Iterio's Clusters on? (tick)
             if (settings.get('slots') !== true) return;
-            cluster.askSlots();
-            const rows = cluster.slots(), txt = rows.join('\n');
+            if (settings.get('onlyIterio') === false) cluster.askSlots();
+            const rows = cluster.slots(), txt = rows.join('\n') + '\napps (shown): ' + JSON.stringify(cluster.apps());
             if (rows.length && txt !== slotsLast) {
                 slotsLast = txt;
                 const ours = st.shown.some((w) => !!w);
@@ -273,6 +280,8 @@ mgu.run({
         return { attach(view) {
             const ui = view.ui;
             if (view.settingsRow) view.settingsRow({ label: 'Cluster renderer', value: () => cluster.available() ? cluster.state : 'not installed' });
+            if (view.settingsRow) view.settingsRow({ label: 'Iterio\'s Clusters', value: () => (st.iterio === true ? 'on: signs shown'
+                : st.iterio === false ? 'off: no signs' : 'unknown') + (settings.get('onlyIterio') === false ? ' (not required)' : '') });
             // moving the signs from the app's screen, as ETA Bar does: each tap saves the place and shows every sign
             // for 30 s (settings.onChange above), so you see where they land
             const num = (k, d) => { const v = Number(settings.get(k)); return isFinite(v) && v > 0 ? v : d; };
