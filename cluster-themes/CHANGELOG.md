@@ -4,6 +4,7 @@ Newest first. Dates are when the build was pushed.
 
 ## Dec 9 2026
 
+- **Cluster Themes 0.20.0:** the app is redesigned around one theme, **Rosso**: a big central rev counter (yellow, white, red or black face; diesel 0-6 or petrol 0-8; red zone and cold-engine zones from the oil temperature; 10 shift lights in the bezel, amber, red, then flashing), the Waze map in the left wing (BMW's speed-limit sign shows through it), and in the right wing water, gearbox oil, boost and fuel, plus a page that the **BC button** on the left stalk steps through: torque and power, tyres, media and phone, consumption. The other themes, the holiday lights and the HUD Widgets app are gone; BMW's own cluster and the three calibration themes (grid, map, warning lights) stay. Not yet tested on a car.
 - **Cluster Themes 0.19.11:** a new **Warning lights calibration** theme: the whole cluster black with a 50 px grid and x/y labels, and the seat-belt light's known place outlined. Anything that lights up on the black is drawn by the car over the theme, so a photo during the start-up lamp check (and one with the lights, each turn signal and a seat belt off) shows where every BMW warning light sits; those places then go into `shared/visible.js`, so no theme puts anything under them. The bench now also runs on Windows (a named pipe instead of a Unix socket).
 
 ## Nov 24 2026

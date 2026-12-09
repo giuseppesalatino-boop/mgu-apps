@@ -1757,4 +1757,438 @@ void main() {
 }
 `;
 
-module.exports = { shiftbar: SHIFTBAR, arc: ARC, revbar: REVBAR, lights: LIGHTS, fill: FILL, box: BOX, grid: GRID, segbar: SEGBAR, mdash: MDASH, mtach: MTACH, sdash: SDASH, boxes: BOXES, atext: ATEXT, meter: METER, gmeter: GMETER, revarc: REVARC, tiles: TILES, ribbon: RIBBON, deco: DECO, mview: MVIEW, vdash: VDASH };
+const RWING = `// The Rosso theme's backdrop (GLSL ES 1.00, one cluster-render effect layer over the panel): graphite with a fine hex
+// relief, two side panels ("wings": the left one's outline u_wing, layer px, a smooth closed curve; the right one is its
+// mirror about the dial's centre x) with a thin brushed metal rim lit like the dial's bezel, the dial's soft shadow.
+// The map window (u_hole, inside the wing u_hole covers, inset u_holeR) is see-through with a soft inner shadow, so the
+// map looks set into the rim. BMW's lamps (u_dark) are painted black; its message bay and speed-limit sign (u_keep,
+// u_keepC) stay see-through. The dial itself is the rdial / rneedle layers above. v_uv (0,0) is the top-left.
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+varying vec2 v_uv;
+uniform vec2 u_size;
+uniform vec3 u_dial;       // the dial's centre x, y and radius, layer px
+uniform vec2 u_wing[40];
+uniform float u_n;
+uniform vec4 u_hole;       // the map window x, y, w, h (w 0 = closed)
+uniform float u_holeR;     // the window's inset from the wing's edge
+uniform vec4 u_keep[2];    // see-through rects x, y, w, h
+uniform vec3 u_keepC;      // see-through circle x, y, r
+uniform vec4 u_dark[3];    // black rects (BMW's lamps)
+float cov(float d) { return clamp(0.5 - d, 0.0, 1.0); }
+vec3 put(vec3 c, vec3 col, float a) { return mix(c, col, a); }
+float sdBox(vec2 p, vec4 r, float rad) {
+    vec2 hs = r.zw * 0.5;
+    vec2 q = abs(p - (r.xy + hs)) - (hs - vec2(rad));
+    return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - rad;
+}
+float wing(vec2 p) {
+    vec2 v0 = u_wing[0];
+    float d = dot(p - v0, p - v0), s = 1.0;
+    vec2 prev = u_wing[0];
+    for (int i = 1; i < 41; i++) {
+        if (float(i) > u_n) break;
+        vec2 vi = i < 40 ? u_wing[i] : v0;
+        if (float(i) == u_n) vi = v0;
+        vec2 e = prev - vi, w = p - vi;
+        vec2 b = w - e * clamp(dot(w, e) / dot(e, e), 0.0, 1.0);
+        d = min(d, dot(b, b));
+        bvec3 c = bvec3(p.y >= vi.y, p.y < prev.y, e.x * w.y > e.y * w.x);
+        if (all(c) || all(not(c))) s = -s;
+        prev = vi;
+    }
+    return s * sqrt(d);
+}
+float hexLight(vec2 p) {
+    vec2 s = vec2(1.0, 1.7320508);
+    vec2 a = mod(p, s) - s * 0.5, b = mod(p - s * 0.5, s) - s * 0.5;
+    vec2 g = dot(a, a) < dot(b, b) ? a : b;                     // from the cell's centre
+    vec2 h = abs(g);
+    float e = 0.5 - max(dot(h, vec2(0.5, 0.8660254)), h.x);
+    float bevel = clamp(e / 0.12, 0.0, 1.0);                  // 0 at the edge, 1 on the flat top
+    float lit = dot(normalize(g + 1e-4), vec2(-0.45, -0.89));   // light from above
+    return mix(0.5 + 0.5 * lit, 0.55, bevel) * mix(0.4, 1.0, clamp(e / 0.03, 0.0, 1.0));
+}
+
+void main() {
+    vec2 p = vec2(v_uv.x * u_size.x, v_uv.y * u_size.y);
+    vec2 C = u_dial.xy;
+    float R = u_dial.z;
+    float r = length(p - C);
+    // backdrop: graphite with the hex relief, darker towards the edges
+    float hl = hexLight(p / 15.0);
+    float vig = 1.0 - 0.35 * clamp(length((p - vec2(C.x, 300.0)) / vec2(1100.0, 520.0)), 0.0, 1.0);
+    vec3 c = vec3(0.05, 0.052, 0.058) * vig + vec3(0.06, 0.062, 0.068) * hl * vig;
+
+    // the wings: a smooth dark panel a level behind the dial, a thin bright rim, lit from the top
+    vec2 pm = vec2(p.x < C.x ? p.x : 2.0 * C.x - p.x, p.y);
+    float wd = wing(pm);
+    float inW = cov(wd);
+    // a soft raised frame: a rounded rim 16 px wide, its slope lit from the top left, soft shadows in and out
+    float sx = p.x < C.x ? 1.0 : -1.0;
+    vec2 gw = vec2((wing(pm + vec2(1.0, 0.0)) - wd) * sx, wing(pm + vec2(0.0, 1.0)) - wd);
+    gw = gw / max(length(gw), 1e-3);                               // points out of the wing
+    // the rim: the same thin brushed metal lip as the dial's bezel, lit by the edge's direction with two soft highlights
+    float bw = 9.0, tb = clamp(-wd / bw, 0.0, 1.0);                // 0 at the edge, 1 at the lip's inner foot
+    float thw = atan(gw.x, -gw.y);
+    float topW = -gw.y * 0.8 - gw.x * 0.2;
+    float specW = 0.3 * pow(abs(cos(thw - radians(315.0))), 6.0) + 0.18 * pow(abs(cos(thw - radians(135.0))), 10.0);
+    float shade = 0.11 - 0.035 * clamp((p.y - 60.0) / 480.0, 0.0, 1.0);
+    vec3 panel = vec3(shade * 0.92, shade * 0.95, shade);
+    panel *= 0.6 + 0.4 * smoothstep(bw, bw + 22.0, -wd);           // a soft inner shadow under the lip
+    vec3 rimC = vec3(0.4 + 0.13 * topW + specW * 0.85) * (0.75 + 0.35 * sin((1.0 - tb) * 3.14159));
+    rimC = put(rimC, vec3(0.03), cov(abs(wd + 0.6) - 1.0));        // the thin dark outer edge
+    rimC = put(rimC, vec3(0.04), cov(abs(wd + bw) - 0.9));         // and the dark seam inside
+    float onRim = cov(-wd - bw - 0.5);
+    vec3 wcol = mix(panel, rimC, onRim);
+    float outSh = (1.0 - inW) * 0.65 * exp(-max(wd, 0.0) / 14.0); // a wide soft shadow round the wing
+    c = put(c * (1.0 - outSh), wcol, inW);
+
+
+    // the map window: see-through, its edge darkened over the first px so the map sits under the rim
+    float alpha = 1.0;
+    if (u_hole.z > 0.0) {
+        float he = max(sdBox(p, u_hole, 0.0), wd + u_holeR);
+        float inHole = cov(he);
+        c = put(c, vec3(0.0), inHole);
+        alpha = max(1.0 - inHole, 0.7 * exp(min(he, 0.0) / 7.0) * inHole);
+    }
+    // the dial's soft shadow
+    float rs = length(p - C - vec2(6.0, 12.0));
+    c *= mix(0.35, 1.0, clamp((rs - R + 6.0) / 44.0, 0.0, 1.0));
+    if (r < R + 1.0) alpha = 1.0;
+    for (int i = 0; i < 3; i++) if (u_dark[i].z > 0.0) c = put(c, vec3(0.0), cov(sdBox(p, u_dark[i], 6.0)));
+    for (int i = 0; i < 2; i++) if (u_keep[i].z > 0.0) alpha *= clamp(sdBox(p, u_keep[i], 10.0) / 6.0, 0.0, 1.0);
+    if (u_keepC.z > 0.0) alpha *= clamp((length(p - u_keepC.xy) - u_keepC.z) / 6.0, 0.0, 1.0);
+    gl_FragColor = vec4(c, alpha);
+}
+`;
+
+const RDIAL = `// The Rosso theme's rev counter, the still part (GLSL ES 1.00, one effect layer, square round the dial): a brushed metal
+// bezel with raised slots, four screws and the shift lights' dark sockets (lit by rneedle), a coloured face (u_face,
+// marks and numbers in u_ink, our own wide rounded numerals lit like a raised print), the red zone from u_scale.w to
+// the end always lit (cells inside the scale line and a band outside it), before it only the outer band: amber from
+// u_led.x, red from u_led.y (both follow the oil temperature), the dark readout box for the gear and the speed (text
+// widgets on top). Outside the bezel: see-through. v_uv (0,0) is the top-left.
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+varying vec2 v_uv;
+uniform vec2 u_size;
+uniform vec3 u_dial;       // centre x, y, outer radius of the bezel, layer px
+uniform vec4 u_scale;      // start (degrees clockwise from 12 o'clock), sweep, numbers (6 or 8), red zone from (0..1)
+uniform vec3 u_face;
+uniform vec3 u_ink;
+uniform vec2 u_led;        // the outer band: amber from, red from (0..1 of the scale; past the red zone = none)
+uniform vec4 u_box0;       // the readout box: its left and top edge from the centre (px), inner and outer radius
+float cov(float d) { return clamp(0.5 - d, 0.0, 1.0); }
+vec3 put(vec3 c, vec3 col, float a) { return mix(c, col, a); }
+float seg(vec2 p, vec2 a, vec2 b) {
+    vec2 pa = p - a, ba = b - a;
+    float h = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0);
+    return length(pa - ba * h);
+}
+float rbox(vec2 q, vec2 c, vec2 hs, float rr) {
+    vec2 k = abs(q - c) - hs + rr;
+    return abs(length(max(k, 0.0)) + min(max(k.x, k.y), 0.0) - rr);
+}
+float glyph(vec2 q, float n) {
+    float d = 1e3;
+    if (n < 0.5) {
+        d = rbox(q, vec2(0.5), vec2(0.4), 0.27);
+    } else if (n < 1.5) {
+        d = min(seg(q, vec2(0.56, 0.1), vec2(0.56, 0.9)), seg(q, vec2(0.56, 0.1), vec2(0.34, 0.26)));
+    } else if (n < 2.5) {
+        if (q.y < 0.32 || (q.x > 0.5 && q.y < 0.42)) d = rbox(q, vec2(0.5, 0.32), vec2(0.4, 0.22), 0.22);
+        d = min(d, seg(q, vec2(0.9, 0.38), vec2(0.12, 0.88)));
+        d = min(d, seg(q, vec2(0.1, 0.9), vec2(0.9, 0.9)));
+    } else if (n < 3.5) {
+        if (q.x > 0.36 || q.y < 0.24) d = rbox(q, vec2(0.5, 0.3), vec2(0.4, 0.2), 0.2);
+        if (q.x > 0.36 || q.y > 0.76) d = min(d, rbox(q, vec2(0.5, 0.7), vec2(0.4, 0.2), 0.2));
+        d = min(d, seg(q, vec2(0.4, 0.5), vec2(0.7, 0.5)));
+    } else if (n < 4.5) {
+        d = min(seg(q, vec2(0.66, 0.1), vec2(0.1, 0.66)), seg(q, vec2(0.1, 0.66), vec2(0.92, 0.66)));
+        d = min(d, seg(q, vec2(0.66, 0.1), vec2(0.66, 0.9)));
+    } else if (n < 5.5) {
+        d = min(seg(q, vec2(0.88, 0.1), vec2(0.13, 0.1)), seg(q, vec2(0.13, 0.1), vec2(0.12, 0.45)));
+        d = min(d, seg(q, vec2(0.12, 0.45), vec2(0.4, 0.45)));
+        if (q.x > 0.4 || q.y > 0.78) d = min(d, rbox(q, vec2(0.5, 0.675), vec2(0.4, 0.225), 0.22));
+    } else if (n < 6.5) {
+        d = rbox(q, vec2(0.5, 0.675), vec2(0.4, 0.225), 0.22);
+        if (q.y < 0.6 && (q.x < 0.5 || q.y < 0.3) && !(q.x > 0.74 && q.y > 0.16)) d = min(d, rbox(q, vec2(0.5, 0.5), vec2(0.4), 0.27));
+    } else if (n < 7.5) {
+        d = min(seg(q, vec2(0.1, 0.1), vec2(0.9, 0.1)), seg(q, vec2(0.9, 0.1), vec2(0.42, 0.9)));
+    } else {
+        d = min(rbox(q, vec2(0.5, 0.29), vec2(0.36, 0.19), 0.19), rbox(q, vec2(0.5, 0.7), vec2(0.4, 0.2), 0.2));
+    }
+    return d;
+}
+
+void main() {
+    vec2 p = vec2(v_uv.x * u_size.x, v_uv.y * u_size.y);
+    vec2 C = u_dial.xy;
+    float R = u_dial.z;
+    vec2 d = p - C;
+    float r = length(d);
+    if (r > R + 1.0) { gl_FragColor = vec4(0.0); return; }
+        vec2 n = d / max(r, 1e-3);
+        float topL = -n.y * 0.8 - n.x * 0.2;                      // light from the top
+        float gap = (360.0 - u_scale.y) * 0.5;
+        float ang = mod(degrees(atan(d.x, -d.y)) - u_scale.x + 720.0 + gap, 360.0) - gap;
+        float f = ang / u_scale.y;
+        float inScale = step(-0.0005, f) * step(f, 1.0005);
+        float rLip = R * 0.968, rRec = R * 0.9, rFace = R * 0.902, rRing = R * 0.836, rLine = R * 0.832;
+        // the bezel: a thin dark edge, a brushed metal lip with two soft highlights, a dark recess with raised slots and
+        // four screws, a thin bright ring round the face
+        float th = atan(d.x, -d.y);
+        float spec = 0.3 * pow(abs(cos(th - radians(315.0))), 6.0) + 0.18 * pow(abs(cos(th - radians(135.0))), 10.0);
+        float lipT = clamp((r - rLip) / (R - rLip), 0.0, 1.0);
+        vec3 col = vec3(0.4 + 0.13 * topL + spec * 0.85) * (0.75 + 0.35 * sin(lipT * 3.14159)) + vec3(0.02) * sin(th * 220.0);
+        col = put(col, vec3(0.06), cov(abs(r - R + 0.8) - 0.8));
+        col = put(col, vec3(0.085, 0.09, 0.09) + vec3(0.03) * topL, step(r, rLip));
+        col = put(col, vec3(0.03), cov(abs(r - rLip) - 1.2));
+        float sa = mod(degrees(th) + 360.0, 45.0);
+        float sl = (min(sa - 6.0, 39.0 - sa)) * radians(1.0) * r;                    // px from the slot's ends
+        float sd2 = length(vec2(min(sl, 0.0), abs(r - R * 0.94) - 0.0)) - 2.6;
+        float slot = cov(sd2) * step(r, rLip) * step(47.0, abs(degrees(th)));       // no slots where the shift lights sit
+        col = put(col, vec3(0.3 + 0.22 * clamp(-(r - R * 0.94) / 2.6, -1.0, 1.0) * 0.5 + 0.12 * topL), slot);
+        vec2 sc = vec2(abs(d.x), abs(d.y)) - vec2(R * 0.664);
+        float scr = length(sc);
+        col = put(col, vec3(0.04), cov(scr - 5.0));
+        col = put(col, vec3(0.42), cov(abs(scr - 4.2) - 0.7) * 0.8);
+        col = put(col, vec3(0.2), cov(abs(sc.x - sc.y) * 0.707 - 0.6) * cov(scr - 3.0));
+        col = put(col, vec3(0.45 + 0.2 * topL), cov(abs(r - rFace - 2.6) - 1.0));
+        // the shift lights' sockets (rneedle lights them): thin slots in the recess between 10.30 and 1.30
+        float rsl = R * 0.936, thd = degrees(th);
+        if (abs(thd) < 47.0 && abs(r - rsl) < 10.0) {
+            float u = (thd + 45.0) / 9.0, il = floor(u);
+            if (il >= 0.0 && il < 10.0) {
+                vec2 lq = abs(vec2((u - il - 0.5) / 10.0 * radians(90.0) * r, r - rsl)) - vec2(radians(90.0) * rsl / 20.0 - 2.5, 3.2);
+                float dl = length(max(lq, 0.0)) + min(max(lq.x, lq.y), 0.0) - 1.0;
+                col = put(col, vec3(0.05), cov(dl - 0.8));
+                col = put(col, vec3(0.16), cov(dl + 0.3) * 0.6);
+            }
+        }
+        if (r < rFace) {
+            // the face: flat, a darker outer ring outside the scale line, an inner shadow at the rim
+            vec3 face = u_face;
+            if (r > rLine) face *= vec3(0.93, 0.87, 0.8) + 0.05 * smoothstep(rFace - 6.0, rFace - 2.0, r) * (0.5 + 0.5 * topL);
+            face *= 1.0 - 0.4 * (1.0 - smoothstep(0.0, 7.0, rFace - r));
+            col = face;
+            // the red zone from u_scale.w to the end, as the reference's: a band of LED cells (one per 100) with pale marks
+            // between them inside the scale line, a thin band outside it, a divider every 500 and caps at both ends;
+            // always lit. Before it, only the outer band lights up: amber from the yellow limit, red from the red limit
+            // (a cold engine: lower down); nothing inside the scale line changes
+            float steps = u_scale.z * 10.0, w = u_scale.w;
+            float redAt = min(u_led.y, w), zs = min(u_led.x, redAt);
+            float inRed = step(w, f) * step(f, 1.0);
+            vec3 RED = vec3(0.9, 0.07, 0.05), REDH = vec3(1.0, 0.45, 0.32), AMB = vec3(1.0, 0.55, 0.0), AMBH = vec3(1.0, 0.85, 0.35);
+            if (f >= w && f <= 1.0) {
+                float kc = f * steps, mc = floor(kc);
+                float edge = min(kc - mc, 1.0 - (kc - mc)) / steps * radians(u_scale.y) * r;   // px to the cell's side
+                float rin = R * 0.765, rout = R * 0.805;
+                float tr = clamp((r - rin) / (rout - rin), 0.0, 1.0);
+                vec3 cc = RED * (0.82 + 0.3 * tr);
+                cc = put(cc, REDH, cov(edge - 0.9) * cov(abs(r - R * 0.79) - R * 0.012));        // the pale marks
+                cc = mix(cc * 0.55, cc, clamp(edge - 0.6, 0.0, 1.0));
+                col = put(col, cc, cov(max(rin - r, r - rout)));
+                col = put(col, mix(RED, REDH, 0.4), cov(abs(r - R * 0.811) - 0.9));            // the cells' outline
+                col = put(col, RED * 0.7, cov(abs(r - rLine) - 1.2));                           // the scale line, red
+            }
+            if (f >= zs && f <= 1.0) {
+                float fc = (floor(f * steps) + 0.5) / steps;
+                vec3 lc = fc >= redAt ? RED : AMB, hi = fc >= redAt ? REDH : AMBH;
+                col = put(col, lc, cov(abs(r - R * 0.853) - R * 0.009));                       // the outer band
+                col = put(col, mix(lc, hi, 0.5), cov(abs(r - R * 0.872) - 0.8) + cov(abs(r - R * 0.836) - 0.6) * 0.6);
+                float k5 = f * u_scale.z * 2.0, e5 = abs(k5 - floor(k5 + 0.5)) / (u_scale.z * 2.0) * radians(u_scale.y) * r;
+                float r5 = f >= w ? R * 0.765 : R * 0.836;
+                col = put(col, mix(lc, hi, 0.6), cov(e5 - 1.0) * step(r5, r) * step(r, R * 0.872) * step(zs + 0.01, f));
+            }
+            float ca = (f - zs) * radians(u_scale.y) * r, cw = (f - w) * radians(u_scale.y) * r, cb = (f - 1.0) * radians(u_scale.y) * r;
+            if (zs < w - 0.001) col = put(col, zs < redAt ? AMB : RED, cov(abs(ca) - 2.2) * cov(abs(r - R * 0.856) - R * 0.03));
+            col = put(col, RED, cov(abs(cw) - 2.2) * cov(abs(r - R * 0.82) - R * 0.07));
+            col = put(col, RED, cov(abs(cb) - 2.2) * cov(abs(r - R * 0.81) - R * 0.075));
+            // the scale line and the marks (100 short inside the line, 500, 1000 across it), up to the red zone
+            float before = step(f, w);
+            col = put(col, u_ink, cov(abs(r - rLine) - 1.2) * inScale * before);
+            float k = f * steps, m = floor(k + 0.5);
+            float off = abs(k - m) / steps * radians(u_scale.y) * r;
+            float isK = step(mod(m + 0.5, 10.0), 1.0), isH = step(mod(m + 0.5, 5.0), 1.0);
+            float r0 = isK > 0.5 ? R * 0.76 : (isH > 0.5 ? R * 0.775 : R * 0.795), r1 = isK > 0.5 && m / steps < zs - 0.0005 ? R * 0.875 : rLine;
+            float wdt = isK > 0.5 ? 2.0 : (isH > 0.5 ? 1.3 : 0.85);
+            col = put(col, u_ink, cov(off - wdt) * step(r0, r) * step(r, r1) * inScale * step(m / steps, w - 0.0005));
+            // the numbers: wide, rounded and heavy, lit from the top left like a raised print, a soft shadow below
+            float rn = R * 0.641;
+            if (abs(r - rn) < 34.0) {
+                float kn = floor(f * u_scale.z + 0.5);
+                if (kn >= 0.0 && kn <= u_scale.z) {
+                    float a = radians(u_scale.x + kn / u_scale.z * u_scale.y);
+                    vec2 ctr = C + vec2(sin(a), -cos(a)) * rn;
+                    float gh = R * 0.138;
+                    vec2 q = (p - ctr) / gh + vec2(0.5);
+                    float sw = gh * 0.105;
+                    float gs = glyph(q - vec2(2.0, 3.0) / gh, kn) * gh;
+                    col *= 1.0 - 0.35 * clamp((sw + 2.5 - gs) / 3.0, 0.0, 1.0);
+                    float gd = glyph(q, kn) * gh;
+                                        float lit = clamp(0.5 + 0.5 * (gd - gs) / 3.0, 0.0, 1.0);   // the shadow sample doubles as the bevel
+                    vec3 ink = u_ink * 1.2 * (0.75 + 0.5 * lit) + vec3(0.25) * pow(lit, 3.0) * smoothstep(sw * 0.4, sw, gd);
+                    col = put(col, ink, cov(gd - sw));
+                }
+            }
+            // the readout box: dark, from the hub's ring out to the scale's edge, a soft lighter rim
+            vec2 bo = u_box0.xy;
+            float bd = max(max(bo.x - d.x, bo.y - d.y), max(u_box0.z - r, r - u_box0.w)) ;
+            col *= 1.0 - 0.35 * clamp(1.0 - (max(max(bo.x - d.x + 3.0, bo.y - d.y + 6.0), max(u_box0.z - length(d - vec2(3.0, 6.0)), length(d - vec2(3.0, 6.0)) - u_box0.w))) / 8.0, 0.0, 1.0) * step(0.0, bd);
+            col = put(col, vec3(0.085, 0.09, 0.095), cov(bd + 0.5));
+            col = put(col, mix(u_face, vec3(1.0), 0.45), cov(abs(bd + 1.0) - 0.9) * 0.5);
+            // the gear's corner brackets and the line under them
+            vec2 gq = abs(d - vec2(R * 0.552, R * 0.344)) - vec2(R * 0.13, R * 0.096);
+            float br = cov(max(gq.x, gq.y) > 0.0 ? abs(max(gq.x, gq.y)) - 1.1 : abs(max(gq.x, gq.y)) - 1.1) * step(-R * 0.045, min(gq.x, gq.y));
+            col = put(col, vec3(0.55), br * step(bd, -2.0));
+            col = put(col, vec3(0.3), cov(abs(d.y - R * 0.475) - 0.7) * step(bd, -10.0));
+        }
+    gl_FragColor = vec4(col, cov(r - R));
+}
+`;
+
+const RNEEDLE = `// The Rosso theme's rev counter, the moving part (GLSL ES 1.00, one effect layer over rdial, same square): the shift
+// lights (10 thin LEDs in the bezel's recess between 10.30 and 1.30, lit from both ends to the middle: u_shift.x lit,
+// amber, all red when u_shift.y, off while u_shift.z is 0 for the flash), the needle at u_rpm (tapered, its shadow on
+// the face) and the raised hub with a carbon centre. Straight alpha, see-through elsewhere. v_uv (0,0) is the top-left.
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+varying vec2 v_uv;
+uniform vec2 u_size;
+uniform vec3 u_dial;
+uniform vec4 u_scale;      // as rdial: start, sweep (the needle's angle)
+uniform float u_rpm;       // 0..1 of the scale
+uniform vec4 u_shift;      // lit count (0..10), all red (0/1), shown (0 while a flash is off), count
+uniform vec3 u_accent;     // the needle
+float cov(float d) { return clamp(0.5 - d, 0.0, 1.0); }
+vec4 over(vec4 dst, vec3 c, float k) {               // straight alpha: c at coverage k over dst
+    float a = k + dst.a * (1.0 - k);
+    return vec4((c * k + dst.rgb * dst.a * (1.0 - k)) / max(a, 1e-4), a);
+}
+void main() {
+    vec2 p = vec2(v_uv.x * u_size.x, v_uv.y * u_size.y);
+    vec2 C = u_dial.xy;
+    float R = u_dial.z;
+    vec2 d = p - C;
+    float r = length(d);
+    vec4 o = vec4(0.0);
+    if (r > R) { gl_FragColor = o; return; }
+    // the shift lights
+    float rsl = R * 0.936, thd = degrees(atan(d.x, -d.y));
+    if (u_shift.z > 0.5 && u_shift.x > 0.0 && abs(thd) < 47.0 && abs(r - rsl) < 14.0) {
+        float nl = u_shift.w, u = (thd + 45.0) / 90.0 * nl, il = floor(u);
+        if (il >= 0.0 && il < nl && min(il, nl - 1.0 - il) < u_shift.x * 0.5) {
+            vec2 lq = abs(vec2((u - il - 0.5) / nl * radians(90.0) * r, r - rsl)) - vec2(radians(90.0) * rsl / nl * 0.5 - 2.5, 3.2);
+            float dl = length(max(lq, 0.0)) + min(max(lq.x, lq.y), 0.0) - 1.0;
+            vec3 lc = u_shift.y > 0.5 ? vec3(1.0, 0.08, 0.05) : vec3(1.0, 0.62, 0.0);
+            o = over(o, lc, 0.45 * exp(-max(dl, 0.0) / 3.0));
+            o = over(o, mix(lc, vec3(1.0, 0.95, 0.85), 0.4 * cov(abs(r - rsl) - 1.0)), cov(dl + 0.3));
+        }
+    }
+    // the needle's shadow, the needle, the hub's shadow and the hub
+    vec2 n = d / max(r, 1e-3);
+    float topL = -n.y * 0.8 - n.x * 0.2;
+    float hr = R * 0.159;
+    float na = radians(u_scale.x + clamp(u_rpm, 0.0, 1.0) * u_scale.y);
+    vec2 nd = vec2(sin(na), -cos(na)), nn = vec2(-nd.y, nd.x);
+    float tip = R * 0.727;
+    vec2 ps = d - vec2(4.0, 7.0);
+    float ts = dot(ps, nd);
+    float ws = mix(R * 0.019, R * 0.008, clamp((ts - hr) / (tip - hr), 0.0, 1.0)) * clamp((tip - ts) / 10.0, 0.0, 1.0);
+    o = over(o, vec3(0.0), 0.3 * clamp(1.0 - (abs(dot(ps, nn)) - ws) / 6.0, 0.0, 1.0) * step(hr, ts) * step(ts, tip));
+    float t = dot(d, nd), sd = abs(dot(d, nn));
+    float wn = mix(R * 0.019, R * 0.008, clamp((t - hr) / (tip - hr), 0.0, 1.0)) * clamp((tip - t) / 10.0, 0.0, 1.0);
+    o = over(o, mix(u_accent, vec3(1.0, 0.55, 0.5), cov(sd - wn * 0.35) * 0.45), cov(sd - wn) * step(hr * 0.5, t) * step(t, tip));
+    o = over(o, vec3(0.0), 0.45 * clamp(1.0 - (length(d - vec2(3.0, 7.0)) - hr) / 9.0, 0.0, 1.0) * step(hr, r));
+    if (r < hr) {
+        float rc = hr * 0.77;
+        vec3 hub = vec3(0.47 + 0.18 * topL - 0.12 * (r - rc) / (hr - rc));
+        float wv = mod(floor((p.x + p.y) / 3.0) + floor((p.x - p.y) / 3.0), 2.0);
+        vec2 cl = fract((p + vec2(p.y, -p.x)) / 6.0) - 0.5;
+        vec3 carbon = vec3(0.1, 0.105, 0.11) + vec3(0.12) * wv * (0.6 + 0.4 * abs(cl.x)) + vec3(0.04) * topL;
+        hub = mix(hub, vec3(0.03), cov(abs(r - rc) - 1.2));
+        hub = mix(hub, carbon, cov(r - rc + 1.5));
+        hub = mix(hub, vec3(0.75), cov(abs(r - hr + 0.8) - 0.6) * clamp(topL, 0.0, 1.0));
+        o = over(o, hub, cov(r - hr));
+    }
+    gl_FragColor = o;
+}
+`;
+
+const RBARS = `// The Rosso theme's info panel graphics (GLSL ES 1.00, one effect layer over the right wing): up to 8 bars, each 4
+// slanted segments filled to its value (u_bar: x, y, w, 0..1, layer px; w 0 = none) in the colour u_barK.x (0 white, 1
+// blue cold, 2 amber, 3 red, 4 green), with a thin red mark under it from u_barK.y to u_barK.z (0..1) and a tick at
+// the half when u_barK.w is 1; the column divider (u_div), the page title's accent line in the face colour (u_line),
+// the car from above for the tyres page (u_car: centre x, y, on). Text is text widgets on top. See-through elsewhere.
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+varying vec2 v_uv;
+uniform vec2 u_size;
+uniform vec4 u_bar[8];
+uniform vec4 u_barK[8];
+uniform vec4 u_div;        // x, top, bottom, on
+uniform vec4 u_line;       // x, y, w, on
+uniform vec3 u_accent;
+uniform vec3 u_car;
+float cov(float d) { return clamp(0.5 - d, 0.0, 1.0); }
+vec4 over(vec4 dst, vec3 c, float k) {
+    float a = k + dst.a * (1.0 - k);
+    return vec4((c * k + dst.rgb * dst.a * (1.0 - k)) / max(a, 1e-4), a);
+}
+float rrect(vec2 p, vec2 c, vec2 hs, float rr) {
+    vec2 k = abs(p - c) - hs + rr;
+    return length(max(k, 0.0)) + min(max(k.x, k.y), 0.0) - rr;
+}
+void main() {
+    vec2 p = vec2(v_uv.x * u_size.x, v_uv.y * u_size.y);
+    vec4 o = vec4(0.0);
+    for (int i = 0; i < 8; i++) {
+        vec4 b = u_bar[i], k = u_barK[i];
+        if (b.z <= 0.0) continue;
+        float yy = p.y - b.y;
+        if (yy < -2.0 || yy > 16.0) continue;
+        float sw = b.z / 4.0, xs = p.x - b.x + (yy - 4.0) * 0.5;       // slanted 1:2
+        float s = floor(xs / sw), inS = xs - s * sw;
+        if (s >= 0.0 && s < 4.0) {
+            float a = cov(max(max(-inS, inS - (sw - 6.0)), max(-yy, yy - 8.0)));
+            float ff = clamp(b.w * 4.0 - s, 0.0, 1.0);
+            vec3 lit = k.x < 0.5 ? vec3(0.93, 0.95, 0.96) : k.x < 1.5 ? vec3(0.18, 0.55, 1.0) : k.x < 2.5 ? vec3(1.0, 0.63, 0.0) : k.x < 3.5 ? vec3(0.91, 0.14, 0.1) : vec3(0.24, 0.81, 0.43);
+            o = over(o, inS < ff * (sw - 6.0) ? lit : vec3(0.23, 0.26, 0.3), a);
+        }
+        float fx = (p.x - b.x) / b.z;
+        if (k.z > k.y) o = over(o, vec3(0.91, 0.14, 0.1), cov(abs(yy - 13.0) - 1.0) * step(k.y, fx) * step(fx, k.z));
+        if (k.w > 0.5) o = over(o, vec3(0.55, 0.6, 0.66), cov(abs(p.x - b.x - b.z * 0.5) - 0.7) * step(10.0, yy) * step(yy, 15.0));
+    }
+    if (u_div.w > 0.5) {
+        float g = clamp(1.0 - abs((p.y - (u_div.y + u_div.z) * 0.5) / ((u_div.z - u_div.y) * 0.5)), 0.0, 1.0);
+        o = over(o, vec3(1.0), 0.25 * g * cov(abs(p.x - u_div.x) - 0.75));
+    }
+    if (u_line.w > 0.5) o = over(o, u_accent, cov(abs(p.y - u_line.y) - 0.9) * step(u_line.x, p.x) * step(p.x, u_line.x + u_line.z));
+    if (u_car.z > 0.5) {
+        vec2 c = u_car.xy;
+        vec3 g = vec3(0.35, 0.39, 0.44);
+        o = over(o, g, cov(abs(rrect(p, c, vec2(34.0, 92.0), 26.0)) - 1.0));
+        o = over(o, g, cov(abs(rrect(p, c + vec2(0.0, -9.0), vec2(26.0, 35.0), 10.0)) - 1.0));
+        vec2 w = vec2(abs(p.x - c.x) - 40.0, abs(p.y - c.y) - 58.0);
+        o = over(o, g, cov(rrect(w, vec2(0.0), vec2(5.0, 18.0), 2.0)));
+    }
+    gl_FragColor = o;
+}
+`;
+
+module.exports = { shiftbar: SHIFTBAR, arc: ARC, revbar: REVBAR, lights: LIGHTS, fill: FILL, box: BOX, grid: GRID, segbar: SEGBAR, mdash: MDASH, mtach: MTACH, sdash: SDASH, boxes: BOXES, atext: ATEXT, meter: METER, gmeter: GMETER, revarc: REVARC, tiles: TILES, ribbon: RIBBON, deco: DECO, mview: MVIEW, vdash: VDASH, rwing: RWING, rdial: RDIAL, rneedle: RNEEDLE, rbars: RBARS };

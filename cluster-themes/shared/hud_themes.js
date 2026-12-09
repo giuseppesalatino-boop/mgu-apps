@@ -76,6 +76,17 @@ const THEMES = {
         ink: [12, 12, 14, 255], accent: [226, 36, 44, 255], well: [0, 0, 0, 255], redTrack: [90, 16, 20, 255],
         chrome: [182, 188, 198, 255], grey: [160, 166, 176, 255], grey2: [104, 110, 122, 255], faint: [96, 104, 118, 255],
     },
+    // Rosso (layout rosso.json): one big rev counter (its face colour is the rFace setting) between two graphite wings,
+    // the Waze map in the left one, the info panel in the right one. Extra roles: amber (low fuel, low tyre), faint.
+    rosso: {
+        name: 'Rosso',
+        fg: [238, 241, 244, 255], dim: [139, 149, 161, 255], track: [59, 66, 76, 255], arc: [242, 41, 31, 255],
+        glow: 0, stripe: false,
+        bar: { low: [255, 160, 0], mid: [255, 160, 0], high: [242, 20, 13], midAt: 'shift' },
+        rev: { from: [242, 41, 31], to: [242, 41, 31] },
+        bg: [0, 0, 0, 255], panel: [0, 0, 0, 255], line: [139, 149, 161, 255], head: [226, 228, 232, 255],
+        ink: [12, 12, 14, 255], accent: [242, 41, 31, 255], well: [0, 0, 0, 255], amber: [255, 160, 0, 255], faint: [92, 100, 112, 255],
+    },
     // Vector (layout vector.json, design/gen_vector.py): black with grey bracket lines, white numbers, coloured rings.
     vector: {
         name: 'Vector',
