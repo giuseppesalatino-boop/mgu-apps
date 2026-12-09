@@ -76,7 +76,6 @@ Da sapere:
 
 - Finché `cockpit-fullview` è installato, un aggiornamento di `cluster-render` o `waze-on-cluster` dallo Store si installa, ma i servizi continuano a usare la copia di Cockpit+ finché Cockpit+ non la aggiorna. Se un aggiornamento dello Store ti serve subito, rimuovi `cockpit-fullview`: Cockpit+ resta, senza FullView.
 - L'app Maps on cluster può segnalare la patch di CarPlay come **"Update needed"** (aggiornamento necessario), perché non conosce la risoluzione 1632x720. Non serve fare niente; se premi **Patch**, la patch viene rifatta uguale.
-- Driving Assistant usa anch'esso `cluster-render`: con la versione FullView va provato sull'auto.
 
 ### Codice sorgente dei programmi FullView
 
@@ -155,7 +154,6 @@ Good to know:
 
 - While `cockpit-fullview` is installed, a Store update of `cluster-render` or `waze-on-cluster` installs, but the services keep running Cockpit+'s copy until Cockpit+ updates it. If you need a Store update right away, remove `cockpit-fullview`: Cockpit+ stays, without FullView.
 - The Maps on cluster app may show the CarPlay patch as **"Update needed"**, because it doesn't know the 1632x720 size. Nothing needs doing. If you press **Patch**, it applies the same patch again.
-- Driving Assistant also uses `cluster-render`: try it on the car with the FullView build.
 
 ### Source code of the FullView programs
 
