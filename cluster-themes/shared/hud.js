@@ -98,7 +98,8 @@
  *             emptyX, emptyY], "strip" [left end x, y, h, slant], "topEnd" x; the middle is black, and the map
  *             window is cut see-through while "holeWhen" is on ("hole", "holeInset", "holeRadius" as fill)
  *   rwing     effect layer; the Rosso theme's backdrop (shaders.js rwing): graphite hex relief, the two wings ("wing": the
- *             left one's outline, target px, at most 40 points of a smooth closed curve; the right one is its mirror
+ *             left one's two super-ellipse corners [top cx, cy, rx, ry, bottom cx, rx, ry, n, top n], target px, no
+ *             outline loop: a per-pixel loop over this whole layer rebooted the KOMBI; the right one is its mirror
  *             about "dial"[0]) with a thin brushed metal rim, the dial's shadow ("dial" [x, y, r]); the map window as
  *             fill ("hole", "holeWhen", "holeInset") inside the wing it covers, inset "holeR" px, with a soft inner
  *             shadow; BMW's lamps "dark" (up to 3 rects, black), its message bay "keep" (up to 2) and speed-limit sign
@@ -2196,15 +2197,13 @@ class HudApp {
         } else if (w.type === 'gridlabels') this._paintGridLabels(x);
         else if (w.type === 'icon') this._blit(x, null, paintIcon(w.icon, w.w, w.h, color(t, w.color || 'fg')));
         else if (w.type === 'rwing') {
-            const pts = [];
-            (w.wing || []).slice(0, 40).forEach((q) => pts.push(q[0] - w.x, q[1] - w.y));
-            const n = pts.length / 2;
-            while (pts.length < 80) pts.push(0);
+            const g = w.wing;   // [top cx, cy, rx, ry, bottom cx, rx, ry, exponent, top exponent], target px
             const rects = (a, k) => { const o = []; for (let i = 0; i < k; i++) { const r = (a || [])[i]; o.push.apply(o, r ? [r[0] - w.x, r[1] - w.y, r[2], r[3]] : [0, 0, 0, 0]); } return o; };
             c.uniform(ref, 'u_size', [w.w, w.h]);
             c.uniform(ref, 'u_dial', [w.dial[0] - w.x, w.dial[1] - w.y, w.dial[2]]);
-            c.uniform(ref, 'u_wing', pts, { type: 'vec2' });
-            c.uniform(ref, 'u_n', [n]);
+            c.uniform(ref, 'u_wingT', [g[0] - w.x, g[1] - w.y, g[2], g[3]]);
+            c.uniform(ref, 'u_wingB', [g[4] - w.x, g[5], g[6], g[7]]);
+            c.uniform(ref, 'u_wingN', [g[8]]);
             c.uniform(ref, 'u_hole', this._hole(w));
             c.uniform(ref, 'u_holeR', [isNum(w.holeR) ? w.holeR : 10]);
             c.uniform(ref, 'u_keep', rects(w.keep, 2), { type: 'vec4' });

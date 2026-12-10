@@ -2,6 +2,10 @@
 
 Newest first. Dates are when the build was pushed.
 
+## Dec 10 2026
+
+- **Cluster Themes 0.20.1:** Rosso made the KOMBI restart over and over as soon as it was switched on. Its backdrop walked the 40 points of each wing's outline for every pixel of a 1920x625 layer, three times (about 144 million steps a frame: the shader tool's loop load 17925, twice that of the Dyno tiles that once dropped the cluster). The wings are now two super-ellipse corners fitted to the same outline (within 5 px), with no loop: loop load 1483. Same look on the bench. Not yet tested on a car.
+
 ## Dec 9 2026
 
 - **Cluster Themes 0.20.0:** the app is redesigned around one theme, **Rosso**: a big central rev counter (yellow, white, red or black face; diesel 0-6 or petrol 0-8; red zone and cold-engine zones from the oil temperature; 10 shift lights in the bezel, amber, red, then flashing), the Waze map in the left wing (BMW's speed-limit sign shows through it), and in the right wing water, gearbox oil, boost and fuel, plus a page that the **BC button** on the left stalk steps through: torque and power, tyres, media and phone, consumption. The other themes, the holiday lights and the HUD Widgets app are gone; BMW's own cluster and the three calibration themes (grid, map, warning lights) stay. Not yet tested on a car.

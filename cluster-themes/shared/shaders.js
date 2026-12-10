@@ -1758,8 +1758,8 @@ void main() {
 `;
 
 const RWING = `// The Rosso theme's backdrop (GLSL ES 1.00, one cluster-render effect layer over the panel): graphite with a fine hex
-// relief, two side panels ("wings": the left one's outline u_wing, layer px, a smooth closed curve; the right one is its
-// mirror about the dial's centre x) with a thin brushed metal rim lit like the dial's bezel, the dial's soft shadow.
+// relief, two side panels ("wings": the left one two super-ellipse corners u_wingT / u_wingB, layer px, no loop: a
+// 40-point outline walked per pixel rebooted the KOMBI; the right one is its mirror about the dial's centre x) with a thin brushed metal rim lit like the dial's bezel, the dial's soft shadow.
 // The map window (u_hole, inside the wing u_hole covers, inset u_holeR) is see-through with a soft inner shadow, so the
 // map looks set into the rim. BMW's lamps (u_dark) are painted black; its message bay and speed-limit sign (u_keep,
 // u_keepC) stay see-through. The dial itself is the rdial / rneedle layers above. v_uv (0,0) is the top-left.
@@ -1771,8 +1771,9 @@ precision mediump float;
 varying vec2 v_uv;
 uniform vec2 u_size;
 uniform vec3 u_dial;       // the dial's centre x, y and radius, layer px
-uniform vec2 u_wing[40];
-uniform float u_n;
+uniform vec4 u_wingT;      // top-left corner: centre x, y, radii x, y
+uniform vec4 u_wingB;      // bottom-left corner: centre x, radii x, y, exponent (top exponent in u_wingN)
+uniform float u_wingN;
 uniform vec4 u_hole;       // the map window x, y, w, h (w 0 = closed)
 uniform float u_holeR;     // the window's inset from the wing's edge
 uniform vec4 u_keep[2];    // see-through rects x, y, w, h
@@ -1785,22 +1786,13 @@ float sdBox(vec2 p, vec4 r, float rad) {
     vec2 q = abs(p - (r.xy + hs)) - (hs - vec2(rad));
     return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - rad;
 }
-float wing(vec2 p) {
-    vec2 v0 = u_wing[0];
-    float d = dot(p - v0, p - v0), s = 1.0;
-    vec2 prev = u_wing[0];
-    for (int i = 1; i < 41; i++) {
-        if (float(i) > u_n) break;
-        vec2 vi = i < 40 ? u_wing[i] : v0;
-        if (float(i) == u_n) vi = v0;
-        vec2 e = prev - vi, w = p - vi;
-        vec2 b = w - e * clamp(dot(w, e) / dot(e, e), 0.0, 1.0);
-        d = min(d, dot(b, b));
-        bvec3 c = bvec3(p.y >= vi.y, p.y < prev.y, e.x * w.y > e.y * w.x);
-        if (all(c) || all(not(c))) s = -s;
-        prev = vi;
-    }
-    return s * sqrt(d);
+// the wing's implicit function: 0 on the edge, < 0 inside (not a distance: main divides by its gradient)
+float wingF(vec2 p) {
+    vec2 q; float n;
+    if (p.y < u_wingT.y) { q = max(vec2(u_wingT.x - p.x, u_wingT.y - p.y), 0.0) / u_wingT.zw; n = u_wingN; }
+    else { q = max(vec2(u_wingB.x - p.x, p.y - u_wingT.y), 0.0) / u_wingB.yz; n = u_wingB.w; }
+    q = max(q, vec2(1e-4));
+    return pow(pow(q.x, n) + pow(q.y, n), 1.0 / n) - 1.0;
 }
 float hexLight(vec2 p) {
     vec2 s = vec2(1.0, 1.7320508);
@@ -1825,12 +1817,14 @@ void main() {
 
     // the wings: a smooth dark panel a level behind the dial, a thin bright rim, lit from the top
     vec2 pm = vec2(p.x < C.x ? p.x : 2.0 * C.x - p.x, p.y);
-    float wd = wing(pm);
+    float f0 = wingF(pm);
+    vec2 gf = vec2(wingF(pm + vec2(1.0, 0.0)) - f0, wingF(pm + vec2(0.0, 1.0)) - f0);
+    float wd = f0 / max(length(gf), 1e-5);                         // about the distance to the edge, px
     float inW = cov(wd);
     // a soft raised frame: a rounded rim 16 px wide, its slope lit from the top left, soft shadows in and out
     float sx = p.x < C.x ? 1.0 : -1.0;
-    vec2 gw = vec2((wing(pm + vec2(1.0, 0.0)) - wd) * sx, wing(pm + vec2(0.0, 1.0)) - wd);
-    gw = gw / max(length(gw), 1e-3);                               // points out of the wing
+    vec2 gw = vec2(gf.x * sx, gf.y);
+    gw = gw / max(length(gw), 1e-6);                               // points out of the wing
     // the rim: the same thin brushed metal lip as the dial's bezel, lit by the edge's direction with two soft highlights
     float bw = 9.0, tb = clamp(-wd / bw, 0.0, 1.0);                // 0 at the edge, 1 at the lip's inner foot
     float thw = atan(gw.x, -gw.y);

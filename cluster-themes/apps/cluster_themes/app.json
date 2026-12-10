@@ -2,7 +2,7 @@
   "id": "cluster_themes",
   "title": "Cluster Themes",
   "description": "Redraws the instrument cluster in the Rosso theme: a big central rev counter (4 face colours, diesel / petrol scale, shift lights, oil-temperature red zone), the Waze map in the left wing and water, gearbox oil, boost and fuel plus BC-button pages (torque and power, tyres, media, consumption) in the right one; with calibration themes",
-  "version": "0.20.0",
+  "version": "0.20.1",
   "vendor": "custom",
   "loggingId": "OAC1",
   "autostart": true,
