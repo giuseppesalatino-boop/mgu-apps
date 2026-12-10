@@ -1,8 +1,9 @@
 'use strict';
 /**
  * page.js - the app's own centre-screen page (both apps), in place of BMW's plain settings list.
- * Look: design/settings-mock-v2.png (approved Nov 7 2026): near-black with a soft blue glow, a rail of
- * tabs on the left (icon, name, current value), glass cards, BMW blue for what is on.
+ * Look: the kit's M Tricolour theme, as the other apps (Dec 10 2026; was BMW blue, design/settings-mock-v2.png):
+ * near-black blue, a rail of tabs on the left (icon, name, current value), glass cards with a thin light top line,
+ * M red for what is on, M light blue for values, the tricolour stripes (light blue, dark blue, red) on section labels.
  *
  * Drawn on the kit's canvas screen (kit/runtime/display.js): on the Store's renderer it fills the screen at
  * up to 60 fps and every tap or controller press lands on a target (cv.target); without the renderer the
@@ -19,6 +20,7 @@
  * cluster-render themes live). Plain Node 8 (the car's 8.16.2).
  */
 const G = require('./kit/gauges');
+const { t } = require('./kit/i18n');
 const themes = require('./kit/themes');
 const previews = require('./previews');
 const sensors = require('./sensors');
@@ -28,9 +30,13 @@ const tz = require('./tz');
 
 const W = 1600, H = 520;
 const A = G.withAlpha;
+// the kit's M Tricolour (kit/runtime/themes.js): "blue" keeps its name in the code but is M red (what is on),
+// blueHi the M light blue (values), blueDeep the M dark red
+const M = themes.THEMES.m_tricolour;
 const C = {
-    bg: '#05070a', glow: '#0d1a2e', text: '#eef2f8', dim: '#8a96a8', label: '#6f7b8f', line: '#ffffff12',
-    blue: '#2b7fff', blueHi: '#5aa2ff', blueDeep: '#1c69d4', live: '#7fd3a0', off: '#c3cad6',
+    bg: M.bg, glow: '#101827', text: M.text, dim: M.dim, label: '#7d8899', line: '#ffffff14',
+    blue: M.crit, blueHi: M.accent2, blueDeep: M.bar, live: '#7fd3a0', off: '#c3cad6',
+    stripes: M.stripes,
 };
 const RAIL = { x: 16, y: 54, w: 252, h: 66, gap: 8 };
 const RAIL7 = { x: 16, y: 54, w: 252, h: 58, gap: 6 };     // seven tabs or more: a little shorter, so they fit
@@ -52,8 +58,6 @@ const TAB = {
     settings: { name: 'Settings', icon: 'cog' },
 };
 
-// the kit's own chrome (header, bar, Settings sheet) in BMW blue, to match the page
-Object.assign(themes.THEMES.m_tricolour, { sel: C.blue, selText: '#ffffff', accent2: C.blueHi, bg: C.bg });
 
 class Page {
     constructor(ctx, hud, cfg) {
@@ -105,6 +109,7 @@ class Page {
         if (s.type === 'number' && WARN_KEYS.indexOf(k) >= 0) return warnText(k, v, sensors.imperial((x) => this.get(x), k === 'warnBoost' ? 'pressure' : 'temp'));
         if (k === 'timeZone') return tzText(v);
         if (k === 'tankLitres') return fmtInt(v) + ' L';
+        if (s.type === 'number' && s.unit && s.unit !== 'rpm') return fmtInt(v) + ' ' + s.unit;      // Nm, kW (sport display full scale)
         if (s.type === 'number') return k === 'shiftBefore' ? (v ? fmtInt(v) + ' rpm before' : 'At the redline') : fmtInt(v) + ' rpm';
         return this.optLabel(k, v);
     }
@@ -183,18 +188,18 @@ class Page {
         if (!hud.playDemo) return;
         const playing = hud.demoPlaying(), why = playing ? null : hud.demoBlocked();
         const text = playing ? 'Stop demo' : 'Play demo', h = 36, y = 44;
-        const w = cv.textWidth(text, 16, { font: 'bold', literal: true }) + 62, x = CR - w;
+        const w = cv.textWidth(text, 16, { font: 'bold' }) + 62, x = CR - w;
         cv.roundRect(x, y, w, h, h / 2, playing ? '#ffffff14' : why ? '#ffffff12' : C.blue);
         if (playing) cv.strokeRoundRect(x, y, w, h, h / 2, 1, A(C.blueHi, 0.6));
         const ic = why ? C.dim : '#ffffff', ix = x + 22, iy = y + h / 2;
         if (playing) cv.fillRect(ix - 6, iy - 6, 12, 12, ic);
         else cv.quad([[ix - 5, iy - 8], [ix + 8, iy], [ix + 8, iy], [ix - 5, iy + 8]], ic);
-        cv.text(text, x + 36 + (w - 36) / 2 - 10, y + 24, 16, why ? C.dim : '#ffffff', { align: 'center', font: 'bold', literal: true });
+        cv.text(text, x + 36 + (w - 36) / 2 - 10, y + 24, 16, why ? C.dim : '#ffffff', { align: 'center', font: 'bold' });
         const what = this.cfg.what === 'cluster' ? 'cluster' : 'HUD';
         const info = playing ? 'Playing on the ' + what + ' · ' + Math.ceil(hud.demoLeft() / 1000) + ' s'
             : why === 'moving' ? 'Stop the car to play the demo' : why === 'off' ? 'Pick a ' + (what === 'HUD' ? 'layout' : 'theme') + ' to play the demo'
                 : why ? 'The ' + what + ' is not drawing yet' : '';
-        if (info) cv.text(info, x - 16, y + 24, 15, playing ? C.blueHi : C.dim, { align: 'right', literal: true });
+        if (info) cv.text(info, x - 16, y + 24, 15, playing ? C.blueHi : C.dim, { align: 'right' });
         if (!why) cv.target(x, y, w, h, () => { if (hud.demoPlaying()) hud.stopDemo(); else hud.playDemo(); this.kick(); }, 'demo:play', h / 2);
     }
 
@@ -209,8 +214,8 @@ class Page {
                 cv.roundRect(x, y + 12, 4, h - 24, 2, C.blue);
             }
             icon(cv, (TAB[id] || {}).icon, x + 34, y + h / 2, sel ? C.text : C.dim);
-            cv.text(this.tabName(id), x + 64, y + 30 - dy, 21, sel ? '#ffffff' : C.text, { font: 'bold', literal: true });
-            cv.text(this.tabValue(id), x + 64, y + 53 - dy * 1.5, 15, sel ? A(C.blueHi, 0.95) : C.dim, { literal: true });
+            cv.text(this.tabName(id), x + 64, y + 30 - dy, 21, sel ? '#ffffff' : C.text, { font: 'bold' });
+            cv.text(this.tabValue(id), x + 64, y + 53 - dy * 1.5, 15, sel ? A(C.blueHi, 0.95) : C.dim, {});
             cv.target(x, y, w, h, () => { this.tab = id; this.picker = null; this.kick(); }, 'tab:' + id, 12);
         });
     }
@@ -245,8 +250,8 @@ class Page {
         this.picture(cv, shown, 'big', px, py, pw, ph);
         // right: name, tag line, the drive modes side by side
         const rx = px + pw + 28, rw = CR - rx;
-        cv.text(this.layoutName(shown), rx, py + 32, 34, '#ffffff', { font: 'bold', literal: true });
-        cv.text(this.yieldNote() || this.tag(shown), rx, py + 58, 17, this.yieldNote() ? '#e0a340' : C.dim, { literal: true });
+        cv.text(this.layoutName(shown), rx, py + 32, 34, '#ffffff', { font: 'bold' });
+        cv.text(this.yieldNote() || this.tag(shown), rx, py + 58, 17, this.yieldNote() ? '#e0a340' : C.dim, {});
         const y = this.toggleRow(cv, rx, py + 72, rw, 'Change with the drive mode', 'byMode', 46);
         if (this.get('byMode') === true) {
             // five cells on a plug-in hybrid: narrower, the one the car is in lit instead of "· now"
@@ -261,8 +266,8 @@ class Page {
             glass(cv, x, yy, gw, gh, sel);
             const ih = Math.min(gh - 34, (gw - 16) * 0.375), iw = ih / 0.375;
             this.picture(cv, v, 'small', x + (gw - iw) / 2, yy + 8, iw, ih);
-            cv.text(this.layoutName(v), x + 12, yy + gh - 10, 16, '#ffffff', { font: 'bold', literal: true });
-            cv.text(this.tag(v), x + gw - 12, yy + gh - 10, 13, C.dim, { align: 'right', literal: true });
+            cv.text(this.layoutName(v), x + 12, yy + gh - 10, 16, '#ffffff', { font: 'bold' });
+            cv.text(this.tag(v), x + gw - 12, yy + gh - 10, 13, C.dim, { align: 'right' });
             cv.target(x, yy, gw, gh, () => this.chooseLayout(this.lookKey(), v), 'look:' + v, 16);
         });
     }
@@ -271,11 +276,11 @@ class Page {
     modeCell(cv, x, y, w, name, key, lit) {
         const h = 52;
         glass(cv, x, y, w, h, !!lit);
-        cv.text(name, x + 14, y + 20, 14, C.dim, { literal: true });
+        cv.text(name, x + 14, y + 20, 14, C.dim, {});
         // cut to the cell (a narrow one on a plug-in hybrid), leaving room for the chevron
         let v = this.layoutName(this.get(key));
-        if (cv.textWidth) while (v.length > 3 && cv.textWidth(v, 18, { font: 'bold', literal: true }) > w - 40) v = v.slice(0, -2) + '…';
-        cv.text(v, x + 14, y + 42, 18, C.blueHi, { font: 'bold', literal: true });
+        if (cv.textWidth) while (v.length > 3 && cv.textWidth(v, 18, { font: 'bold' }) > w - 40) v = v.slice(0, -2) + '…';
+        cv.text(v, x + 14, y + 42, 18, C.blueHi, { font: 'bold' });
         chevron(cv, x + w - 18, y + h / 2, C.dim);
         cv.target(x, y, w, h, () => { this.picker = { key, title: name, fmt: (v) => this.layoutName(v) }; this.kick(); }, 'set:' + key, 14);
     }
@@ -292,12 +297,12 @@ class Page {
             const ih = Math.min(ch - 82, (cw - 20) * 0.624), iw = ih / 0.624;
             this.picture(cv, v, 'big', x + (cw - iw) / 2, y + 10, iw, ih);
             const ty = y + 10 + ih + 22;
-            cv.text(v === 'off' ? 'Off' : this.layoutName(v), x + 12, ty, 17, '#ffffff', { font: 'bold', literal: true });
-            cv.text(this.tag(v), x + cw - 12, ty, 12, C.dim, { align: 'right', literal: true });
+            cv.text(v === 'off' ? 'Off' : this.layoutName(v), x + 12, ty, 17, '#ffffff', { font: 'bold' });
+            cv.text(this.tag(v), x + cw - 12, ty, 12, C.dim, { align: 'right' });
             if (v === 'off') {
                 // the off switch: BMW's own HUD in every drive mode
                 cv.target(x, y, cw, ch, () => { this.set('byMode', false); this.chooseLayout('hudLayout', 'off'); }, 'look:off', 16);
-                cv.text(sel ? 'HUD is off' : 'Tap to turn the HUD off', x + 12, ty + 30, 14, sel ? C.blueHi : C.dim, { literal: true });
+                cv.text(sel ? 'HUD is off' : 'Tap to turn the HUD off', x + 12, ty + 30, 14, sel ? C.blueHi : C.dim, {});
                 return;
             }
             cv.target(x, y, cw, ih + 20, () => this.chooseLayout(this.lookKey(), v), 'look:' + v, 16);
@@ -321,7 +326,7 @@ class Page {
         cv.roundRect(x, y, w, h, 10, '#000000');
         const p = name !== 'off' && previews.get(name, size);
         if (p) cv.image(p.id, x, y, w, h);
-        else cv.text(name === 'off' ? "BMW's own " + this.cfg.what : this.layoutName(name), x + w / 2, y + h / 2 + 7, 18, C.dim, { align: 'center', literal: true });
+        else cv.text(name === 'off' ? "BMW's own " + this.cfg.what : this.layoutName(name), x + w / 2, y + h / 2 + 7, 18, C.dim, { align: 'center' });
         cv.strokeRoundRect(x, y, w, h, 10, 1, '#ffffff10');
     }
 
@@ -351,7 +356,7 @@ class Page {
         label(cv, CX, 70, this.layoutName(lay) + ' · readout slots');
         let cx = CX;
         this.slotLayouts().forEach((v) => { cx += chip(cv, cx, 82, this.layoutName(v), v === lay, () => { this.slotLayout = v; this.kick(); }, 'slots:' + v) + 8; });
-        const rw = cv.textWidth('Reset slots', 16, { font: 'bold', literal: true }) + 30;
+        const rw = cv.textWidth('Reset slots', 16, { font: 'bold' }) + 30;
         chip(cv, CX + 700 - rw, 82, 'Reset slots', false, () => { slots.forEach((x) => this.hud.setSlot(lay, x.id, null)); this.kick(); }, 'slots:reset');
         // the slots
         // more than 8 slots (Dyno's 13): two columns of compact rows, the name and value only
@@ -362,15 +367,15 @@ class Page {
             const sel = sl.id === this.slot, sn = this.hud.slotSensor(lay, sl.id, slots);
             glass(cv, x, y, sw, rh, sel);
             cv.circle(x + 26, y + rh / 2, 14, sel ? C.blue : A(C.blue, 0.75));
-            cv.text(String(i + 1), x + 26, y + rh / 2 + 6, 15, '#ffffff', { align: 'center', font: 'bold', literal: true });
+            cv.text(String(i + 1), x + 26, y + rh / 2 + 6, 15, '#ffffff', { align: 'center', font: 'bold' });
             if (two) {
-                cv.text(sn ? sn.head : '--', x + 50, y + rh / 2 - 1, 17, '#ffffff', { font: 'bold', literal: true });
-                cv.text(sl.where || '', x + 50, y + rh / 2 + 16, 13, C.dim, { literal: true });
-                cv.text(this.sensorText(sn), x + sw - 32, y + rh / 2 + 6, 17, C.live, { align: 'right', font: 'bold', literal: true });
+                cv.text(sn ? sn.head : '--', x + 50, y + rh / 2 - 1, 17, '#ffffff', { font: 'bold' });
+                cv.text(sl.where || '', x + 50, y + rh / 2 + 16, 13, C.dim, {});
+                cv.text(this.sensorText(sn), x + sw - 32, y + rh / 2 + 6, 17, C.live, { align: 'right', font: 'bold' });
             } else {
-                cv.text(sn ? sn.name : '--', x + 60, y + rh / 2 - 1, 19, '#ffffff', { font: 'bold', literal: true });
-                cv.text(sl.where || '', x + 60, y + rh / 2 + 18, 14, C.dim, { literal: true });
-                cv.text(this.sensorText(sn), x + sw - 40, y + rh / 2 + 7, 20, C.live, { align: 'right', font: 'bold', literal: true });
+                cv.text(sn ? sn.name : '--', x + 60, y + rh / 2 - 1, 19, '#ffffff', { font: 'bold' });
+                cv.text(sl.where || '', x + 60, y + rh / 2 + 18, 14, C.dim, {});
+                cv.text(this.sensorText(sn), x + sw - 40, y + rh / 2 + 7, 20, C.live, { align: 'right', font: 'bold' });
             }
             chevron(cv, x + sw - 18, y + rh / 2, C.dim);
             cv.target(x, y, sw, rh, () => { this.slot = sl.id; if (sn) this.cat = sn.cat; this.kick(); }, 'slot:' + sl.id, 14);
@@ -388,8 +393,8 @@ class Page {
             const y = py + 94 + i * lh, sel = cur && cur.id === sn.id;
             if (sel) cv.roundRect(px + 10, y, pw - 20, lh - 4, 10, A(C.blue, 0.35));
             else if (i) cv.fillRect(px + 20, y - 2, pw - 40, 1, C.line);
-            cv.text(sn.name, px + 24, y + lh / 2 + 4, 18, sel ? '#ffffff' : C.text, { font: sel ? 'bold' : 'label', literal: true });
-            cv.text(this.sensorText(sn), px + pw - 24, y + lh / 2 + 4, 17, sel ? '#ffffff' : C.dim, { align: 'right', literal: true });
+            cv.text(sn.name, px + 24, y + lh / 2 + 4, 18, sel ? '#ffffff' : C.text, { font: sel ? 'bold' : 'label' });
+            cv.text(this.sensorText(sn), px + pw - 24, y + lh / 2 + 4, 17, sel ? '#ffffff' : C.dim, { align: 'right' });
             cv.target(px + 10, y, pw - 20, lh - 4, () => { this.hud.setSlot(lay, this.slot, sn.id); this.kick(); }, 'sensor:' + sn.id, 10);
         });
     }
@@ -409,7 +414,7 @@ class Page {
             cv.clip(bx, by, bw, bh);
             cv.image(pic.id, bx + (cx * (1 - s) + p.x) * k, by + (cy * (1 - s) + p.y) * k, 800 * k * s, 480 * k * s);
             cv.noclip();
-        } else cv.text(shown === 'off' ? "BMW's own HUD" : 'no picture', bx + bw / 2, by + bh / 2 + 7, 18, C.dim, { align: 'center', literal: true });
+        } else cv.text(shown === 'off' ? "BMW's own HUD" : 'no picture', bx + bw / 2, by + bh / 2 + 7, 18, C.dim, { align: 'center' });
         const v = visible.HUD_WINDOW;
         dashed(cv, bx + v.x * k, by + v.y * k, v.w * k, v.h * k, A(C.blueHi, 0.9));
         cv.strokeRoundRect(bx, by, bw, bh, 10, 1, '#ffffff14');
@@ -427,7 +432,7 @@ class Page {
         padBtn(cv, mx, my + 2 * (pad + gap), pad, 'down', step(0, 10), 'move:down');
         const sy = my + 3 * (pad + gap) + 16, w = CR - rx;
         this.stepRow(cv, rx, sy, w, 'Size', 'hudScale', (val) => val + ' %');
-        cv.text('x ' + p.x + '  y ' + p.y, rx, sy + 92, 16, C.dim, { literal: true });
+        cv.text('x ' + p.x + '  y ' + p.y, rx, sy + 92, 16, C.dim, {});
         note(cv, rx, sy + 122, ['The dashed frame is the part of the HUD you can see.', 'Every tap moves the real HUD right away.']);
     }
 
@@ -440,13 +445,13 @@ class Page {
         // live state from waze.js: the map showing, waiting, the Waze app busy, Waze on Cluster missing
         const info = this.hud.waze ? this.hud.waze.info() : { text: 'Not available in this app', up: false, ok: false };
         let text = info.text;
-        if (this.get('mapInTheme') && !this.hud.mapLayout && this.hud.activeName !== 'off') text = 'This theme has no map version (GT3, Sport, M, M view and Vector do)';
+        if (this.get('mapInTheme') && !this.hud.mapLayout && this.hud.activeName !== 'off') text = 'This theme has no map window (Rosso has one)';
         glass(cv, CX, y, w, 46, false);
         cv.circle(CX + 26, y + 23, 7, info.up ? C.live : info.ok ? C.dim : '#e0a340');
-        cv.text(text, CX + 46, y + 30, 18, info.up ? C.live : C.text, { literal: true });
+        cv.text(text, CX + 46, y + 30, 18, info.up ? C.live : C.text, {});
         y += 54;
         note(cv, CX, y + 26, [
-            'On: GT3, Sport, M, M view and Vector open a window in the middle and Waze\'s map shows in it,',
+            'On: Rosso opens a window in its left wing and Waze\'s map shows in it,',
             'above BMW\'s own map view, so nothing shows twice. When the map goes away the theme fills back in.',
             'Needs robertnisipeanu\'s Waze on Cluster 0.14.5 or newer with cluster-render 0.8.2 or newer.',
             'Turning this off gives Waze its usual place back.',
@@ -467,7 +472,7 @@ class Page {
         list.forEach((m, i) => {
             const x = CX + (i % 2) * (cw + 12), y = 162 + Math.floor(i / 2) * (rh + 6), sel = m === model;
             glass(cv, x, y, cw, rh, sel);
-            cv.text(m, x + 18, y + rh / 2 + 7, 19, sel ? '#ffffff' : C.text, { font: sel ? 'bold' : 'label', literal: true });
+            cv.text(m, x + 18, y + rh / 2 + 7, 19, sel ? '#ffffff' : C.text, { font: sel ? 'bold' : 'label' });
             if (sel) check(cv, x + cw - 30, y + rh / 2, '#ffffff');
             cv.target(x, y, cw, rh, () => this.set('badge', m), 'badge:' + m, 14);
         });
@@ -476,13 +481,13 @@ class Page {
         label(cv, rx, 70, 'On the cluster');
         cv.card(rx, 82, rw, 110, 16, [[0, '#000000'], [1, '#05070a']]);
         cv.strokeRoundRect(rx, 82, rw, 110, 16, 1, C.line);
-        cv.text(shown || 'No badge', rx + rw / 2, 148, shown ? 34 : 22, shown ? '#ffffff' : C.dim, { align: 'center', font: 'bold', literal: true });
+        cv.text(shown || 'No badge', rx + rw / 2, 148, shown ? 34 : 22, shown ? '#ffffff' : C.dim, { align: 'center', font: 'bold' });
         let y = 204;
         y = this.toggleRow(cv, rx, y, rw, 'BMW lettering', 'badgeBMW');
         glass(cv, rx, y, rw, 56, model === 'none');
-        cv.text('No badge', rx + 18, y + 35, 19, C.text, { literal: true });
+        cv.text('No badge', rx + 18, y + 35, 19, C.text, {});
         cv.target(rx, y, rw, 56, () => this.set('badge', 'none'), 'badge:none', 14);
-        note(cv, rx, y + 92, ['Drawn as text in the theme\'s own font.', 'GT3: top left. Sport and M: bottom centre.']);
+        note(cv, rx, y + 92, ['Drawn as text in the theme\'s own font.', 'Only on themes with a place for it (Rosso has none).']);
     }
 
     /* ---------- Alerts (both) ---------- */
@@ -498,9 +503,9 @@ class Page {
         const testing = this.hud.shiftTesting && this.hud.shiftTesting();
         const d = this.hud.car && this.hud.car.data(), moving = d && !d.demo && d.speed > 3;
         this.rowBox(cv, CX, y, w, 'Test the shift lights', 56);
-        const bt = testing ? 'Running' : moving ? 'Stop the car first' : 'Run test', bw = cv.textWidth(bt, 16, { font: 'bold', literal: true }) + 40;
+        const bt = testing ? 'Running' : moving ? 'Stop the car first' : 'Run test', bw = cv.textWidth(bt, 16, { font: 'bold' }) + 40;
         cv.roundRect(CX + w - bw - 14, y + 10, bw, 36, 18, testing || moving ? '#ffffff12' : C.blue);
-        cv.text(bt, CX + w - 14 - bw / 2, y + 34, 16, testing || moving ? C.dim : '#ffffff', { align: 'center', font: 'bold', literal: true });
+        cv.text(bt, CX + w - 14 - bw / 2, y + 34, 16, testing || moving ? C.dim : '#ffffff', { align: 'center', font: 'bold' });
         if (!testing && !moving) {
             cv.target(CX, y, w, 56, () => {
                 if (this.hud.testShift()) { this.kick(); setTimeout(() => this.kick(), 4000); }
@@ -515,11 +520,16 @@ class Page {
     /** Alerts, right column: how the shift lights work (shift_cue.js), temperatures only when they matter (smart_temps.js)
      *  and, in HUD Widgets, the turn-by-turn directions ("navDirections"; the nav widget, hud.js). */
     cueColumn(cv, x, w) {
-        let y = 84;
-        if (this.item('shiftCue')) {
-            label(cv, x, 70, 'Shift lights');
-            y = this.pickRow(cv, x, y, w, 'Shift lights', 'shiftCue', (v) => (v === 'rpm' ? 'Rpm band' : 'Count-in'));
-            note(cv, x, y + 22, this.get('shiftCue') === 'rpm' ? ['From a fixed rpm up to the shift point.'] : ['Fill over the last second, flash early', 'by your reaction time.']);
+        // starts lower than the left column: the top right holds the status and Play demo (header())
+        let y = 118;
+        // Rosso's shift lights, for the engine its rev scale is set to (rEngine): lit from, all red from, flashing from
+        const e = this.get('rEngine') === 'petrol' ? 'P' : 'D';
+        if (this.item('rShiftOn' + e)) {
+            label(cv, x, 104, 'Shift lights · ' + (e === 'P' ? 'Petrol' : 'Diesel'));
+            y = this.stepRow(cv, x, y, w, 'On from', 'rShiftOn' + e);
+            y = this.stepRow(cv, x, y, w, 'All red from', 'rShiftRed' + e);
+            y = this.stepRow(cv, x, y, w, 'Flashing from', 'rShiftFlash' + e);
+            note(cv, x, y + 22, ['The lights fill in pairs from both ends,', 'go all red, then flash. Engine: Settings.']);
             y += 84;
         }
         if (this.item('smartTemps')) {
@@ -548,17 +558,17 @@ class Page {
         y = this.toggleRow(cv, CX + hw + 12, y, hw, 'Brake on top', 'gFlipLong');
         // the bests this drive (the car's left / right: gFlipLat turns its sign round)
         glass(cv, CX, y, lw, 104, false);
-        cv.text('BEST THIS DRIVE, IN G', CX + 18, y + 26, 13, C.label, { font: 'bold', spacing: 2, literal: true });
+        cv.text('BEST THIS DRIVE, IN G', CX + 18, y + 26, 13, C.label, { font: 'bold', spacing: 2 });
         const b = g ? g.best : null, sw = this.get('gFlipLat') === true;
         const cols = [['Left', b && (sw ? b.right : b.left)], ['Right', b && (sw ? b.left : b.right)], ['Accel', b && b.accel], ['Brake', b && b.brake], ['Peak', b && b.total]];
         cols.forEach((c, i) => {
             const x = CX + 18 + i * 118;
-            cv.text(c[1] > 0 ? c[1].toFixed(2) : '--', x, y + 66, 28, i === 4 ? '#ffffff' : C.text, { font: 'bold', literal: true });
-            cv.text(c[0], x, y + 90, 15, C.dim, { literal: true });
+            cv.text(c[1] > 0 ? c[1].toFixed(2) : '--', x, y + 66, 28, i === 4 ? '#ffffff' : C.text, { font: 'bold' });
+            cv.text(c[0], x, y + 90, 15, C.dim, {});
         });
         const bw = 150, bx = CX + lw - bw - 18, by = y + 34;
         cv.roundRect(bx, by, bw, 40, 20, '#ffffff14');
-        cv.text('Reset', bx + bw / 2, by + 26, 17, C.text, { align: 'center', font: 'bold', literal: true });
+        cv.text('Reset', bx + bw / 2, by + 26, 17, C.text, { align: 'center', font: 'bold' });
         cv.target(bx, by, bw, 40, () => { if (this.hud.resetG) this.hud.resetG(); this.kick(); }, 'g:reset', 20);
         y += 112;
         note(cv, CX, y + 22, [
@@ -570,7 +580,7 @@ class Page {
         label(cv, rx, 70, 'Live');
         if (g) this.gPreview(cv, cx, cy, r, g);
         const now = g && g.live ? (Math.sqrt(g.x * g.x + g.y * g.y)).toFixed(2) + ' g' : 'no g reading';
-        cv.text(now, cx, cy + r + 34, 20, g && g.live ? C.text : C.dim, { align: 'center', font: 'bold', literal: true });
+        cv.text(now, cx, cy + r + 34, 20, g && g.live ? C.text : C.dim, { align: 'center', font: 'bold' });
     }
     /** The page's copy of the G-meter shader (shaders.js gmeter): bezel, rings, envelope, trail, dot. */
     gPreview(cv, cx, cy, r, g) {
@@ -580,12 +590,12 @@ class Page {
         for (let v = step; v < max - 0.01; v += step) ring(v * k, 1, Math.abs(v / 0.5 - Math.round(v / 0.5)) < 0.01 ? '#ffffff55' : '#ffffff26');
         cv.line(cx - r + 8, cy, cx + r - 8, cy, 1, '#ffffff30');
         cv.line(cx, cy - r + 8, cx, cy + r - 8, 1, '#ffffff30');
-        cv.text(max.toFixed(1) + ' g', cx + r * 0.72 + 4, cy - r * 0.72 - 2, 14, C.dim, { literal: true });
+        cv.text(max.toFixed(1) + ' g', cx + r * 0.72 + 4, cy - r * 0.72 - 2, 14, C.dim, {});
         const flipL = this.get('gFlipLong') === true;
-        cv.text(flipL ? 'BRAKE' : 'ACCEL', cx, cy - r + 26, 13, C.label, { align: 'center', font: 'bold', spacing: 1.5, literal: true });
-        cv.text(flipL ? 'ACCEL' : 'BRAKE', cx, cy + r - 14, 13, C.label, { align: 'center', font: 'bold', spacing: 1.5, literal: true });
-        cv.text('L', cx - r + 16, cy - 6, 13, C.label, { align: 'center', font: 'bold', literal: true });
-        cv.text('R', cx + r - 16, cy - 6, 13, C.label, { align: 'center', font: 'bold', literal: true });
+        cv.text(flipL ? 'BRAKE' : 'ACCEL', cx, cy - r + 26, 13, C.label, { align: 'center', font: 'bold', spacing: 1.5 });
+        cv.text(flipL ? 'ACCEL' : 'BRAKE', cx, cy + r - 14, 13, C.label, { align: 'center', font: 'bold', spacing: 1.5 });
+        cv.text('L', cx - r + 16, cy - 6, 13, C.label, { align: 'center', font: 'bold' });
+        cv.text('R', cx + r - 16, cy - 6, 13, C.label, { align: 'center', font: 'bold' });
         const P = (x, y) => { const m = Math.sqrt(x * x + y * y), s = m > max ? max / m : 1; return [cx + x * s * k, cy + y * s * k]; };
         // the envelope: drawn sector m at m * 7.5 degrees, + y up
         const n = g.env.length;
@@ -642,13 +652,13 @@ class Page {
             else this.pickRow(cv, x, y, colW, s.label, k, null, h);
         });
         // what the engine says it is doing (layers, pixel memory, why nothing shows): for checking on the car
-        cv.text(this.hud.lastStatus || '', CX, bottom - 6, 15, C.label, { literal: true });
+        cv.text(this.hud.lastStatus || '', CX, bottom - 6, 15, C.label, {});
         const dy = 84 + (keys.length - per) * pitch + 10;
         diag.forEach((t, i) => {
             if (dy + 20 * i > bottom - 24) return;
             // cut to the column (a long value would run off the screen)
-            while (t.length > 8 && cv.textWidth(t, 15, { literal: true }) > colW) t = t.slice(0, -1);
-            cv.text(t, CX + colW + 24, dy + 20 * i, 15, C.label, { literal: true });
+            while (t.length > 8 && cv.textWidth(t, 15, {}) > colW) t = t.slice(0, -1);
+            cv.text(t, CX + colW + 24, dy + 20 * i, 15, C.label, {});
         });
     }
 
@@ -657,7 +667,7 @@ class Page {
     rowBox(cv, x, y, w, name, h) {
         glass(cv, x, y, w, h, false);
         const base = y + h / 2 + 7;
-        cv.text(name, x + 18, base, 19, C.text, { literal: true });
+        cv.text(name, x + 18, base, 19, C.text, {});
         return base;
     }
     toggleRow(cv, x, y, w, name, key, h) {
@@ -673,7 +683,7 @@ class Page {
         h = h || 56;
         const base = this.rowBox(cv, x, y, w, name, h);
         const v = this.get(key), text = fmt ? fmt(v) : this.valueText(key);
-        cv.text(text, x + w - 40, base, 19, C.blueHi, { align: 'right', font: 'bold', literal: true });
+        cv.text(text, x + w - 40, base, 19, C.blueHi, { align: 'right', font: 'bold' });
         chevron(cv, x + w - 24, y + h / 2, C.dim);
         cv.target(x, y, w, h, () => { this.picker = { key, title: name, fmt }; this.kick(); }, 'set:' + key, 14);
         return y + h + (h < 56 ? 6 : 8);
@@ -684,13 +694,13 @@ class Page {
         const s = this.item(key), steps = s.steps || [], i = steps.indexOf(this.get(key));
         const bx = x + w - 66, ax = bx - 236, by = y + (h - 38) / 2;
         stepBtn(cv, ax, by, '-', i > 0, () => this.set(key, steps[i - 1]), 'dn:' + key);
-        cv.text(fmt ? fmt(this.get(key)) : this.valueText(key), ax + 140, base, 19, C.blueHi, { align: 'center', font: 'bold', literal: true });
+        cv.text(fmt ? fmt(this.get(key)) : this.valueText(key), ax + 140, base, 19, C.blueHi, { align: 'center', font: 'bold' });
         stepBtn(cv, bx, by, '+', i < steps.length - 1, () => this.set(key, steps[i + 1]), 'up:' + key);
         return y + h + (h < 56 ? 6 : 8);
     }
     chipRow(cv, x, y, w, name, key) {
         glass(cv, x, y, w, 64, false);
-        cv.text(name, x + 18, y + 39, 19, C.text, { literal: true });
+        cv.text(name, x + 18, y + 39, 19, C.text, {});
         const s = this.item(key), v = this.get(key);
         let cx = x + 220;
         (s.options || []).forEach((o) => { cx += chip(cv, cx, y + 14, o[1], o[0] === v, () => this.set(key, o[0]), 'opt:' + key + ':' + o[0]) + 10; });
@@ -704,13 +714,13 @@ class Page {
         const w = 620, rh = 58, h = 76 + opts.length * rh, x = (W - w) / 2, y = Math.max(52, (bottom + 44 - h) / 2);
         cv.card(x, y, w, h, 18, [[0, '#18233a'], [1, '#0c111b']]);
         cv.strokeRoundRect(x, y, w, h, 18, 1, A(C.blueHi, 0.3));
-        cv.text(p.title.toUpperCase(), x + 26, y + 42, 15, C.label, { font: 'bold', spacing: 2.4, literal: true });
+        cv.text(p.title.toUpperCase(), x + 26, y + 42, 15, C.label, { font: 'bold', spacing: 2.4 });
         const v = this.get(p.key);
         opts.forEach((o, i) => {
             const ry = y + 60 + i * rh, sel = o[0] === v;
             if (sel) cv.roundRect(x + 12, ry, w - 24, rh - 6, 12, A(C.blue, 0.35));
             const text = p.fmt ? p.fmt(o[0]) : o[1] !== null ? o[1] : fmtInt(o[0]) + ' rpm';
-            cv.text(text, x + 30, ry + 34, 20, sel ? '#ffffff' : C.text, { font: sel ? 'bold' : 'label', literal: true });
+            cv.text(text, x + 30, ry + 34, 20, sel ? '#ffffff' : C.text, { font: sel ? 'bold' : 'label' });
             if (sel) check(cv, x + w - 50, ry + 26, '#ffffff');
             cv.target(x + 12, ry, w - 24, rh - 6, () => {
                 this.picker = null;
@@ -727,16 +737,16 @@ class Page {
         const w = 720, h = 96 + q.lines.length * 30 + 84, x = (W - w) / 2, y = Math.max(52, (bottom + 44 - h) / 2);
         cv.card(x, y, w, h, 18, [[0, '#18233a'], [1, '#0c111b']]);
         cv.strokeRoundRect(x, y, w, h, 18, 1, A(C.blueHi, 0.3));
-        cv.text(q.title, x + 32, y + 56, 28, '#ffffff', { font: 'bold', literal: true });
-        q.lines.forEach((s, i) => cv.text(s, x + 32, y + 98 + i * 30, 19, C.text, { literal: true }));
+        cv.text(q.title, x + 32, y + 56, 28, '#ffffff', { font: 'bold' });
+        q.lines.forEach((s, i) => cv.text(s, x + 32, y + 98 + i * 30, 19, C.text, {}));
         const bh = 52, by = y + h - bh - 24;
-        const yw = cv.textWidth(q.yes, 18, { font: 'bold', literal: true }) + 56, yx = x + w - 32 - yw;
+        const yw = cv.textWidth(q.yes, 18, { font: 'bold' }) + 56, yx = x + w - 32 - yw;
         cv.roundRect(yx, by, yw, bh, bh / 2, C.blue);
-        cv.text(q.yes, yx + yw / 2, by + 33, 18, '#ffffff', { align: 'center', font: 'bold', literal: true });
+        cv.text(q.yes, yx + yw / 2, by + 33, 18, '#ffffff', { align: 'center', font: 'bold' });
         cv.target(yx, by, yw, bh, () => { this.confirm = null; q.run(); this.kick(); }, 'confirm:yes', bh / 2);
         const nw = 150, nx = yx - 16 - nw;
         cv.roundRect(nx, by, nw, bh, bh / 2, '#ffffff14');
-        cv.text('Cancel', nx + nw / 2, by + 33, 18, C.text, { align: 'center', font: 'bold', literal: true });
+        cv.text('Cancel', nx + nw / 2, by + 33, 18, C.text, { align: 'center', font: 'bold' });
         cv.target(nx, by, nw, bh, close, 'confirm:no', bh / 2);
         cv.target(0, 36, W, bottom, close, 'confirm:close');
     }
@@ -754,29 +764,41 @@ function warnText(k, v, us) {
 /** a "timeZone" setting value as the row shows it (shared/tz.js) */
 function tzText(v) { return tz.name(v); }
 function fmtInt(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
-function label(cv, x, y, s) { cv.text(s.toUpperCase(), x, y, 14, C.label, { font: 'bold', spacing: 2.4, literal: true }); }
-function note(cv, x, y, lines) { lines.forEach((s, i) => cv.text(s, x, y + i * 26, 17, C.dim, { literal: true })); }
+// a section label with the M tricolour stripes in front (the kit's panel bar, small; the last part angled)
+function label(cv, x, y, s) {
+    const st = C.stripes, sw = 12, gap = 2;
+    st.forEach((c, i) => {
+        const sx = x + i * (sw + gap), last = i === st.length - 1;
+        if (last) cv.quad([[sx, y - 11], [sx + sw, y - 11], [sx + sw - 4, y - 7], [sx, y - 7]], c);
+        else cv.fillRect(sx, y - 11, sw, 4, c);
+    });
+    // translated first, then upper case (the catalogs hold the English as written: "Now showing")
+    cv.text(t(s).toUpperCase(), x + st.length * (sw + gap) + 8, y, 14, C.label, { font: 'bold', spacing: 2.4, literal: true });
+}
+function note(cv, x, y, lines) { lines.forEach((s, i) => cv.text(s, x, y + i * 26, 17, C.dim, {})); }
+// a card in the kit's panel style: flat light grey over the page, a thin light line on top; picked: M red
 function glass(cv, x, y, w, h, sel) {
     if (sel) {
-        cv.card(x, y, w, h, 16, [[0, A(C.blue, 0.16)], [1, A(C.blueDeep, 0.05)]]);
-        cv.strokeRoundRect(x, y, w, h, 16, 2, C.blue);
+        cv.card(x, y, w, h, 4, [[0, A(C.blue, 0.20)], [1, A(C.blueDeep, 0.08)]]);
+        cv.strokeRoundRect(x, y, w, h, 4, 2, C.blue);
     } else {
-        cv.card(x, y, w, h, 16, [[0, '#ffffff0b'], [1, '#ffffff04']]);
-        cv.strokeRoundRect(x, y, w, h, 16, 1, C.line);
+        cv.card(x, y, w, h, 4, [[0, A('#b4bccc', 0.09)], [1, A('#b4bccc', 0.05)]]);
+        cv.strokeRoundRect(x, y, w, h, 4, 1, C.line);
+        cv.fillRect(x + 4, y, w - 8, 1.5, A('#ffffff', 0.35));
     }
 }
 function chip(cv, x, y, text, on, run, key) {
-    const w = cv.textWidth(text, 16, { font: 'bold', literal: true }) + 30, h = 36;
+    const w = cv.textWidth(text, 16, { font: 'bold' }) + 30, h = 36;
     cv.roundRect(x, y, w, h, h / 2, on ? C.blue : '#ffffff12');
-    cv.text(text, x + w / 2, y + 24, 16, on ? '#ffffff' : C.off, { align: 'center', font: 'bold', literal: true });
+    cv.text(text, x + w / 2, y + 24, 16, on ? '#ffffff' : C.off, { align: 'center', font: 'bold' });
     cv.target(x, y, w, h, run, key, h / 2);
     return w;
 }
 /** A small chip (the HUD cards' drive modes). */
 function miniChip(cv, x, y, text, on, run, key) {
-    const w = cv.textWidth(text, 13, { font: 'bold', literal: true }) + 18, h = 28;
+    const w = cv.textWidth(text, 13, { font: 'bold' }) + 18, h = 28;
     cv.roundRect(x, y, w, h, h / 2, on ? C.blue : '#ffffff12');
-    cv.text(text, x + w / 2, y + 19, 13, on ? '#ffffff' : C.off, { align: 'center', font: 'bold', literal: true });
+    cv.text(text, x + w / 2, y + 19, 13, on ? '#ffffff' : C.off, { align: 'center', font: 'bold' });
     cv.target(x, y, w, h, run, key, h / 2);
     return w;
 }
@@ -804,7 +826,7 @@ function padBtn(cv, x, y, s, what, run, key) {
     else if (what === 'down') cv.quad([[cx, cy + a], [cx - a, cy - a * 0.7], [cx, cy - a * 0.7], [cx + a, cy - a * 0.7]], c);
     else if (what === 'left') cv.quad([[cx - a, cy], [cx + a * 0.7, cy - a], [cx + a * 0.7, cy], [cx + a * 0.7, cy + a]], c);
     else if (what === 'right') cv.quad([[cx + a, cy], [cx - a * 0.7, cy + a], [cx - a * 0.7, cy], [cx - a * 0.7, cy - a]], c);
-    else cv.text('Centre', cx, cy + 6, 17, C.blueHi, { align: 'center', font: 'bold', literal: true });
+    else cv.text('Centre', cx, cy + 6, 17, C.blueHi, { align: 'center', font: 'bold' });
     cv.target(x, y, s, s, run, key, 16);
 }
 function chevron(cv, x, y, c) { cv.line(x - 4, y - 7, x + 3, y, 2.5, c); cv.line(x + 3, y, x - 4, y + 7, 2.5, c); }

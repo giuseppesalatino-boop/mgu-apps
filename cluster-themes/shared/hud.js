@@ -878,7 +878,7 @@ class HudApp {
         this.car.onSample((d, t) => this._gSample(d, t), () => { this.gBuf = []; this.gSm = null; this.resetG(); });
         this.resetG();
         this.score = new ShiftScore(this.car, () => ({
-            redline: this.setting('redline'), shiftBefore: this.setting('shiftBefore'), coldGuard: this.setting('coldGuard'),
+            redline: this.setting('redline'), shiftBefore: this.ctx.settings.item('shiftBefore') ? this.setting('shiftBefore') : 300, /* no setting since 0.21 */ coldGuard: this.setting('coldGuard'),
             mode: this.car.data().demo ? null : this.gradeMode || null,
         }), this.log);
     }
@@ -1509,7 +1509,8 @@ class HudApp {
         if (this.testAt === null) return null;
         const t = now - this.testAt;
         if (t > TEST_CLIMB_MS + TEST_HOLD_MS || t < 0) { this.testAt = null; return null; }
-        const top = this._shiftPointRaw() + 200;
+        // Rosso: up past its own flashing point, so the test shows every stage
+        const top = (this.activeName === 'rosso' ? this._rScale().shift[2] : this._shiftPointRaw()) + 200;
         return TEST_FROM + (top - TEST_FROM) * Math.min(1, t / TEST_CLIMB_MS);
     }
     _shiftPointRaw() { return this.score.shiftPoint(this.car.data().oil).rpm; }
@@ -1717,10 +1718,10 @@ class HudApp {
                 const v = name === 'powerPct' ? this.sportPower : this.sportTorque;
                 if (isNum(v)) return v;
             }
-            const e = this.config.engine || {}, d = this.car.data();
+            const m = this._sportMax(), d = this.car.data();
             if (!isNum(d.torque)) return null;
-            if (name === 'torquePct') return Math.max(0, d.torque) / (e.torqueNm || 500) * 100;
-            return isNum(d.rpm) ? Math.max(0, d.torque) * d.rpm / 9549 / (e.powerKw || 285) * 100 : null;
+            if (name === 'torquePct') return Math.max(0, d.torque) / m.nm * 100;
+            return isNum(d.rpm) ? Math.max(0, d.torque) * d.rpm / 9549 / m.kw * 100 : null;
         }
         if (name === 'mediaPct') { const e = this._mediaElapsed(); return e === null ? null : e / this.media.total * 100; }   // the song's progress
         if (name.indexOf('setupLevel:') === 0) { const s = this._setup(); return s ? SETUP_LEVEL[s[name.slice(11)]] || 0 : 0; }
@@ -1812,16 +1813,14 @@ class HudApp {
                 return (n > 0 ? '+' : '') + n;
             }
             case 'u:torque': return us ? 'lb-ft' : 'Nm';
-            case 'power': {          // kW from the crank torque and rpm; hp in US units
-                const d = this.car.data(), rpm = this._raw('rpm');
-                if (!isNum(d.torque) || !isNum(rpm)) return '--';
-                const kw = Math.max(0, d.torque) * rpm / 9549;
-                return String(Math.round(us ? kw * 1.341 : kw));
+            case 'power': {          // kW: the sport display's % of the "100% power" setting, else crank torque x rpm; hp in US units
+                const kw = this._sportValue('power');
+                return isNum(kw) ? String(Math.round(us ? kw * 1.341 : kw)) : '--';
             }
             case 'hvSoc': { const v = this._raw('hvSoc'); return isNum(v) ? String(Math.round(v)) : '--'; }
             case 'fuelPct': { const v = this._raw('fuel'); return isNum(v) ? String(Math.round(v * 100)) : '--'; }
             case 'ambientN': { const v = this._raw('ambient'); return isNum(v) ? String(Math.round(usT ? v * 9 / 5 + 32 : v)) : '--'; }
-            case 'torque': { const v = this._raw('torque'); return fix(isNum(v) ? (us ? v * 0.737562 : v) : v, 0); }
+            case 'torque': { const v = this._sportValue('torque'); return fix(isNum(v) ? (us ? v * 0.737562 : v) : v, 0); }
             case 'torquePct': case 'powerPct': { const v = this._raw(tok); return isNum(v) ? String(Math.min(100, Math.round(v))) : '--'; }
             case 'boostHi': return usP ? '20' : '1.4';
             case 'boostMid': return usP ? '10' : '0.7';
@@ -2263,8 +2262,16 @@ class HudApp {
     /** Rosso: the rev scale of the "rEngine" setting: { n numbers, max rpm, red (the redline), shift [3 rpm] }. */
     _rScale() {
         const petrol = this.setting('rEngine') === 'petrol';
-        return petrol ? { n: 8, max: 8000, red: Number(this.setting('rRedline')) || 7000, shift: ROSSO_SHIFT.petrol, eng: 'petrol' }
-            : { n: 6, max: 6000, red: 5000, shift: ROSSO_SHIFT.diesel, eng: 'diesel' };
+        return petrol ? { n: 8, max: 8000, red: Number(this.setting('redline')) || 7000, /* the Redline setting ("rRedline" until 0.21) */ shift: this._rShift('P'), eng: 'petrol' }
+            : { n: 6, max: 6000, red: 5000, shift: this._rShift('D'), eng: 'diesel' };
+    }
+    /** Rosso's shift lights for an engine ('D' / 'P'): [lit from, all red from, flashing from] rpm, from the Alerts tab's
+     *  settings (rShiftOn / rShiftRed / rShiftFlash + D or P), else ROSSO_SHIFT; kept in order, 100 rpm apart at least. */
+    _rShift(e) {
+        const def = ROSSO_SHIFT[e === 'P' ? 'petrol' : 'diesel'];
+        const get = (k, i) => { const v = this.ctx.settings.item(k + e) ? Number(this.setting(k + e)) : NaN; return v > 0 ? v : def[i]; };
+        const on = get('rShiftOn', 0), red = Math.max(get('rShiftRed', 1), on + 100);
+        return [on, red, Math.max(get('rShiftFlash', 2), red)];
     }
 
     /** Rosso: the outer band before the red zone, from the oil temperature: [amber from, red from] (0..1; 9 = none). */
@@ -2273,6 +2280,27 @@ class HudApp {
         const z = ROSSO_ZONES[sc.eng].find((r) => !isNum(oil) || oil < r[0]) || ROSSO_ZONES[sc.eng][2];
         const red = z[2] === null ? 9 : z[2] / sc.max;
         return [Math.min(z[1] === null ? 9 : z[1] / sc.max, red), red];
+    }
+
+    /** What 100 % on the car's sport displays is: the "Sport display: 100% torque / power" settings (as Boostline's), else
+     *  app.json config.engine. The car sends torque and power only as % of these, so they set the readings' scale. */
+    _sportMax() {
+        const e = this.config.engine || {}, st = (k) => (this.ctx.settings.item(k) ? Number(this.setting(k)) : NaN);
+        const nm = st('sportMaxTorque'), kw = st('sportMaxPower');
+        return { nm: nm > 0 ? nm : e.torqueNm || 500, kw: kw > 0 ? kw : e.powerKw || 285 };
+    }
+    /** Torque (Nm) or power (kW) for the readouts: the sport display's % x _sportMax() while the car sends it, else
+     *  the crank torque on the bus (and x rpm for power). The demo drive keeps its own numbers. */
+    _sportValue(kind) {
+        const d = this.car.data(), m = this._sportMax();
+        if (!(this.demo && this.demo.playing()) && Date.now() - (this.sportAt || 0) < FRESH_MS) {
+            const p = kind === 'power' ? this.sportPower : this.sportTorque;
+            if (isNum(p)) return p / 100 * (kind === 'power' ? m.kw : m.nm);
+        }
+        if (!isNum(d.torque)) return null;
+        if (kind === 'torque') return d.torque;
+        const rpm = this._raw('rpm');
+        return isNum(rpm) ? Math.max(0, d.torque) * rpm / 9549 : null;
     }
 
     /** Rosso: one info bar, [fill 0..1, colour (0 white, 1 blue, 2 amber, 3 red, 4 green), red mark from, to, half tick]. */
