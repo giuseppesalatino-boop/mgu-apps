@@ -39,8 +39,9 @@ mgu.run({
         new Page(ctx, hud, {
             title: ctx.spec.title, what: 'cluster',
             look: { name: 'Themes', style: 'hero', tags: { rosso: 'big tach · wings' } },
-            tabs: ['look', 'readouts', 'badge', 'map', 'alerts', 'gmeter', 'settings'],
-            settings: ['rFace', 'rEngine', 'rRedline', 'rBoostMax', 'rCons', 'rPage', 'units', 'tempUnits', 'pressureUnits', 'clock', 'timeZone', 'tankLitres', 'redline', 'shiftBefore', 'coldGuard', 'showBoost', 'nightDim', 'cameraNotch', 'keepStrip', 'autoStart', 'demo'],
+            // readouts, badge and gmeter hidden for now: Rosso has no readout slots, badge place or G-meter (page.js still has them)
+            tabs: ['look', 'map', 'alerts', 'settings'],
+            settings: ['rFace', 'rEngine', 'rBoostMax', 'sportMaxTorque', 'sportMaxPower', 'rCons', 'rPage', 'units', 'pressureUnits', 'tankLitres', 'redline', 'coldGuard', 'nightDim', 'autoStart', 'demo'],
             // the drive mode check's candidates this app's app.json listens to (issue #8; shared/hud.js modeDiagLines)
             modeCheck: ['HMI', 'MDrive', 'Engine', 'Sport2'],
         }).start();

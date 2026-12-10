@@ -2,7 +2,8 @@
   "id": "cluster_themes",
   "title": "Cluster Themes",
   "description": "Redraws the instrument cluster in the Rosso theme: a big central rev counter (4 face colours, diesel / petrol scale, shift lights, oil-temperature red zone), the Waze map in the left wing and water, gearbox oil, boost and fuel plus BC-button pages (torque and power, tyres, media, consumption) in the right one; with calibration themes",
-  "version": "0.20.0",
+  "version": "0.21.0",
+  "i18n": true,
   "vendor": "custom",
   "loggingId": "OAC1",
   "autostart": true,
@@ -240,7 +241,7 @@
     },
     {
       "key": "rFace",
-      "label": "Rosso: rev counter face",
+      "label": "Rev counter face",
       "type": "choice",
       "default": "yellow",
       "options": [
@@ -264,7 +265,7 @@
     },
     {
       "key": "rEngine",
-      "label": "Rosso: engine (rev scale, shift lights)",
+      "label": "Engine (rev scale, shift lights)",
       "type": "choice",
       "default": "diesel",
       "options": [
@@ -279,28 +280,8 @@
       ]
     },
     {
-      "key": "rRedline",
-      "label": "Rosso: petrol red zone from",
-      "type": "choice",
-      "default": "7000",
-      "options": [
-        [
-          "7000",
-          "7000 rpm"
-        ],
-        [
-          "7250",
-          "7250 rpm"
-        ],
-        [
-          "7500",
-          "7500 rpm"
-        ]
-      ]
-    },
-    {
       "key": "rBoostMax",
-      "label": "Rosso: boost scale",
+      "label": "Boost scale",
       "type": "choice",
       "default": "3",
       "options": [
@@ -319,8 +300,24 @@
       ]
     },
     {
+      "key": "sportMaxTorque",
+      "label": "Sport display: 100% torque",
+      "type": "number",
+      "unit": "Nm",
+      "default": 400,
+      "steps": [200, 210, 220, 230, 240, 250, 260, 270, 280, 290, 300, 310, 320, 330, 340, 350, 360, 370, 380, 390, 400, 410, 420, 430, 440, 450, 460, 470, 480, 490, 500, 510, 520, 530, 540, 550, 560, 570, 580, 590, 600, 610, 620, 630, 640, 650, 660, 670, 680, 690, 700, 710, 720, 730, 740, 750, 760, 770, 780, 790, 800, 810, 820, 830, 840, 850, 860, 870, 880, 890, 900, 910, 920, 930, 940, 950, 960, 970, 980, 990, 1000]
+    },
+    {
+      "key": "sportMaxPower",
+      "label": "Sport display: 100% power",
+      "type": "number",
+      "unit": "kW",
+      "default": 140,
+      "steps": [50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100, 105, 110, 115, 120, 125, 130, 135, 140, 145, 150, 155, 160, 165, 170, 175, 180, 185, 190, 195, 200, 205, 210, 215, 220, 225, 230, 235, 240, 245, 250, 255, 260, 265, 270, 275, 280, 285, 290, 295, 300, 305, 310, 315, 320, 325, 330, 335, 340, 345, 350, 355, 360, 365, 370, 375, 380, 385, 390, 395, 400, 405, 410, 415, 420, 425, 430, 435, 440, 445, 450]
+    },
+    {
       "key": "rCons",
-      "label": "Rosso: consumption unit",
+      "label": "Consumption unit",
       "type": "choice",
       "default": "l100",
       "options": [
@@ -336,7 +333,7 @@
     },
     {
       "key": "rPage",
-      "label": "Rosso: info page (BC)",
+      "label": "Info page (BC)",
       "type": "choice",
       "default": "power",
       "options": [
@@ -357,12 +354,6 @@
           "Consumption"
         ]
       ]
-    },
-    {
-      "key": "keepStrip",
-      "label": "Leave BMW's bottom strip clear",
-      "type": "bool",
-      "default": false
     },
     {
       "key": "autoStart",
@@ -393,26 +384,6 @@
       ]
     },
     {
-      "key": "tempUnits",
-      "label": "Temperature",
-      "type": "choice",
-      "default": "speed",
-      "options": [
-        [
-          "speed",
-          "Match speed"
-        ],
-        [
-          "c",
-          "°C"
-        ],
-        [
-          "f",
-          "°F"
-        ]
-      ]
-    },
-    {
       "key": "pressureUnits",
       "label": "Pressure",
       "type": "choice",
@@ -431,164 +402,6 @@
           "psi"
         ]
       ]
-    },
-    {
-      "key": "clock",
-      "label": "Clock",
-      "type": "choice",
-      "default": "12h",
-      "options": [
-        [
-          "12h",
-          "12-hour"
-        ],
-        [
-          "24h",
-          "24-hour"
-        ]
-      ]
-    },
-    {
-      "key": "timeZone",
-      "label": "Time zone (clock)",
-      "type": "number",
-      "default": -9999,
-      "steps": [
-        -9999,
-        10001,
-        10002,
-        10003,
-        10004,
-        10005,
-        10006,
-        10007,
-        10008,
-        10009,
-        10011,
-        10012,
-        10013,
-        -720,
-        -690,
-        -660,
-        -630,
-        -600,
-        -570,
-        -540,
-        -510,
-        -480,
-        -450,
-        -420,
-        -390,
-        -360,
-        -330,
-        -300,
-        -270,
-        -240,
-        -210,
-        -180,
-        -150,
-        -120,
-        -90,
-        -60,
-        -30,
-        0,
-        30,
-        60,
-        90,
-        120,
-        150,
-        180,
-        210,
-        240,
-        270,
-        300,
-        330,
-        360,
-        390,
-        420,
-        450,
-        480,
-        510,
-        540,
-        570,
-        600,
-        630,
-        660,
-        690,
-        720,
-        750,
-        780,
-        810,
-        840
-      ],
-      "labels": {
-        "-9999": "Not set (UTC)",
-        "10001": "US Eastern",
-        "10002": "US Central",
-        "10003": "US Mountain",
-        "10004": "Arizona",
-        "10005": "US Pacific",
-        "10006": "Alaska",
-        "10007": "Hawaii",
-        "10008": "Canada Atlantic",
-        "10009": "Mexico",
-        "10011": "UK, Ireland, Portugal",
-        "10012": "Central Europe",
-        "10013": "Eastern Europe",
-        "-720": "UTC-12",
-        "-690": "UTC-11:30",
-        "-660": "UTC-11",
-        "-630": "UTC-10:30",
-        "-600": "UTC-10",
-        "-570": "UTC-9:30",
-        "-540": "UTC-9",
-        "-510": "UTC-8:30",
-        "-480": "UTC-8",
-        "-450": "UTC-7:30",
-        "-420": "UTC-7",
-        "-390": "UTC-6:30",
-        "-360": "UTC-6",
-        "-330": "UTC-5:30",
-        "-300": "UTC-5",
-        "-270": "UTC-4:30",
-        "-240": "UTC-4",
-        "-210": "UTC-3:30",
-        "-180": "UTC-3",
-        "-150": "UTC-2:30",
-        "-120": "UTC-2",
-        "-90": "UTC-1:30",
-        "-60": "UTC-1",
-        "-30": "UTC-0:30",
-        "0": "UTC",
-        "30": "UTC+0:30",
-        "60": "UTC+1",
-        "90": "UTC+1:30",
-        "120": "UTC+2",
-        "150": "UTC+2:30",
-        "180": "UTC+3",
-        "210": "UTC+3:30",
-        "240": "UTC+4",
-        "270": "UTC+4:30",
-        "300": "UTC+5",
-        "330": "UTC+5:30",
-        "360": "UTC+6",
-        "390": "UTC+6:30",
-        "420": "UTC+7",
-        "450": "UTC+7:30",
-        "480": "UTC+8",
-        "510": "UTC+8:30",
-        "540": "UTC+9",
-        "570": "UTC+9:30",
-        "600": "UTC+10",
-        "630": "UTC+10:30",
-        "660": "UTC+11",
-        "690": "UTC+11:30",
-        "720": "UTC+12",
-        "750": "UTC+12:30",
-        "780": "UTC+13",
-        "810": "UTC+13:30",
-        "840": "UTC+14"
-      }
     },
     {
       "key": "tankLitres",
@@ -695,79 +508,10 @@
       ]
     },
     {
-      "key": "shiftBefore",
-      "label": "Shift point before redline",
-      "type": "number",
-      "unit": "rpm",
-      "default": 300,
-      "steps": [
-        0,
-        100,
-        200,
-        300,
-        500,
-        800,
-        1000
-      ]
-    },
-    {
       "key": "coldGuard",
       "label": "Cold-engine rev guard",
       "type": "bool",
       "default": true
-    },
-    {
-      "key": "shiftCue",
-      "label": "Shift lights",
-      "type": "choice",
-      "default": "countin",
-      "options": [
-        [
-          "countin",
-          "Count in, by how fast the revs climb"
-        ],
-        [
-          "rpm",
-          "Fixed rpm band, as before"
-        ]
-      ]
-    },
-    {
-      "key": "smartTemps",
-      "label": "Show temperatures only when they matter",
-      "type": "bool",
-      "default": false
-    },
-    {
-      "key": "showBoost",
-      "label": "Show boost",
-      "type": "bool",
-      "default": true
-    },
-    {
-      "key": "cameraNotch",
-      "label": "Leave room for the driver camera",
-      "type": "bool",
-      "default": false
-    },
-    {
-      "key": "warnOil",
-      "label": "Oil temperature warning",
-      "type": "number",
-      "unit": "°C",
-      "default": 130,
-      "steps": [
-        0,
-        110,
-        115,
-        120,
-        125,
-        130,
-        135,
-        140,
-        145,
-        150
-      ]
     },
     {
       "key": "warnCoolant",
@@ -803,68 +547,52 @@
       ]
     },
     {
-      "key": "gFlipLat",
-      "label": "G-meter: swap left / right",
-      "type": "bool",
-      "default": false
+      "key": "rShiftOnD",
+      "label": "Diesel shift lights: on from",
+      "type": "number",
+      "unit": "rpm",
+      "default": 4000,
+      "steps": [2000, 2100, 2200, 2300, 2400, 2500, 2600, 2700, 2800, 2900, 3000, 3100, 3200, 3300, 3400, 3500, 3600, 3700, 3800, 3900, 4000, 4100, 4200, 4300, 4400, 4500, 4600, 4700, 4800, 4900, 5000, 5100, 5200, 5300, 5400, 5500]
     },
     {
-      "key": "gFlipLong",
-      "label": "G-meter: brake on top",
-      "type": "bool",
-      "default": false
+      "key": "rShiftRedD",
+      "label": "Diesel shift lights: all red from",
+      "type": "number",
+      "unit": "rpm",
+      "default": 4500,
+      "steps": [2000, 2100, 2200, 2300, 2400, 2500, 2600, 2700, 2800, 2900, 3000, 3100, 3200, 3300, 3400, 3500, 3600, 3700, 3800, 3900, 4000, 4100, 4200, 4300, 4400, 4500, 4600, 4700, 4800, 4900, 5000, 5100, 5200, 5300, 5400, 5500]
     },
     {
-      "key": "gRange",
-      "label": "G-meter range",
-      "type": "choice",
-      "default": 1.2,
-      "options": [
-        [
-          0.8,
-          "0.8 g"
-        ],
-        [
-          1.0,
-          "1.0 g"
-        ],
-        [
-          1.2,
-          "1.2 g"
-        ],
-        [
-          1.5,
-          "1.5 g"
-        ],
-        [
-          2.0,
-          "2.0 g"
-        ]
-      ]
+      "key": "rShiftFlashD",
+      "label": "Diesel shift lights: flashing from",
+      "type": "number",
+      "unit": "rpm",
+      "default": 4700,
+      "steps": [2000, 2100, 2200, 2300, 2400, 2500, 2600, 2700, 2800, 2900, 3000, 3100, 3200, 3300, 3400, 3500, 3600, 3700, 3800, 3900, 4000, 4100, 4200, 4300, 4400, 4500, 4600, 4700, 4800, 4900, 5000, 5100, 5200, 5300, 5400, 5500]
     },
     {
-      "key": "gTrail",
-      "label": "G-meter trail",
-      "type": "choice",
-      "default": 2,
-      "options": [
-        [
-          0,
-          "Off"
-        ],
-        [
-          1,
-          "1 s"
-        ],
-        [
-          2,
-          "2 s"
-        ],
-        [
-          4,
-          "4 s"
-        ]
-      ]
+      "key": "rShiftOnP",
+      "label": "Petrol shift lights: on from",
+      "type": "number",
+      "unit": "rpm",
+      "default": 6000,
+      "steps": [3000, 3100, 3200, 3300, 3400, 3500, 3600, 3700, 3800, 3900, 4000, 4100, 4200, 4300, 4400, 4500, 4600, 4700, 4800, 4900, 5000, 5100, 5200, 5300, 5400, 5500, 5600, 5700, 5800, 5900, 6000, 6100, 6200, 6300, 6400, 6500, 6600, 6700, 6800, 6900, 7000, 7100, 7200, 7300, 7400, 7500, 7600, 7700, 7800, 7900, 8000]
+    },
+    {
+      "key": "rShiftRedP",
+      "label": "Petrol shift lights: all red from",
+      "type": "number",
+      "unit": "rpm",
+      "default": 6500,
+      "steps": [3000, 3100, 3200, 3300, 3400, 3500, 3600, 3700, 3800, 3900, 4000, 4100, 4200, 4300, 4400, 4500, 4600, 4700, 4800, 4900, 5000, 5100, 5200, 5300, 5400, 5500, 5600, 5700, 5800, 5900, 6000, 6100, 6200, 6300, 6400, 6500, 6600, 6700, 6800, 6900, 7000, 7100, 7200, 7300, 7400, 7500, 7600, 7700, 7800, 7900, 8000]
+    },
+    {
+      "key": "rShiftFlashP",
+      "label": "Petrol shift lights: flashing from",
+      "type": "number",
+      "unit": "rpm",
+      "default": 6800,
+      "steps": [3000, 3100, 3200, 3300, 3400, 3500, 3600, 3700, 3800, 3900, 4000, 4100, 4200, 4300, 4400, 4500, 4600, 4700, 4800, 4900, 5000, 5100, 5200, 5300, 5400, 5500, 5600, 5700, 5800, 5900, 6000, 6100, 6200, 6300, 6400, 6500, 6600, 6700, 6800, 6900, 7000, 7100, 7200, 7300, 7400, 7500, 7600, 7700, 7800, 7900, 8000]
     },
     {
       "key": "nightDim",
@@ -881,256 +609,6 @@
           "Off"
         ]
       ]
-    },
-    {
-      "key": "badge",
-      "label": "Badge",
-      "type": "choice",
-      "default": "none",
-      "options": [
-        [
-          "none",
-          "None"
-        ],
-        [
-          "128ti",
-          "128ti"
-        ],
-        [
-          "M135i",
-          "M135i"
-        ],
-        [
-          "228i",
-          "228i"
-        ],
-        [
-          "230i",
-          "230i"
-        ],
-        [
-          "M235i",
-          "M235i"
-        ],
-        [
-          "M240i",
-          "M240i"
-        ],
-        [
-          "320i",
-          "320i"
-        ],
-        [
-          "330i",
-          "330i"
-        ],
-        [
-          "330e",
-          "330e"
-        ],
-        [
-          "M340i",
-          "M340i"
-        ],
-        [
-          "430i",
-          "430i"
-        ],
-        [
-          "M440i",
-          "M440i"
-        ],
-        [
-          "i4 eDrive40",
-          "i4 eDrive40"
-        ],
-        [
-          "i4 M50",
-          "i4 M50"
-        ],
-        [
-          "530i",
-          "530i"
-        ],
-        [
-          "530e",
-          "530e"
-        ],
-        [
-          "540i",
-          "540i"
-        ],
-        [
-          "545e",
-          "545e"
-        ],
-        [
-          "M550i",
-          "M550i"
-        ],
-        [
-          "i5 M60",
-          "i5 M60"
-        ],
-        [
-          "740i",
-          "740i"
-        ],
-        [
-          "760i",
-          "760i"
-        ],
-        [
-          "i7 M70",
-          "i7 M70"
-        ],
-        [
-          "840i",
-          "840i"
-        ],
-        [
-          "M850i",
-          "M850i"
-        ],
-        [
-          "X1 M35i",
-          "X1 M35i"
-        ],
-        [
-          "X2 M35i",
-          "X2 M35i"
-        ],
-        [
-          "X3 30i",
-          "X3 30i"
-        ],
-        [
-          "X3 M40i",
-          "X3 M40i"
-        ],
-        [
-          "X3 M50",
-          "X3 M50"
-        ],
-        [
-          "X4 M40i",
-          "X4 M40i"
-        ],
-        [
-          "X5 40i",
-          "X5 40i"
-        ],
-        [
-          "X5 M60i",
-          "X5 M60i"
-        ],
-        [
-          "X6 M60i",
-          "X6 M60i"
-        ],
-        [
-          "X7 M60i",
-          "X7 M60i"
-        ],
-        [
-          "XM",
-          "XM"
-        ],
-        [
-          "Z4 30i",
-          "Z4 30i"
-        ],
-        [
-          "Z4 M40i",
-          "Z4 M40i"
-        ],
-        [
-          "i4",
-          "i4"
-        ],
-        [
-          "i5",
-          "i5"
-        ],
-        [
-          "i7",
-          "i7"
-        ],
-        [
-          "iX",
-          "iX"
-        ],
-        [
-          "iX M60",
-          "iX M60"
-        ],
-        [
-          "M2",
-          "M2"
-        ],
-        [
-          "M3",
-          "M3"
-        ],
-        [
-          "M4",
-          "M4"
-        ],
-        [
-          "M5",
-          "M5"
-        ],
-        [
-          "M8",
-          "M8"
-        ],
-        [
-          "X3 M",
-          "X3 M"
-        ],
-        [
-          "X4 M",
-          "X4 M"
-        ],
-        [
-          "X5 M",
-          "X5 M"
-        ],
-        [
-          "X6 M",
-          "X6 M"
-        ],
-        [
-          "B3",
-          "B3"
-        ],
-        [
-          "B4",
-          "B4"
-        ],
-        [
-          "B5",
-          "B5"
-        ],
-        [
-          "B8",
-          "B8"
-        ],
-        [
-          "XB7",
-          "XB7"
-        ],
-        [
-          "XD3",
-          "XD3"
-        ]
-      ]
-    },
-    {
-      "key": "badgeBMW",
-      "label": "BMW lettering on the badge",
-      "type": "bool",
-      "default": true
     },
     {
       "key": "demo",

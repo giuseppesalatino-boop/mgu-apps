@@ -488,6 +488,49 @@ async function run(impl) {
         throw e;
     }
 }
+/* ---------------- run-time language (app.json "i18n", kit/tools/build.py; from mgu-apps' vendored kit) ---------------- */
+// The texts follow the iDrive's display language (HMIContext.currentDisplayLanguage, read as the MGU Store
+// reads it: the HMI context of this iDrive, else the second one), unless the app's Language setting names
+// one. English until the HMI answers, and for a language the app doesn't ship.
+const HMI_LANGUAGES = {
+    ITALIENISCH: 'it', DEUTSCH: 'de', SPANISCH: 'es', SPANISCH__US: 'es', RUSSISCH: 'ru', KOREANISCH: 'ko',
+    CHINESISCH_SIMPLE: 'zh-CN', KANTONESISCH_SIMPLE: 'zh-CN', CHINESISCH_TRADITIONELL: 'zh-TW', KANTONESISCH_TRADITIONELL: 'zh-TW',
+};
+const HMI_CONTEXTS = [['de.bmw.infotainment.hmi.hmicontext.HMIContext', 'HMI_CID'], ['de.bmw.infotainment.hmi.hmicontext2.HMIContext2', '1']];
+/** An enum as the SOME/IP binding gives it: its name, or a struct holding it. */
+function enumName(v) {
+    if (typeof v === 'string') return v;
+    if (v && typeof v === 'object') { for (const k of Object.keys(v)) { const s = enumName(v[k]); if (s) return s; } }
+    return null;
+}
+function followLanguage(settings) {
+    const i18n = require('./i18n');
+    if (!i18n.languages().length) return;
+    let hmi = null, seen = false;
+    const apply = () => {
+        const chosen = settings.get('language');
+        const own = chosen && chosen !== 'auto';
+        const code = own ? chosen : (HMI_LANGUAGES[hmi] || 'en');
+        if (i18n.setLanguage(code)) log.info('language ' + i18n.getLanguage() + (own ? ' (setting)' : ' (iDrive: ' + hmi + ')'));
+    };
+    apply();
+    settings.onChange((k) => { if (k === 'language') apply(); });
+    const take = (v) => {
+        if (!seen) { seen = true; log.info('iDrive display language: ' + JSON.stringify(v)); }
+        const name = enumName(v);
+        if (name && name !== hmi) { hmi = name; apply(); }
+    };
+    const signals = require('./signals');
+    const follow = (i) => signals.watch(HMI_CONTEXTS[i][0], HMI_CONTEXTS[i][1], { currentDisplayLanguage: take }, log)
+        .then((res) => {
+            if (res.error && i + 1 < HMI_CONTEXTS.length) return follow(i + 1);
+            if (res.error) log.info('iDrive display language unavailable (' + res.error + '): the Language setting decides');
+            return null;
+        })
+        .catch((e) => log.warn('display language: ' + e));
+    follow(0);
+}
+
 async function runInner(impl) {
     const app = new OnlineApp();
     log.info('starting ' + SPEC.id + ' ' + SPEC.version);
@@ -512,6 +555,7 @@ async function runInner(impl) {
     await app.start();
     active();
     const settings = new Settings(SPEC.settings);
+    followLanguage(settings);
     // impl.background(bg): what the app does with or without its screens (app.json "autostart": true, an app the
     // platform starts by itself); bg = { app, log, settings, signals, spec, dataDir }. What it returns is
     // ctx.background for impl.start. From the upstream MGU App Kit (issue #16).

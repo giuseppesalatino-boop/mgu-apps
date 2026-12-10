@@ -71,6 +71,13 @@ function headUnit(stage, o) {
     const { Display } = require(path.join(kitDir, 'display'));
     settings.onChange = settings.onChange || (() => {});
     display = hu.display = new Display(ui, log, spec, settings, themeFn);
+    // run-time languages: the Language setting, else MGU_EMU_LANG (it, de, ...)
+    const i18n = require(path.join(kitDir, 'i18n'));
+    if (i18n.languages && i18n.languages().length) {
+        const lang = () => { const v = settings.get('language'); i18n.setLanguage(v && v !== 'auto' ? v : (process.env.MGU_EMU_LANG || 'en')); };
+        lang();
+        settings.onChange((k) => { if (k === 'language') lang(); });
+    }
     if (live) ui.display = display;
     else {
         // every frame goes to the stream, also unchanged ones (frames=<n> must stay in step with time)
