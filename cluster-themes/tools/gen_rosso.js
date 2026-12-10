@@ -34,7 +34,10 @@ function bspline(P, N) {
 const WING_OUTLINE = bspline([[1000, 40], [760, 46], [440, 62], [110, 214], [78, 380], [150, 544], [330, 548], [620, 548], [1000, 548]], 39);
 
 // the left wing for the shader: super-ellipse corners fitted to WING_OUTLINE (a loop over its points rebooted the KOMBI)
-const WING = [760.4, 363.6, 669, 316.6, 405.4, 306.6, 183.8, 3.08, 2.07];
+// [top cx, cy, rx, ry, bottom cx, rx, ry, n, top n]; the bottom rx is derived so both corners reach the same leftmost x
+// (where they meet at cy the edge must not step)
+const WING_T = [760.41, 362.55, 664.1, 316.6], WING_B = [388.13, 181.6, 3.02], WING_NT = 2.07;
+const WING = [...WING_T, WING_B[0], +(WING_B[0] - (WING_T[0] - WING_T[2])).toFixed(3), WING_B[1], WING_B[2], WING_NT];
 void WING_OUTLINE;
 
 const W = [];

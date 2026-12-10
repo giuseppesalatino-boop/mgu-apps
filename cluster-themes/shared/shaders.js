@@ -1786,10 +1786,11 @@ float sdBox(vec2 p, vec4 r, float rad) {
     vec2 q = abs(p - (r.xy + hs)) - (hs - vec2(rad));
     return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - rad;
 }
-// the wing's implicit function: 0 on the edge, < 0 inside (not a distance: main divides by its gradient)
-float wingF(vec2 p) {
+// the wing's implicit function: 0 on the edge, < 0 inside (not a distance: main divides by its gradient). "top": the
+// top corner's formula, chosen once per pixel so the gradient's neighbours never cross to the other corner's
+float wingF(vec2 p, bool top) {
     vec2 q; float n;
-    if (p.y < u_wingT.y) { q = max(vec2(u_wingT.x - p.x, u_wingT.y - p.y), 0.0) / u_wingT.zw; n = u_wingN; }
+    if (top) { q = max(vec2(u_wingT.x - p.x, u_wingT.y - p.y), 0.0) / u_wingT.zw; n = u_wingN; }
     else { q = max(vec2(u_wingB.x - p.x, p.y - u_wingT.y), 0.0) / u_wingB.yz; n = u_wingB.w; }
     q = max(q, vec2(1e-4));
     return pow(pow(q.x, n) + pow(q.y, n), 1.0 / n) - 1.0;
@@ -1817,8 +1818,9 @@ void main() {
 
     // the wings: a smooth dark panel a level behind the dial, a thin bright rim, lit from the top
     vec2 pm = vec2(p.x < C.x ? p.x : 2.0 * C.x - p.x, p.y);
-    float f0 = wingF(pm);
-    vec2 gf = vec2(wingF(pm + vec2(1.0, 0.0)) - f0, wingF(pm + vec2(0.0, 1.0)) - f0);
+    bool top = pm.y < u_wingT.y;
+    float f0 = wingF(pm, top);
+    vec2 gf = vec2(wingF(pm + vec2(1.0, 0.0), top) - f0, wingF(pm + vec2(0.0, 1.0), top) - f0);
     float wd = f0 / max(length(gf), 1e-5);                         // about the distance to the edge, px
     float inW = cov(wd);
     // a soft raised frame: a rounded rim 16 px wide, its slope lit from the top left, soft shadows in and out
