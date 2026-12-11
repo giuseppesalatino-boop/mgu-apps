@@ -1,0 +1,12 @@
+50749b20c9fd5d08dc18eae173ba5ff1  deploy-car.sh
+4b789054d175c74b581d2ccafc9db347  mgu-app-install.sh
+3d5b5c306bd89474cb8346095a656ff7  mainapp-patch.js
+fe25859af47d629159b6f476b53d0e1d  apps/mview_test@0.3.0.mgu
+c2c55fecf0ec08fbf15a456eff9620d9  mgu-renderd
+dc04e62c22c22559d6d8f490102b69f2  mgu-inputgate.so
+c1fb743dc1d08b066126dfabd6f16779  foreground_gate.js
+0c200cc454378ba0dd884c2dd07d27bf  hmi_template.js
+3cc3c3416713566b303c4610cb8a9a82  mgu-render-hmi.sh
+2e6ebf0bb77c05058cc913123ba9e560  mgu-render-hmi-guard.sh
+1ebbd3e34237af26da5dc08a4e440464  LICENSE
+d8c907e3a93c9c789124f726572c7c64  LICENSE.mgu-renderd
