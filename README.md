@@ -10,6 +10,7 @@ Apps for the BMW iDrive 7 (MGU) head unit by [giuseppesalatino-boop](https://git
 | **Cockpit+** | [`cockpit-plus/`](cockpit-plus) | The CarPlay / Android Auto map on the instrument cluster (FullView, center or stock), GPU speedometer, BC cards (media, trip, tyres, charging) and an enhanced HUD, read-only. Italian / English edition of [Hyperionism's Cockpit+](https://github.com/Hyperionism/idrive7-cockpit-plus) (GPL-3.0). Works with the Store's Cluster renderer and Maps on cluster, which stay installed: its companion tool `cockpit-fullview` brings the FullView builds of both (GPL / MPL) |
 | **Cluster Themes** | [`cluster-themes/apps/cluster_themes`](cluster-themes/apps/cluster_themes) | Redraws the whole instrument cluster in a theme (GT3, M, M view, Vector, Sport, Cruise, Dyno and more), one per drive mode, with calibration themes (grid, map window, warning lights). Needs the Store's cluster-render |
 | **HUD Widgets** | [`cluster-themes/apps/idrive_hud_widgets`](cluster-themes/apps/idrive_hud_widgets) | Your own readouts on the windshield HUD: gear, shift lights, boost, temperatures, G-meter, trip figures; ten layouts. Needs the Store's cluster-render |
+| **M-View Test** | [`mview-test/app`](mview-test/app) | Test tool: asks the cluster for the M instrument view, Standard or Individual, and sets the M1 mode and drive mode 1 over SOME/IP. Writes nothing until *Send to cluster* is armed in Settings; the writes are lost at the next ignition cycle |
 
 ## Install from the MGU Store
 

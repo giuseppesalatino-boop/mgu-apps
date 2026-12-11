@@ -143,6 +143,29 @@
         ],
         "output": "cluster-themes/dist/{id}@{version}.tgz"
       }
+    },
+    {
+      "id": "mview_test",
+      "kind": "app",
+      "path": "mview-test/app",
+      "title": "M-View Test",
+      "description": "Drives the M instrument view and the M modes from the head unit over SOME/IP (test tool; writes only when armed in Settings)",
+      "mguHmi": [
+        "ID7"
+      ],
+      "icon": "icon.png",
+      "build": {
+        "python": "tools/build_unit.py",
+        "args": [
+          "{id}",
+          "{dir}"
+        ],
+        "sdk": "vendor/idrive7-apps/oap-sdk",
+        "shared": [
+          "vendor/idrive7-apps"
+        ],
+        "output": "vendor/idrive7-apps/dist/{id}@{version}.tgz"
+      }
     }
   ]
 }

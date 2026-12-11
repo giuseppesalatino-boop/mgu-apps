@@ -1,0 +1,75 @@
+{
+  "id": "mview_test",
+  "title": "M-View Test",
+  "description": "Drives the M instrument view and the M modes from the head unit over SOME/IP (test tool; writes only when armed in Settings)",
+  "version": "0.3.0",
+  "vendor": "custom",
+  "loggingId": "OA9E",
+  "signals": {
+    "de.bmw.infotainment.KombiIF": {
+      "operationConfigKombi": "w",
+      "statusConfigurationKombi5": "rs"
+    },
+    "de.bmw.infotainment.misc.MDrive": {
+      "_optional": "the M-System provider; this app commands its M mode",
+      "mSystem": "w",
+      "operationMSystemsMDrive": "w",
+      "controlDisplayMSystems": "rs",
+      "controlDisplayMSystemsMDrive": "rs"
+    },
+    "de.bmw.infotainment.drivingexcitement.FES": {
+      "statusFESVehicleDynamicSwitchHMI": "rs"
+    }
+  },
+  "screens": [
+    {
+      "name": "MAIN",
+      "kind": "canvas",
+      "title": "M-View Test",
+      "buttons": [
+        [
+          "BTN_MVIEW",
+          "M view"
+        ],
+        [
+          "BTN_STD",
+          "Standard"
+        ],
+        [
+          "BTN_INDIV",
+          "Individual"
+        ],
+        [
+          "BTN_M1",
+          "M1 mode"
+        ],
+        [
+          "BTN_FM1",
+          "Drive mode 1"
+        ],
+        [
+          "BTN_SETTINGS",
+          "Settings"
+        ]
+      ]
+    }
+  ],
+  "settings": [
+    {
+      "key": "arm",
+      "label": "Send to cluster",
+      "type": "choice",
+      "default": "off",
+      "options": [
+        [
+          "off",
+          "Disarmed · buttons only log (safe)"
+        ],
+        [
+          "on",
+          "Armed · buttons write the real cluster / M-System"
+        ]
+      ]
+    }
+  ]
+}
