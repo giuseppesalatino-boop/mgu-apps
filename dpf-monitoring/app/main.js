@@ -104,6 +104,8 @@ const SETTLE_MS = 180000;          // a pause shorter than this goes on as the s
 const RUN_RPM = 400;               // engine running from here
 const HIST_KM = 1000;              // History's soot line: the last 1,000 km
 const AD_DENSITY = 1090;           // g per litre of AdBlue
+/** The AdBlue in the tank, in litres: the AdBlue unit's level, else from the engine unit's mass. */
+const adLitres = (d) => (G.isNum(d.adLevel) ? d.adLevel : G.isNum(d.adMass) ? d.adMass / AD_DENSITY : null);
 const AD_SOON_KM = 2400, AD_NOW_KM = 1000;
 const SCR_WARM_C = 180;            // the SCR catalyst converts from about here
 const EGR_OPEN = 3;                // % from which an EGR valve counts as open
@@ -364,10 +366,15 @@ mgu.run({
          * the filter. Requested: 44BB not 0 while none runs (both of its observed encodings). Ended: a pause under
          * SETTLE_MS goes on as the same regeneration; completed when the distance since the last regeneration (44BF)
          * starts again from 0 (or most of the soot is burnt), interrupted after SETTLE_MS of engine running without. */
-        const demoStore = () => ({ log: [], learned: [], samples: [], dist: 0, seen0: {}, seen1: {}, thrLoad: null });
+        const demoStore = () => ({ log: [], learned: [], samples: [], dist: 0, seen0: {}, seen1: {}, thrLoad: null, adMax: 16 });
         let dstore = demoStore();
         let snap = null;
         const S = () => (snap && snap.demo ? dstore : store);
+        // the AdBlue tank in litres: as set in Settings, else the most seen in it so far (a refill fills it)
+        const adTank = () => {
+            const set = Number(settings.get('adTank')) || 0, seen = S().adMax;
+            return set > 0 ? { l: set, learned: false } : G.isNum(seen) ? { l: seen, learned: true } : null;
+        };
         let regen = null, latch = false, askedUntil = 0;
         const heat = { hot: false, hotMs: 0, coolMs: 0 };
 
@@ -465,6 +472,9 @@ mgu.run({
                 if (d.tDpf >= HOT_C) { heat.coolMs = 0; heat.hotMs += dt; if (heat.hotMs >= HOT_MS && (running() || !G.isNum(d.soot) || d.soot >= threshold() * 0.5)) heat.hot = true; }
                 else if (d.tDpf < COOL_C) { heat.hotMs = 0; heat.coolMs += dt; if (heat.coolMs >= HOT_MS) heat.hot = false; }
             }
+            // the AdBlue tank: the most seen in it
+            const adL = adLitres(d);
+            if (G.isNum(adL) && adL >= 1 && adL <= 40 && !(G.isNum(st.adMax) && adL <= st.adMax + 0.05)) { st.adMax = Math.round(adL * 10) / 10; if (!d.demo) save(); }
             const f = flag(d, st);
             const on = engine === false ? false : f.trusted ? (f.bit === null ? running() : f.bit === 1) : f.bit === 1 || heat.hot;
             if (on) {
@@ -703,7 +713,8 @@ mgu.run({
         }
 
         function drawAdblue(cv, P, d) {
-            const level = G.isNum(d.adLevel) ? d.adLevel : G.isNum(d.adMass) ? d.adMass / AD_DENSITY : null;
+            const level = adLitres(d), tank = adTank();
+            const pct = G.isNum(level) && tank ? G.clamp(level / tank.l * 100, 0, 100) : null;
             const est = !G.isNum(d.adLevel) && G.isNum(level);
             ID7.card(cv, P, 40, 46, 750, 196);
             cv.text('AdBlue range', 64, 84, 24, P.text2);
@@ -711,7 +722,9 @@ mgu.run({
             ID7.slantBar(cv, P, 64, 154, 702, 26, { value: Dk(d.adRange), min: 0, max: MI() ? 5000 : 8000, ticks: 4 });
             cv.text('AdBlue level' + (est ? ' (from the engine unit, approx.)' : ''), 64, 290, 24, P.text2);
             ID7.value(cv, P, 64, 342, level, 'l', 46, { decimals: 1 });
-            ID7.slantBar(cv, P, 64, 360, 702, 26, { value: level, min: 0, max: 25, ticks: 5 });
+            if (G.isNum(pct)) ID7.value(cv, P, 64 + 702, 342, Math.round(pct), '%', 46, { align: 'right' });
+            if (tank) cv.text('Tank ' + num(tank.l, 1, 'l') + (tank.learned && !est ? ' (most seen so far)' : ''), 64 + 702, 290, 20, P.dim, { align: 'right' });
+            ID7.slantBar(cv, P, 64, 360, 702, 26, { value: level, min: 0, max: tank ? tank.l : Math.max(10, Math.ceil((level || 0) * 1.25 / 5) * 5), ticks: 4 });
             let title, dot = null, sub;
             if (!G.isNum(d.adRange) && !G.isNum(level)) { title = 'No AdBlue data'; sub = d.demo ? '' : why('adRange'); }
             else if (G.isNum(d.adRange) && d.adRange <= AD_NOW_KM) { title = 'Refill AdBlue now'; dot = P.heat; sub = 'Range ' + dist(d.adRange); }
