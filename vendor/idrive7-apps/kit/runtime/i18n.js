@@ -60,6 +60,17 @@ function plural(n, one1, other, lang) {
     const forms = dict[key].split('|'), rule = PLURAL_RULES[lng] || PLURAL_RULES.en;
     return forms[Math.min(rule(n), forms.length - 1)];
 }
+// Spanish: a text found only through a key of another case takes the case the English draws it in:
+// "HARDEST STOP" by "Hardest stop" stays uppercase, "Dial" by "dial" starts with a capital, "shifts" in
+// a sentence by "Shifts" starts small (unless the translation starts with an acronym such as HUD).
+// Other catalogs keep their own case.
+function caseLike(word, text) {
+    if (language !== 'es' || !text) return text;
+    if (/[A-Z]/.test(word) && word === word.toUpperCase()) return text.toUpperCase();
+    if (/^[A-Z]/.test(word)) return text.charAt(0).toUpperCase() + text.slice(1);
+    if (/^[a-z]/.test(word) && /^.\p{Ll}/u.test(text)) return text.charAt(0).toLowerCase() + text.slice(1);
+    return text;
+}
 function t(value) {
     const s = String(value == null ? '' : value);
     if (language === 'en') return s;
@@ -72,14 +83,21 @@ function t(value) {
     if (Object.prototype.hasOwnProperty.call(dict, key)) {
         out = s.slice(0, s.indexOf(key)) + dict[key] + s.slice(s.indexOf(key) + key.length);
     } else if (Object.prototype.hasOwnProperty.call(folded, key.toLowerCase())) {
-        out = s.slice(0, s.indexOf(key)) + folded[key.toLowerCase()] + s.slice(s.indexOf(key) + key.length);
+        out = s.slice(0, s.indexOf(key)) + caseLike(key, folded[key.toLowerCase()]) + s.slice(s.indexOf(key) + key.length);
     } else {
         // Short words need context: "min 70" is a minimum, "12 min" is minutes.
-        out = language === 'zh-CN' ? s.replace(/\bmin(?=\s+-?\d)/g, '最小').replace(/\bmax(?=\s+-?\d)/g, '最大')
+        // Keep numeric battery capacity values/units while removing the English "of".
+        out = language === 'ko' ? s.replace(/(\d+(?:\.\d+)?)\s+of\s+(\d+(?:\.\d+)?)\s+Ah\b/gi, '$1 / $2 Ah') :
+            (language === 'zh-CN' || language === 'zh-TW') ? s.replace(/\bmin(?=\s+-?\d)/g, '最小').replace(/\bmax(?=\s+-?\d)/g, '最大')
             .replace(/\bAVG(?=\s+[+-]?\d)/g, '平均').replace(/\bACC\b/g, '加速') :
             language === 'ru' ? s.replace(/\bmin(?=\s+-?\d)/g, 'мин.').replace(/\bmax(?=\s+-?\d)/g, 'макс.')
-                .replace(/\bAVG(?=\s+[+-]?\d)/g, 'СРЕД.').replace(/\bACC\b/g, 'РАЗГОН') : s;
-        if (pattern) out = out.replace(pattern, (_, before, word) => before + (dict[word] || folded[word.toLowerCase()]));
+                .replace(/\bAVG(?=\s+[+-]?\d)/g, 'СРЕД.').replace(/\bACC\b/g, 'РАЗГОН') :
+            language === 'es' ? s.replace(/\bmin(?=\s+-?\d)/g, 'mín.').replace(/\bmax(?=\s+-?\d)/g, 'máx.')
+                .replace(/\bAVG(?=\s+[+-]?\d)/g, 'MED.').replace(/\bACC\b/g, 'ACEL.')
+                // "2 of 3" -> "2 de 3"; "5 min ago" (or a number before a translated "min atrás") -> "hace 5 min"
+                .replace(/(\d) of (?=[~\d])/g, '$1 de ')
+                .replace(/(\d+) ?(s|m|min|h|days|días) (?:ago|atrás)\b/g, (_, n, u) => 'hace ' + n + ' ' + ({ m: 'min', days: 'días' }[u] || u)) : s;
+        if (pattern) out = out.replace(pattern, (_, before, word) => before + (dict[word] || caseLike(word, folded[word.toLowerCase()])));
     }
     if (out === s && process.env.I18N_MISS) { try { require('fs').appendFileSync(process.env.I18N_MISS, s + '\n'); } catch (e) { /* debug only */ } }
     if (cache.size >= 2048) cache.clear();

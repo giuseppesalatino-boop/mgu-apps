@@ -1,7 +1,7 @@
 {
   "id": "mview_test",
   "title": "M-View Test",
-  "description": "Drives the M instrument view and the M modes from the head unit over SOME/IP (test tool; writes only when armed in Settings)",
+  "description": "Bench for the M instrument view without the M Track CAN module. Sends correctly-formed command structs over SOME/IP (untouched members carry each enum's own no-action value, not SIGNAL_UNBEFUELLT): KombiIF preselect M view/Standard/Individual, MDrive mSystem M1 and operationMSystemsMDrive drive-mode. Reads the M-System engine-mode (liveness), the Modustafel, the cluster preselect and the FES switch. Writes are armed behind a setting and volatile.",
   "version": "0.3.0",
   "vendor": "custom",
   "loggingId": "OA9E",

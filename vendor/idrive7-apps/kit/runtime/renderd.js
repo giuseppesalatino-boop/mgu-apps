@@ -26,9 +26,10 @@ const rec = require('./record');
 // link): an older renderer still installed beside mgu-render never gets the apps
 const SOCKETS = process.env.MGU_RENDERD_SOCKET ? [process.env.MGU_RENDERD_SOCKET] : ['/run/mgu-renderd/renderd.sock', '/run/mgu-render/render.sock'];
 const SOCKET = SOCKETS[0];
-// (a Windows named pipe - the emulator on Windows - stats as a file, and only by connecting to it: it is tried,
-// and connect() retries until it is there)
-const isSocket = (p) => { if (/^\\\\[.?]\\pipe\\/.test(p)) return true; try { return fs.statSync(p).isSocket(); } catch (e) { return false; } };
+// (a Windows named pipe, the emulator's renderer on a PC (kit/tools/emu.js), is no file stat() can call a socket:
+// without this the app finds no renderer, draws in software and gets no touch)
+const isPipe = (p) => process.platform === 'win32' && String(p).toLowerCase().indexOf('\\\\.\\pipe\\') === 0;
+const isSocket = (p) => { if (isPipe(p)) return true; try { return fs.statSync(p).isSocket(); } catch (e) { return false; } };
 const M = { HELLO: 1, PLACE: 2, SHOW: 3, ATLAS: 4, RAMP: 5, LAYER: 6, FRAME: 7, DROP_LAYER: 8, IMAGE: 9, GRAB: 10 };
 const E = { READY: 101, TICK: 102, ERROR: 103, STATS: 104, CCU: 105 };
 // touch (mgu-render, IterioDev's mgu-renderd): message 9 is CLAIM there; 105 and 106 come back as TOUCH and CLOSED
@@ -69,6 +70,7 @@ class RenderClient extends EventEmitter {
         this.claimed = null;         // the claims sent on this connection (JSON), null: none yet
         this.native = false;         // this connection speaks mgu-render/1 (X_READY came)
         this.info = null;            // X_READY: { touch, controller, frontGate }
+        this.area = null;            // X_READY: the app area { x, y, w, h } (screen px), null: not told
         this.onScreen = null;        // X_STATE: the renderer shows us (null: not told)
     }
 
@@ -79,6 +81,11 @@ class RenderClient extends EventEmitter {
         if (this.opts.file) {
             this.fd = fs.openSync(this.opts.file, 'w');
             this.connected = this.ready = true;
+            // testing: the screen another head unit's renderer tells (MGU_RENDERD_SCREEN=2880x960: iDrive 8)
+            const m = /^(\d+)x(\d+)$/.exec(process.env.MGU_RENDERD_SCREEN || '');
+            if (m) this.screen = { w: Number(m[1]), h: Number(m[2]) };
+            // as the car's renderer: touch routing on, so the kit runs the screen (tabs, no button bar)
+            this.touch = process.env.MGU_RENDERD_TOUCH !== '0';
             this._write(msg(M.HELLO, this._hello()));
             if (this.opts.native) { this.native = true; this._write(this._u32msg(X.MODE, [X_MODE_LAYER])); }
             setImmediate(() => this.emit('ready', this.screen));
@@ -96,7 +103,7 @@ class RenderClient extends EventEmitter {
             this._reset();
             this.inbuf = Buffer.alloc(0);   // (a message cut off with the last connection)
             s.setNoDelay && s.setNoDelay(true);
-            this.native = false; this.info = null; this.onScreen = null;
+            this.native = false; this.info = null; this.area = null; this.onScreen = null;
             this.claimed = null;
             this._write(msg(M.HELLO, this._hello()));
             // upstream renderers take these before READY; they are sent again once READY came
@@ -113,9 +120,18 @@ class RenderClient extends EventEmitter {
             const was = this.ready;
             this.connected = this.ready = this.native = false; this.sock = null; this.waiting = false; this.onScreen = null;
             if (was) { this.log.warn('renderd: connection closed'); this.emit('close'); }
-            if (!this.closed) this.retry = setTimeout(() => { this.retry = null; this.connect(); }, 3000);
+            if (!this.closed) this.retry = setTimeout(() => { this.retry = null; this.connect(); }, this.soon ? 0 : 3000);
+            this.soon = false;
         });
         return this;
+    }
+    /** A fresh connection at once: the renderer's READY again, with what it offers now (its capabilities are
+     * those of the moment it answered HELLO). */
+    reconnect() {
+        if (this.closed || !this.sock || !this.ready) return false;
+        this.soon = true;
+        this.sock.destroy();
+        return true;
     }
     /**
      * Have the iDrive controller to ourselves (the HMI ignores the knob, press and tilt while it
@@ -169,6 +185,22 @@ class RenderClient extends EventEmitter {
         if (this.fd !== null) { fs.writeSync(this.fd, b); return true; }
         return this.sock && this.connected ? this.sock.write(b) : false;
     }
+    /* A buffer for one IMAGE message of `size` bytes: the one kept for that size once the socket has passed
+     * it on (a big picture every frame - DOOM's 1920 x 504 view - would otherwise leave two new copies of
+     * several MB a frame, which Node 8 frees late: the app's memory grows until the app manager stops it). */
+    _imageBuf(size) {
+        const pool = this.imgPool || (this.imgPool = new Map());
+        const free = this.fd !== null || !this.sock || this.sock.bufferSize === 0;
+        let b = free ? pool.get(size) : null;
+        if (!b) {
+            b = Buffer.allocUnsafe(size);
+            if (size >= 65536) {
+                if (pool.size >= 4) pool.delete(pool.keys().next().value);
+                pool.set(size, b);
+            }
+        }
+        return b;
+    }
     _u32msg(type, arr) { const u = new Uint32Array(arr); return msg(type, words(u)); }
 
     _data(d) {
@@ -182,6 +214,8 @@ class RenderClient extends EventEmitter {
                 const caps = p.readUInt32LE(8);
                 this.native = true;
                 this.info = { touch: !!(caps & 1), controller: !!(caps & 2), frontGate: !!(caps & 4) };
+                // the app area (where the HMI leaves room for apps, in screen px): after the embed box
+                this.area = p.length >= 44 ? { x: p.readInt32LE(28), y: p.readInt32LE(32), w: p.readInt32LE(36), h: p.readInt32LE(40) } : null;
             } else if (type === E.READY) {
                 this.ready = true; this.errLogged = false;
                 this.screen = { w: p.readUInt32LE(4), h: p.readUInt32LE(8) };
@@ -288,10 +322,11 @@ class RenderClient extends EventEmitter {
         const im = rec.imageById.get(id);
         if (!im || !im.data) return;
         if (this.sent.image.get(id) === im.ver) return;
-        const head = Buffer.alloc(12);
-        head.writeUInt32LE(id, 0); head.writeUInt32LE(im.w, 4); head.writeUInt32LE(im.h, 8);
-        const px = Buffer.from(im.data.buffer, im.data.byteOffset, im.w * im.h * 4);
-        this._write(msg(M.IMAGE, Buffer.concat([head, px])));
+        const n = im.w * im.h * 4, b = this._imageBuf(8 + 12 + n);
+        b.writeUInt32LE(M.IMAGE, 0); b.writeUInt32LE(12 + n, 4);
+        b.writeUInt32LE(id, 8); b.writeUInt32LE(im.w, 12); b.writeUInt32LE(im.h, 16);
+        Buffer.from(im.data.buffer, im.data.byteOffset, n).copy(b, 20);
+        this._write(b);
         this.sent.image.set(id, im.ver);
     }
     _ensureLayer(id) {

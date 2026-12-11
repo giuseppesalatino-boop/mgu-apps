@@ -1,20 +1,5 @@
-diff --git a/kit/runtime/renderd.js b/kit/runtime/renderd.js
-index 35f0d54..3f29bcd 100644
---- a/kit/runtime/renderd.js
-+++ b/kit/runtime/renderd.js
-@@ -26,7 +26,9 @@ const rec = require('./record');
- // link): an older renderer still installed beside mgu-render never gets the apps
- const SOCKETS = process.env.MGU_RENDERD_SOCKET ? [process.env.MGU_RENDERD_SOCKET] : ['/run/mgu-renderd/renderd.sock', '/run/mgu-render/render.sock'];
- const SOCKET = SOCKETS[0];
--const isSocket = (p) => { try { return fs.statSync(p).isSocket(); } catch (e) { return false; } };
-+// (a Windows named pipe - the emulator on Windows - stats as a file, and only by connecting to it: it is tried,
-+// and connect() retries until it is there)
-+const isSocket = (p) => { if (/^\\\\[.?]\\pipe\\/.test(p)) return true; try { return fs.statSync(p).isSocket(); } catch (e) { return false; } };
- const M = { HELLO: 1, PLACE: 2, SHOW: 3, ATLAS: 4, RAMP: 5, LAYER: 6, FRAME: 7, DROP_LAYER: 8, IMAGE: 9, GRAB: 10 };
- const E = { READY: 101, TICK: 102, ERROR: 103, STATS: 104, CCU: 105 };
- // touch (mgu-render, IterioDev's mgu-renderd): message 9 is CLAIM there; 105 and 106 come back as TOUCH and CLOSED
 diff --git a/kit/tools/emu.js b/kit/tools/emu.js
-index 89c6f39..fb2414d 100644
+index 2c50717..81cdb31 100644
 --- a/kit/tools/emu.js
 +++ b/kit/tools/emu.js
 @@ -3,7 +3,7 @@
@@ -35,31 +20,20 @@ index 89c6f39..fb2414d 100644
  // touch routing offered by the renderer (the Store's mgu-render: on; --no-touch or the page's switch: a renderer without
  // it, where the kit draws the slim bar over the HMI's own buttons and every tap is the HMI's)
  const Touch = { on: (() => { const i = args.indexOf('--no-touch'); if (i < 0) return true; args.splice(i, 1); return false; })() };
-@@ -67,9 +69,11 @@ const listApps = () => fs.readdirSync(path.join(ROOT, 'apps')).filter((d) => fs.
+@@ -67,9 +69,10 @@ const listApps = () => fs.readdirSync(path.join(ROOT, 'apps')).filter((d) => fs.
  /** { id: title } from each app's app.json (the HMI's tile labels) */
  const appTitles = () => listApps().reduce((o, id) => { try { o[id] = JSON.parse(fs.readFileSync(path.join(ROOT, 'apps', id, 'app.json'), 'utf8')).title || id; } catch (e) { o[id] = id; } return o; }, {});
  let appId = args[0];
 -if (!appId || listApps().indexOf(appId) < 0) { console.error('usage: node kit/tools/emu.js <app> [--port 8077] [--bg file.png] [--no-touch]\napps: ' + listApps().join(' ')); process.exit(2); }
--// (a short path: Unix socket paths are limited to ~104 bytes)
--const SOCK = path.join(os.tmpdir(), 'mgu-emu-' + process.pid + '.sock');
 +if (!appId || listApps().indexOf(appId) < 0) { console.error('usage: node kit/tools/emu.js <app> [--port 8077] [--bg file.png] [--no-touch] [--diag responder.js]\napps: ' + listApps().join(' ')); process.exit(2); }
-+// (a short path: Unix socket paths are limited to ~104 bytes; Windows has named pipes instead)
-+const SOCK = process.platform === 'win32' ? '\\\\.\\pipe\\mgu-emu-' + process.pid : path.join(os.tmpdir(), 'mgu-emu-' + process.pid + '.sock');
-+// (Windows installs Python as python, and python3 there is often the Store's placeholder)
+ // The Python on Windows is `python` (python.org) or the `py` launcher; `python3` is often only the Store stub.
+-const PYTHON = process.platform === 'win32' ? 'python' : 'python3';
++// PYTHON overrides it.
 +const PYTHON = process.env.PYTHON || (process.platform === 'win32' ? 'python' : 'python3');
- const MAX_MSG = 24 << 20;                       // a bigger message ends the connection (PROTOCOL.md "Framing")
- const PAGE_BEHIND = 8 << 20, PAGE_GONE = 64 << 20;   // bytes queued to a page: frames wait for it / it is closed
- 
-@@ -618,7 +622,7 @@ function build() {
-     App.waiting = null;
-     setStatus('building');
-     let outText = '';
--    const p = App.building = spawn('python3', [path.join(ROOT, 'kit', 'tools', 'build.py'), id], { cwd: ROOT });
-+    const p = App.building = spawn(PYTHON, [path.join(ROOT, 'kit', 'tools', 'build.py'), id], { cwd: ROOT });
-     p.stdout.on('data', (d) => { outText += d; });
-     p.stderr.on('data', (d) => { outText += d; });
-     p.on('error', (e) => { outText += String(e); });
-@@ -671,7 +675,7 @@ function start(id) {
+ // (a short path: Unix socket paths are limited to ~104 bytes). On Windows, Node's net server cannot
+ // listen on a file path (EACCES): there the same protocol goes over a named pipe.
+ const SOCK = process.platform === 'win32' ? '\\\\.\\pipe\\mgu-emu-' + process.pid
+@@ -675,7 +678,7 @@ function start(id) {
          // the user left the app (the page shows the HMI's app picker): a rebuilt app starts without opening, as one
          // the car restarts in the background; a newly chosen app opens
          App.opened = false;
@@ -69,10 +43,25 @@ index 89c6f39..fb2414d 100644
          delete env.MGU_RENDERD_FILE;
          const ch = App.child = fork(path.join(__dirname, 'hu-stub.js'), [path.join(ROOT, 'dist', id), data], { cwd: data, env, stdio: ['ignore', 'pipe', 'pipe', 'ipc'] });
 diff --git a/kit/tools/hu-stub.js b/kit/tools/hu-stub.js
-index bf78274..05c61b5 100644
+index 9c40577..9e615f7 100644
 --- a/kit/tools/hu-stub.js
 +++ b/kit/tools/hu-stub.js
-@@ -237,7 +237,8 @@ function liveLoop(hu) {
+@@ -71,6 +71,14 @@ function headUnit(stage, o) {
+     const { Display } = require(path.join(kitDir, 'display'));
+     settings.onChange = settings.onChange || (() => {});
+     display = hu.display = new Display(ui, log, spec, settings, themeFn);
++    // run-time languages (app.json "i18n"), as kit/mgu.js followLanguage: the Language setting, else the HMI's
++    // display language - here MGU_EMU_LANG (it, de, ...), English without it
++    const i18n = require(path.join(kitDir, 'i18n'));
++    if (i18n.languages && i18n.languages().length) {
++        const lang = () => { const v = settings.get('language'); i18n.setLanguage(v && v !== 'auto' ? v : (process.env.MGU_EMU_LANG || 'en')); };
++        lang();
++        settings.onChange((k) => { if (k === 'language') lang(); });
++    }
+     if (live) ui.display = display;
+     else {
+         // every frame goes to the stream, also unchanged ones (frames=<n> must stay in step with time)
+@@ -267,7 +275,8 @@ function liveLoop(hu) {
  
  /**
   * ctx.signals: watch() keeps the handlers; hu.feed(iface, field, value) calls them as a SOME/IP
@@ -82,7 +71,7 @@ index bf78274..05c61b5 100644
   */
  function liveSignals(hu) {
      const subs = hu.subs = {};
-@@ -247,17 +248,52 @@ function liveSignals(hu) {
+@@ -277,17 +286,52 @@ function liveSignals(hu) {
          if (avail !== false) s.res.available = true;
          try { s.h[field](value); } catch (e) { hu.log.warn(iface + '.' + field + ': ' + e); }
      });

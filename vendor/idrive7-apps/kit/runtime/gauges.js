@@ -336,7 +336,8 @@ function rampSlab(cv, x0, x1, y, h, sl, stops, spanX, spanW) {
  * on it; below it in g.negColor. g.head: false leaves out the label / value row (the bar at y).
  * g.track: the empty track's colour. g.ticks: the values marked on the scale line; g.labels:
  * [{ value, text, color, align }] in place of its numbers. g.text / g.valueColor: the value row's text and colour
- * in place of the formatted value.
+ * in place of the formatted value. g.peakText: the peak as a number too ("Peak 312"), small, after the label
+ * (left out where the label and the value leave no room for it).
  */
 function bar(cv, t, x, y, w, h, g) {
     const min = g.min || 0, v = g.value;
@@ -345,10 +346,16 @@ function bar(cv, t, x, y, w, h, g) {
     if (g.niceMax) max = min + Math.ceil((max - min) / step - 1e-9) * step;
     const sv = sm(g, 'bar|' + x + '|' + y, v), head = g.head !== false;
     if (head) {
-        cv.text(labelName(g.label || ''), x, y + 26, 22, t.dim, LABEL);
-        const uw = g.unit ? cv.textWidth(' ' + g.unit, 26) : 0;
-        cv.text(g.text != null ? g.text : fmt(v, g.decimals), x + w - uw, y + 30, 44, g.valueColor ? t[g.valueColor] || g.valueColor : isNum(v) ? t.text : t.dim, { align: 'right', font: 'num' });
+        const label = labelName(g.label || '');
+        cv.text(label, x, y + 26, 22, t.dim, LABEL);
+        const uw = g.unit ? cv.textWidth(' ' + g.unit, 26) : 0, vs = g.text != null ? g.text : fmt(v, g.decimals);
+        cv.text(vs, x + w - uw, y + 30, 44, g.valueColor ? t[g.valueColor] || g.valueColor : isNum(v) ? t.text : t.dim, { align: 'right', font: 'num' });
         if (g.unit) cv.text(' ' + g.unit, x + w, y + 30, 26, t.dim, { align: 'right' });
+        if (g.peakText && isNum(g.peak)) {
+            const ps = localizeLabel('Peak') + ' ' + fmt(g.peak, g.decimals), po = { font: 'label', literal: true };
+            const px = x + cv.textWidth(label, 22, LABEL) + 22;
+            if (px + cv.textWidth(ps, 20, po) <= x + w - uw - cv.textWidth(vs, 44, { font: 'num' }) - 18) cv.text(ps, px, y + 26, 20, t.hang || t.accent2 || t.dim, po);
+        }
     }
     const bh = 22, by = y + (head ? 44 : 0), SL = 18, bw = w - SL;
     const X = (val) => x + clamp((val - min) / (max - min), 0, 1) * bw;
@@ -657,7 +664,8 @@ function tyres(cv, t, x, y, w, h, g) {
  */
 function gmeter(cv, t, cx, cy, r, g) {
     const max = g.max || 1.5;
-    const key = ['gmeter', r, max, t.name].join('|'), S = Math.ceil(r + 4);
+    const flip = !!g.flipLong;                  // brake on top, accel at the bottom (issue #72)
+    const key = ['gmeter', r, max, t.name, flip].join('|'), S = Math.ceil(r + 4);
     cv.blit(layer(key, 2 * S + 80, 2 * S, (c) => {
         const x = S, y = S;
         for (let ring_ = 0.5; ring_ <= max + 1e-6; ring_ += 0.5) {
@@ -667,10 +675,10 @@ function gmeter(cv, t, cx, cy, r, g) {
         }
         c.line(x - r, y, x + r, y, 2, withAlpha(t.tick, 0.6));
         c.line(x, y - r, x, y + r, 2, withAlpha(t.tick, 0.6));
-        c.text('Brake', x, y + r - 14, 22, t.dim, Object.assign({ align: 'center' }, LABEL));
-        c.text('Accel', x, y - r + 32, 22, t.dim, Object.assign({ align: 'center' }, LABEL));
+        c.text(flip ? 'Accel' : 'Brake', x, y + r - 14, 22, t.dim, Object.assign({ align: 'center' }, LABEL));
+        c.text(flip ? 'Brake' : 'Accel', x, y - r + 32, 22, t.dim, Object.assign({ align: 'center' }, LABEL));
     }, cv.textScale), Math.round(cx) - S, Math.round(cy) - S);
-    const P = (lat, lon) => [cx + clamp(lat / max, -1.1, 1.1) * r, cy - clamp(lon / max, -1.1, 1.1) * r];
+    const P = (lat, lon) => [cx + clamp(lat / max, -1.1, 1.1) * r, cy + (flip ? 1 : -1) * clamp(lon / max, -1.1, 1.1) * r];
     const tr = g.trail || [];
     tr.forEach((p, i) => {
         if (!isNum(p[0]) || !isNum(p[1])) return;
@@ -852,21 +860,39 @@ function menuBar(cv, t, x, y, w, h, buttons, focus, variant, flash) {
  * A button on the page: a rounded box with its label, pressed by a tap or the controller (cv.target). Drawn
  * only where the kit runs the screen (display.js: the app's bar button then leaves the bar, hideButton).
  * opts: { key (default: the label), color (a warning colour, for resets), primary (lit from below in the theme's
- * colour), busy (drawn dimmed, nothing to press), confirm (a reset: the first press asks, Confirm pressed within
- * 5 s runs it) }. Labels show as written (new look of idrive7-apps, 2026-11-30).
+ * colour), busy (drawn dimmed, nothing to press), confirm (a reset: the first press asks, Confirm pressed
+ * within 5 s runs it), round (a pill), glyph ('minus', 'plus', 'up', 'down', 'left', 'right', 'centre':
+ * drawn in place of the label) }.
  * Returns the button's width.
  */
-const BTN_FILL = '#ffffff17', BTN_EDGE = '#ffffff33';
 const armed = new Map();                // confirm buttons pressed once: key -> when
 let onArmed = null;
 /** fn() when a confirm button is armed or runs out (display.js: the app draws its next frame). */
 function onConfirm(fn) { onArmed = fn; }
+/** Text readable on colour c: black on a light one (Ice White, Night Amber), else white. */
+function onColour(c) {
+    const n = parseInt(String(c).slice(1, 7), 16);
+    const l = [n >> 16, (n >> 8) & 255, n & 255].map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
+    return 0.2126 * l[0] + 0.7152 * l[1] + 0.0722 * l[2] > 0.35 ? '#000000' : '#ffffff';
+}
+const BTN_FILL = '#ffffff17', BTN_EDGE = '#ffffff33';
+const SIGNS = { '-': 'minus', '+': 'plus', '<': 'left', '>': 'right', '^': 'up', v: 'down' };
+/** A pressed button, chip or choice lights up this long (pressed: key -> when). */
+const PRESS_MS = 180, pressed = new Map();
+function pressing(key, run) {
+    return () => {
+        pressed.set(key, Date.now());
+        if (onArmed) { onArmed(); setTimeout(onArmed, PRESS_MS + 20); }
+        return run();
+    };
+}
+const lit = (key) => pressed.has(key) && Date.now() - pressed.get(key) < PRESS_MS;
 function button(cv, t, x, y, w, h, label, run, opts) {
     let o = opts || {};
     if (!cv.own) return 0;              // elsewhere the HMI's bar has the button
     if (o.confirm && run) {
         const key = o.key || label, act = run, live = () => armed.has(key) && Date.now() - armed.get(key) < 5000;
-        if (live()) { label = 'Confirm'; o = Object.assign({}, o, { color: t.crit, primary: true }); }
+        if (live()) { label = 'Confirm'; o = Object.assign({}, o, { color: t.crit, primary: true, glyph: null }); }
         run = () => {
             if (live()) { armed.delete(key); if (onArmed) onArmed(); return act(); }
             armed.set(key, Date.now());
@@ -874,7 +900,9 @@ function button(cv, t, x, y, w, h, label, run, opts) {
             return null;
         };
     }
-    const S = t.sel || t.accent, c = o.color || S, r = Math.min(6, h / 2);
+    // a one-character label of a sign or an arrow is drawn as its glyph
+    if (!o.glyph && SIGNS[label]) o = Object.assign({}, o, { glyph: SIGNS[label] });
+    const S = t.sel || t.accent, c = o.color || S, r = o.round ? h / 2 : Math.min(6, h / 2);
     const text = labelText(label), opt = Object.assign({ align: 'center' }, LABEL), size = h * 0.42;
     if (!w) w = Math.max(h * 2.4, cv.textWidth(text, size, opt) + h * 0.9);
     // primary: lit from below in its colour, with a glow and an edge
@@ -887,10 +915,95 @@ function button(cv, t, x, y, w, h, label, run, opts) {
         cv.roundRect(x, y, w, h, r, BTN_FILL);
         cv.strokeRoundRect(x, y, w, h, r, 1, o.color ? withAlpha(o.color, o.busy ? 0.3 : 0.8) : o.busy ? '#ffffff1a' : BTN_EDGE);
     }
+    if (lit(o.key || label)) cv.roundRect(x, y, w, h, r, withAlpha('#ffffff', 0.22));
     const fg = o.primary ? (o.busy ? withAlpha(t.text, 0.6) : t.text) : o.busy ? withAlpha(t.dim, 0.7) : o.color || t.text;
-    cv.text(text, x + w / 2, y + h / 2 + size * 0.36, size, fg, opt);
-    if (!o.busy && run) cv.target(x, y, w, h, run, o.key || label, r);
+    if (o.glyph) glyph(cv, o.glyph, x + w / 2, y + h / 2, h * 0.2, fg);
+    else cv.text(text, x + w / 2, y + h / 2 + size * 0.36, size, fg, opt);
+    if (!o.busy && run) cv.target(x, y, w, h, pressing(o.key || label, run), o.key || label, r);
     return w;
+}
+/** A button's glyph, centred at cx, cy, s px from the centre to its tips. */
+function glyph(cv, g, cx, cy, s, c) {
+    const lw = Math.max(2, s * 0.32);
+    if (g === 'minus' || g === 'plus') {
+        cv.line(cx - s, cy, cx + s, cy, lw, c);
+        if (g === 'plus') cv.line(cx, cy - s, cx, cy + s, lw, c);
+    } else if (g === 'centre') cv.arc(cx, cy, s * 0.55, s * 0.55 + lw, 0, 360, c);
+    else {
+        const d = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[g] || [0, -1], [dx, dy] = d, px = -dy, py = dx;
+        cv.line(cx - dx * s, cy - dy * s, cx + dx * s, cy + dy * s, lw, c);
+        cv.polyline([[cx + dx * s - (dx - px) * s * 0.6, cy + dy * s - (dy - py) * s * 0.6], [cx + dx * s, cy + dy * s],
+            [cx + dx * s - (dx + px) * s * 0.6, cy + dy * s - (dy + py) * s * 0.6]], lw, c);
+    }
+}
+
+/**
+ * A row of choices in one box, the chosen one lit from below with a line under it: items = [{ label, run, on, busy, key }]. Drawn where
+ * G.button is. Returns the width.
+ */
+function segment(cv, t, x, y, w, h, items) {
+    if (!cv.own) return 0;
+    const S = t.sel || t.accent, p = 4, iw = (w - 2 * p) / Math.max(1, items.length);
+    cv.roundRect(x, y, w, h, 6, '#00000073');
+    cv.strokeRoundRect(x, y, w, h, 6, 1, '#ffffff2e');
+    const opt = Object.assign({ align: 'center' }, LABEL), size = Math.min(20, Math.max(17, h * 0.46));
+    items.forEach((it, i) => {
+        const ix = x + p + i * iw, iy = y + p, ih = h - 2 * p;
+        // the chosen one lit from below, a glowing line under it
+        if (it.on) {
+            litUp(cv, ix, iy, iw, ih, 4, S, 0.04, it.busy ? 0.2 : 0.42);
+            if (!it.busy) halo(cv, ix + 8, iy + ih - 3, iw - 16, 2, 1, S, 0.5, 8);
+            cv.fillRect(ix + 8, iy + ih - 3, iw - 16, 2, it.busy ? withAlpha(S, 0.5) : S);
+        }
+        if (i && !it.on && !items[i - 1].on) cv.fillRect(ix, iy + 6, 1, ih - 12, withAlpha('#ffffff', 0.12));
+        if (lit(it.key || it.label)) cv.roundRect(ix, iy, iw, ih, 4, withAlpha('#ffffff', 0.18));
+        cv.text(fit(cv, labelText(it.label), size, iw - 16, opt), ix + iw / 2, iy + ih / 2 + size * 0.36, size,
+            it.on ? (it.busy ? withAlpha(t.text, 0.6) : t.text) : it.busy ? withAlpha(t.dim, 0.55) : t.dim, opt);
+        if (!it.busy && it.run) cv.target(ix, iy, iw, ih, pressing(it.key || it.label, it.run), it.key || it.label, 4);
+    });
+    return w;
+}
+
+/**
+ * One of a list to pick: label on the left, on the right a ring, or while picked a sweep of the theme's
+ * colour with a mark at its left and the ring filled with its place n (a number, or true for a dot).
+ * Drawn where G.button is. opts: { key, busy, maxSize (the label's largest size, 19 unless given) }.
+ */
+function chip(cv, t, x, y, w, h, label, n, run, opts) {
+    const o = opts || {};
+    if (!cv.own) return 0;
+    const S = t.sel || t.accent, on = !!n, a = o.busy ? 0.45 : 1, r = Math.min(8, h / 2);
+    cv.roundRect(x, y, w, h, r, '#ffffff0d');
+    if (on) picked(cv, t, x, y, w, h, r, o.busy);
+    else cv.strokeRoundRect(x, y, w, h, r, 1, withAlpha('#ffffff', 0.12 * a));
+    if (lit(o.key || label)) cv.roundRect(x, y, w, h, r, withAlpha('#ffffff', 0.18));
+    const opt = LABEL, cr = h * 0.22, cx = x + w - cr - 14, cy = y + h / 2, room = w - 2 * cr - 52, txt = labelText(label);
+    // a long name a little smaller before it is cut
+    let size = Math.min(o.maxSize || 19, h * 0.4);
+    while (size > 14 && cv.textWidth(txt, size, opt) > room) size -= 0.5;
+    cv.text(fit(cv, txt, size, room, opt), x + 24, cy + size * 0.36, size, withAlpha(t.text, on ? a : 0.85 * a), opt);
+    if (on) {
+        if (!o.busy) for (let i = 3; i >= 1; i--) cv.circle(cx, cy, cr + i * 2.5, withAlpha(S, 0.08 * (4 - i)));
+        cv.circle(cx, cy, cr, withAlpha(S, a));
+        if (n !== true) cv.text(String(n), cx, cy + cr * 0.45, cr * 1.15, onColour(S), { align: 'center', font: 'bold' });
+    } else cv.arc(cx, cy, cr - 1.5, cr, 0, 360, withAlpha('#ffffff', 0.3 * a));
+    if (!o.busy && run) cv.target(x, y, w, h, pressing(o.key || label, run), o.key || label, r);
+    return w;
+}
+/** A picked row of a list: a sweep of the theme's colour from the left, an edge, a glowing mark at its left (dimmed: busy). */
+function picked(cv, t, x, y, w, h, r, busy) {
+    const S = t.sel || t.accent, a = busy ? 0.45 : 1, mh = Math.max(8, h - 20);
+    cv.rampRect(x, y, w, h, r, [withAlpha(S, 0.34 * a), withAlpha(S, 0.02)]);
+    cv.strokeRoundRect(x, y, w, h, r, 1, withAlpha(S, 0.45 * a));
+    if (!busy) halo(cv, x + 8, y + (h - mh) / 2, 4, mh, 2, S, 0.6, 10);
+    cv.roundRect(x + 8, y + (h - mh) / 2, 4, mh, 2, withAlpha(S, a));
+}
+/** s cut to w px at size (with an ellipsis). */
+function fit(cv, s, size, w, opt) {
+    if (cv.textWidth(s, size, opt) <= w) return s;
+    let n = s.length;
+    while (n > 1 && cv.textWidth(s.slice(0, n) + '…', size, opt) > w) n--;
+    return s.slice(0, n) + '…';
 }
 
 /** Accent stripes (M-style) under a header. */
@@ -902,6 +1015,6 @@ function stripes(cv, t, x, y, w) {
 
 module.exports = {
     BAR_H, TOP, BOTTOM, pageBottom, MARGIN, toMargin, frame, header, layer, onLayerDrop, panel, segBar, radial, needle, ring, bar, stat, readout,
-    shiftLights, gear, chart, table, pill, tyres, gmeter, menuBar, stripes, button, nameCase, halo, onConfirm, smooth, hold, niceStep,
+    shiftLights, gear, chart, table, pill, tyres, gmeter, menuBar, stripes, button, segment, chip, nameCase, picked, halo, glyph, onColour, onConfirm, smooth, hold, niceStep,
     fmt, isNum, clamp, mix, zoneColor, withAlpha, ramp,
 };
