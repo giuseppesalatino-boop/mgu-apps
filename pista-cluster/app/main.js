@@ -32,9 +32,15 @@ mgu.run({
     start(ctx) {
         const p = ctx.background || startPista(ctx);
         ctx.ui.onClick('BTN_TOGGLE', () => ctx.settings.set('enabled', !(ctx.settings.get('enabled') === true), 'user'));
-        ctx.ui.onClick('BTN_CCQR', () => setTimeout(() => {
-            const text = () => (p && p.ccLines.length ? p.ccLines.join('\n') : 'Nessun messaggio Check Control registrato');
-            const sh = qrLogSheet({ title: 'Check Control as QR', plain: true, text, app: 'Pista Cluster', version: ctx.spec.version,
+        // the short log: what cluster-render answered (text layers, layers shown / refused, budget) and our warnings
+        ctx.ui.onClick('BTN_LOGQR', () => setTimeout(() => {
+            const text = () => {
+                const d = p ? p.car.data() : {};
+                const head = ['Pista ' + ctx.spec.version + ' | ' + (p ? p.statusText() : 'not started') + ' | rpm ' + Math.round(d.rpm || 0)
+                    + ' | state ' + d.condition + ' | page ' + (p ? p.page : '-')];
+                return head.concat(p ? p.diag : []).join('\n');
+            };
+            const sh = qrLogSheet({ title: 'Cluster log as QR', plain: true, text, app: 'Pista Cluster', version: ctx.spec.version,
                 help: ['Inquadra il codice con la fotocamera del telefono:', 'si legge come testo, senza app.', 'Piu pagine: una foto ciascuna.'] });
             ctx.sheet(sh);
         }, 50));
@@ -54,7 +60,7 @@ mgu.run({
             line('Dati', d.demo ? 'demo' : 'auto');
             line('Giri / velocita', (Math.round(d.rpm || 0)) + ' rpm  ' + Math.round(d.speed || 0) + ' km/h');
             line('Stato veicolo', d.condition === undefined ? '-' : d.condition);
-            line('Messaggi Check Control', p ? p.ccLines.length : 0);
+            line('Pagina BC', p ? ['CONSUMI', 'MOTORE', 'PNEUMATICI'][p.page] : '-');
             return ctx.ui.image('MAIN_GFX', cv);
         });
     },

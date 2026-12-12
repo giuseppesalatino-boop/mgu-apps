@@ -5,6 +5,7 @@ KOMBI's GPU reads compressed (cluster-render asset formats etc2rgb / etc2rgba), 
   base_<cam><eng><units>.rgba.gz -> base_<cam><eng><units>.etc2.gz   1920x720 ETC2 RGB (0.5 byte a pixel, was 4)
   lit_<cam><eng>.rgba.gz         -> lit_<cam><eng>.etc2.gz           ETC2 RGBA (1 byte a pixel), height padded to
                                                                      a multiple of 4; layout dial.tex = its size
+  page_<name>_<units>.rgba.gz    -> page_<name>_<units>.etc2.gz      a BC page's fixed parts, ETC2 RGBA
 
 The .rgba.gz inputs are removed. Needs etcpak (pip install etcpak, MIT; input RGBA, output standard ETC2 blocks):
   python tools/etc2.py [assets dir]
@@ -46,3 +47,12 @@ for cam in 'ac':
         lay['dial']['tex'] = [bw4, bh4]
         wr('layout_%s.json.gz' % v, json.dumps(lay).encode())
         print('%s: base %d KB on the GPU, lit %dx%d %d KB' % (v, n // 1024, bw4, bh4, nl // 1024))
+
+lay = json.loads(rd('layout_ap.json.gz'))
+pw, ph = lay['pages']['box'][2], lay['pages']['box'][3]
+for name in ('cons', 'motor', 'tyres'):
+    for u in 'mi':
+        f = 'page_%s_%s' % (name, u)
+        n = wr(f + '.etc2.gz', etcpak.compress_etc2_rgba(rd(f + '.rgba.gz'), pw, ph))
+        os.remove(os.path.join(D, f + '.rgba.gz'))
+        print('%s: %dx%d %d KB' % (f, pw, ph, n // 1024))

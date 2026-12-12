@@ -2,7 +2,7 @@
   "id": "pista_cluster",
   "title": "Pista Cluster",
   "description": "The Pista screen on the instrument cluster through cluster-render: big central rev counter with the lit band up to the needle, gear, speed and drive mode in the hub, G-meter, CONSUMI page, fuel and coolant bars, clock, range, outside temperature, turn arrows and lamps. Off by default; read-only (nothing is written to the car). Logs the Check Control messages for a QR export.",
-  "version": "0.2.2",
+  "version": "0.3.0",
   "vendor": "custom",
   "loggingId": "OAC2",
   "autostart": true,
@@ -26,10 +26,13 @@
       "VehicleCondition": "s"
     },
     "de.bmw.infotainment.drivingexcitement.FES": {
-      "statusFESVehicleDynamicSwitchHMI": "rs"
+      "statusFESVehicleDynamicSwitchHMI": "rs",
+      "statusSwitchDriveDynamicSport2": "rs"
     },
     "de.bmw.infotainment.KombiIF": {
-      "statusRangeTankStatus": "rs"
+      "statusRangeTankStatus": "rs",
+      "statusKombiSelection": "rs",
+      "statusBordcomputerAverage": "rs"
     },
     "de.bmw.infrastructure.EnvironmentalInformation": {
       "ExteriorTemperature": "s"
@@ -40,6 +43,11 @@
     "de.bmw.infotainment.misc.MDrive": {
       "_optional": "S or M next to the gear",
       "dataDisplayGearbox": "s"
+    },
+    "de.bmw.infotainment.vehicle.TPMS": {
+      "_optional": "the PNEUMATICI page",
+      "statusTyrePressure": "rs",
+      "statusTyreTemperature": "rs"
     }
   },
   "screens": [
@@ -53,8 +61,8 @@
           "Quadro Pista on / off"
         ],
         [
-          "BTN_CCQR",
-          "Check Control come QR"
+          "BTN_LOGQR",
+          "Log quadro come QR"
         ],
         [
           "BTN_SETTINGS",
@@ -149,6 +157,38 @@
         80,
         90,
         100
+      ]
+    },
+    {
+      "key": "texture",
+      "label": "Background texture",
+      "type": "choice",
+      "default": "etc2",
+      "options": [
+        [
+          "etc2",
+          "Compressed ETC2 (less memory)"
+        ],
+        [
+          "rgba",
+          "Full colour picture (more memory)"
+        ]
+      ]
+    },
+    {
+      "key": "colorFix",
+      "label": "Colour fix (dark greys too light)",
+      "type": "choice",
+      "default": "off",
+      "options": [
+        [
+          "off",
+          "Off"
+        ],
+        [
+          "on",
+          "On"
+        ]
       ]
     },
     {

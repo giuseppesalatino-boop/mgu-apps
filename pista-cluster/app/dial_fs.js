@@ -10,6 +10,7 @@
  *                                              (0 = +x, clockwise, y down); lit span < 0: nothing lit
  *   u_tint   rgb + amount: the band's colour near the shift point (yellow, red; dark red on the flash's off half)
  *   u_needle 1 = draw the needle
+ *   u_gamma  1 as drawn, 2.2 with the "colour fix" setting
  * Straight alpha out, as the image layers.
  */
 module.exports = `precision mediump float;
@@ -21,6 +22,7 @@ uniform vec2 u_r;
 uniform vec3 u_a;
 uniform vec4 u_tint;
 uniform float u_needle;
+uniform float u_gamma;
 const float TAU = 6.2831853;
 
 void main() {
@@ -54,6 +56,6 @@ void main() {
             col.a = oa;
         }
     }
-    gl_FragColor = col;
+    gl_FragColor = vec4(pow(col.rgb, vec3(u_gamma)), col.a);
 }
 `;

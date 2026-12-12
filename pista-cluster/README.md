@@ -8,7 +8,28 @@ La schermata **Pista** sul quadro strumenti dell'iDrive 7 (KOMBI, 1920x720), dis
 - carburante, autonomia, ora, temperatura esterna e refrigerante in basso;
 - frecce e spie.
 
-Versione **0.2.0**: sfondo e contagiri come texture compresse ETC2, circa 2,5 MB di memoria immagini in tutto (0.1.0: circa 8,5 MB). L'app è in sola lettura: non scrive nulla sull'auto.
+Versione **0.3.0**: testi nativi del servizio, barre e pagine BC disegnate dalla GPU, circa 2,6 MB di memoria immagini. L'app è in sola lettura: non scrive nulla sull'auto.
+
+## 0.3.0: niente immagini mentre si guida
+La 0.2.2 in auto mostrava rettangoli neri e numeri fuori posto: i testi erano immagini ridisegnate e rimandate al
+quadro a ogni cambio. Nella 0.3 tutto ciò che cambia lo disegna il servizio da quello che riceve una volta sola:
+- testi: livelli **testo** nativi di cluster-render (client nuovo, quello di Redline/Cockpit+), con un solo atlante
+  dei glifi Orbitron; a ogni cambio parte solo la stringa;
+- barre (carburante, refrigerante, MOTORE): uno shader con un parametro, nessuna immagine;
+- pagine BC: la parte fissa di ciascuna è una texture ETC2, mostrata o nascosta;
+- spie, frecce e punto del G-meter: piccole immagini caricate una volta, solo mostrate, nascoste o spostate.
+
+**Tasto BC** del volante (`KombiIF.statusKombiSelection`, come Cockpit+): CONSUMI → MOTORE → PNEUMATICI.
+- CONSUMI: MEDIO dal computer di bordo (`statusBordcomputerAverage`), autonomia; ISTANTANEO "--" finché il suo segnale è sospeso.
+- MOTORE: olio, cambio ("--", nessuna fonte ancora), pressione turbo (`FES.statusSwitchDriveDynamicSport2`), scala 0-2 bar.
+- PNEUMATICI: pressione e temperatura delle 4 ruote (`TPMS`).
+
+**Impostazioni nuove**
+- *Background texture*: ETC2 compressa (default) oppure immagine a colori pieni (più memoria); per confrontare.
+- *Colour fix*: se sul quadro i grigi scuri escono chiari e slavati, corregge i colori (gamma 2,2).
+
+**Log quadro come QR**: un log corto (servizio pronto e se disegna i testi, livelli mostrati o rifiutati, budget,
+pagina BC, errori) che sta in pochi QR.
 
 ## Sicurezza
 - **Spenta di default.** Sul quadro non compare nulla finché non attivi *Pista on the cluster* (pulsante *Quadro Pista on / off* o Impostazioni).

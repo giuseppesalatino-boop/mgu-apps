@@ -90,10 +90,6 @@
     dial(false);
     frames();
     gmeterStatic();
-    { const { cx, cy, w } = PT, x = cx - w / 2, D = 72;           // CONSUMI labels; values and units change
-      italic('ISTANTANEO', x, cy - D + 2, 22, '#c9ccd0', 'left', 0.15);
-      italic('MEDIO', x, cy + 2, 22, '#c9ccd0', 'left', 0.15);
-      italic('AUTONOMIA', x, cy + D + 2, 22, '#c9ccd0', 'left', 0.15); }
     const y = 678, bw = 220;
     stripIcon('fuel', 120, y, 30); barStatic(148, y - 5, bw, 10, true); stripScale(148, y + 9, bw, 4, ['0', '1/2', '1']);
     barStatic(1920 - 148 - bw, y - 5, bw, 10, false);
@@ -112,7 +108,7 @@
     ['mode', 24, 0.2, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ +'], ['mode2', 18, 0.2, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'],
     ['ready', 22, 0.2, 'READY'], ['val', 44, 0.16, '0123456789,-'], ['unit', 20, 0.12, 'l/100kmpgi'],
     ['g', 46, 0.16, '0123456789.'], ['strip', 26, 0.12, '0123456789,+-°CFkmi '], ['clock', 34, 0.12, '0123456789:'],
-    ['ampm', 15, 0.1, 'AMP'],
+    ['ampm', 15, 0.1, 'AMP'], ['v34', 34, 0.16, '0123456789,-'],
   ];
   function fonts() {
     const out = {}, cells = [];
@@ -161,6 +157,54 @@
     return out;
   }
 
+  // ---- BC pages: what never changes on each page (labels, symbols, empty bars, scales, units), one texture each;
+  // the values are text layers, the bars' fill a shader (bar_fs.js). Box PAGE_BOX, a multiple of 4 px.
+  const PAGE_BOX = [1356, 170, 444, 384];
+  const MOTOR = { D: 96, bars: [] };
+  function track(x, y, w, h) {
+    g.fillStyle = '#121416'; g.fillRect(x, y, w, h);
+    g.fillStyle = 'rgba(200,30,20,0.55)'; g.fillRect(x + w * 0.9, y, w * 0.1, h);
+    g.strokeStyle = 'rgba(217,220,224,0.55)'; g.lineWidth = 2; g.strokeRect(x, y, w, h);
+  }
+  function pageCons() {
+    const { cx, cy, w } = PT, x = cx - w / 2, D = 72;
+    [['ISTANTANEO', cy - D, U.consU()], ['MEDIO', cy, U.consU()], ['AUTONOMIA', cy + D, U.distU()]].forEach(([l, y, u]) => {
+      italic(l, x, y + 2, 22, '#c9ccd0', 'left', 0.15);
+      italic(u, x + 312, y + 4, 20, '#c9ccd0', 'left', 0.12);
+    });
+  }
+  function pageMotor() {
+    const { cx, cy, w } = PT, x = cx - w / 2, bx = x + 64, bw = w - 64 - 128, t = (v) => String(Math.round(v));
+    const b = (v) => (Math.abs(v - Math.round(v)) < 0.01 ? String(Math.round(v)) : v.toFixed(1).replace('.', ','));
+    const rows = [['oil', U.temp(70), U.temp(130), t, U.tempU()], ['gbx', U.temp(50), U.temp(100), t, U.tempU()],
+      UNITS.imp ? ['turbo', 0, U.pres(2), t, 'psi'] : ['turbo', 0, 2, b, 'bar']];
+    rows.forEach(([kind, lo, hi, fmt, unit], i) => {
+      const yc = cy + (i - 1) * MOTOR.D, by = yc - 10;
+      icon(kind, x + 24, by + 7);
+      track(bx, by, bw, 14);
+      italic(fmt(lo), bx, by + 34, 15, '#8d9197', 'left', 0.12);
+      italic(fmt((lo + hi) / 2), bx + bw / 2, by + 34, 15, '#8d9197', 'center', 0.12);
+      italic(fmt(hi), bx + bw, by + 34, 15, '#8d9197', 'right', 0.12);
+      italic(unit, x + w, by + 11, 16, '#c9ccd0', 'right', 0.12);
+    });
+  }
+  function pageTyres() {
+    const { cx, cy } = PT;
+    g.save(); g.strokeStyle = 'rgba(217,220,224,0.55)'; g.lineWidth = 2;
+    g.beginPath(); g.moveTo(cx, cy - 130); g.lineTo(cx, cy - 46); g.moveTo(cx, cy + 46); g.lineTo(cx, cy + 130);
+    g.moveTo(cx - 34, cy); g.lineTo(cx - 140, cy); g.moveTo(cx + 34, cy); g.lineTo(cx + 140, cy); g.stroke();
+    g.strokeStyle = '#d9dce0'; g.lineWidth = 2.5;
+    g.beginPath(); g.roundRect(cx - 15, cy - 36, 30, 72, 9); g.stroke();
+    g.beginPath(); g.moveTo(cx - 11, cy - 14); g.quadraticCurveTo(cx, cy - 20, cx + 11, cy - 14); g.moveTo(cx - 11, cy + 18); g.quadraticCurveTo(cx, cy + 23, cx + 11, cy + 18); g.stroke();
+    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sy]) => { g.fillStyle = '#8d9197'; g.fillRect(cx + sx * 19 - 3.5, cy + sy * 22 - 8, 7, 16); });
+    g.restore();
+    const hy = cy - 158, fy = cy + 158, hw = 34 + 10 + textW(U.presU(), 24);
+    wheelIcon(cx - hw / 2 + 17, hy, 17);
+    italic(U.presU(), cx - hw / 2 + 44, hy + 1, 24, '#d9dce0', 'left', 0.12);
+    italic(U.tempU(), cx, fy, 24, '#d9dce0', 'center', 0.12);
+  }
+  function page(fn) { clear(); fn(); const [x, y, w, h] = PAGE_BOX; return rgba(x, y, w, h); }
+
   function layout() {
     const [bx, by, bw, bh] = dialBox();
     return {
@@ -171,6 +215,14 @@
       cons: { box: [PT.cx - PT.w / 2 + 190, PT.cy - 72 - 40, 420, 2 * 72 + 80], x: PT.cx - PT.w / 2 + 200, rows: [PT.cy - 72, PT.cy, PT.cy + 72] },
       gval: { box: [GM.cx - 120, GM.cy + GM.r + 20, 240, 60], at: [GM.cx, GM.cy + GM.r + 50] },
       gm: { cx: GM.cx, cy: GM.cy, r: GM.r, max: GM.max },
+      // BC pages: texture box; CONSUMI values right-aligned at valX; MOTORE bars [x, y, w, h] and values (right);
+      // PNEUMATICI pressure / temperature centres (FL, FR, RL, RR)
+      pages: { box: PAGE_BOX,
+        cons: { valX: PT.cx - PT.w / 2 + 300, rows: [PT.cy - 72, PT.cy, PT.cy + 72] },
+        motor: { bars: [0, 1, 2].map((i) => [PT.cx - PT.w / 2 + 64, PT.cy + (i - 1) * MOTOR.D - 10, PT.w - 64 - 128, 14]),
+          valX: PT.cx + PT.w / 2 - 44, vals: [0, 1, 2].map((i) => PT.cy + (i - 1) * MOTOR.D - 2), boostMax: 2 },
+        tyres: [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([sx, sy]) => { const x = PT.cx + sx * 86, yp = PT.cy + sy * 80 - 21; return [x, yp, yp + 42]; }) },
+      bars: { fuel: [148, 673, 220, 10], cool: [1920 - 148 - 220, 673, 220, 10] },
       strip: { y: 678, bw: 220, fuel: [148, 673], cool: [1920 - 148 - 220, 673], range: [400, 678], clock: [960, 678], ext: [1520, 678],
         rangeBox: [392, 650, 230, 56], clockBox: [820, 650, 280, 56], extBox: [1300, 650, 228, 56] },
     };
@@ -188,6 +240,12 @@
         setVariant(cam, eng, false);
         log.push('lit_' + cam + eng + ' ' + await post('lit_' + cam + eng + '.rgba.gz', lit()));
         log.push('layout ' + await json('layout_' + cam + eng + '.json', layout()));
+      }
+      for (const imp of [false, true]) {
+        setVariant('a', 'p', imp);
+        const u = imp ? 'i' : 'm';
+        log.push('pages ' + u + ' ' + await post('page_cons_' + u + '.rgba.gz', page(pageCons)) + ' ' +
+          await post('page_motor_' + u + '.rgba.gz', page(pageMotor)) + ' ' + await post('page_tyres_' + u + '.rgba.gz', page(pageTyres)));
       }
       setVariant('a', 'p', false);
       const f = fonts();
