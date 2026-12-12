@@ -75,7 +75,20 @@ Usa i dati demo del kit, sostituisce cluster-render con un simulatore e compone 
 Gli shader sono ricalcolati in JS e le texture ETC2 decodificate da `tools/etc2dec.js`, scritto dalla specifica Khronos indipendentemente dal compressore.
 Stampa anche la memoria immagini occupata.
 
-## Da verificare in auto (0.1.0)
+## Segnali sospesi (0.2.1)
+La 0.2.0 non si installava: il generatore SOME/IP di BMW (`generateSomeipInterfaces`) la rifiutava.
+Dal testo troncato non si capiva su quale voce.
+La 0.2.1 dichiara solo i segnali già usati da app che si installano sulla stessa auto: Cluster Themes, Cockpit+ e DPF.
+In attesa di reinserirli uno alla volta, restano spenti:
+- cintura (`CDS2.statusBeltContacts2`) e DSC OFF (`FES.statusDSCSwitchHMI`);
+- registro Check Control (`KombiIF` CC, `KombiInterface_2`, `CheckControlMaster`): il pulsante QR resta, ma è vuoto;
+- pagina CONSUMI (`ResetLogic`): mostra "-";
+- AUTO H e freno di stazionamento (`VehicleStabilizationManagement`), airbag passeggero (`AirbagConfiguration`);
+- `VehicleCondition.vehicleConditionNoCrc`, solo un ripiego del kit.
+
+Per riattivarne uno basta riaggiungerlo in `app.json` `signals`: `pista.js` legge solo i campi dichiarati lì.
+
+## Da verificare in auto
 - **Texture ETC2:** se il servizio cluster-render le rifiuta (log `refused` e `ETC2 textures refused`), l'app le decodifica una volta sola in RGBA e torna al metodo della 0.1.0, che usa più memoria. Se nel QR log compare quella riga, va aggiornato cluster-render.
 - **Alpha:** cluster-render compone i livelli con alpha dritta o premoltiplicata? Guardare i bordi dei testi e della lancetta.
 - **Segni del G-meter:** destra e accelerazione positive.

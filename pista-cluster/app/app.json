@@ -2,30 +2,45 @@
   "id": "pista_cluster",
   "title": "Pista Cluster",
   "description": "The Pista screen on the instrument cluster through cluster-render: big central rev counter with the lit band up to the needle, gear, speed and drive mode in the hub, G-meter, CONSUMI page, fuel and coolant bars, clock, range, outside temperature, turn arrows and lamps. Off by default; read-only (nothing is written to the car). Logs the Check Control messages for a QR export.",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "vendor": "custom",
   "loggingId": "OAC2",
   "autostart": true,
   "signals": {
-    "de.bmw.infotainment.vehicle.CDS": { "statusEngineSpeed2": "rs", "statusEngineTemperature": "rs" },
+    "de.bmw.infotainment.vehicle.CDS": {
+      "statusEngineSpeed2": "rs",
+      "statusEngineTemperature": "rs"
+    },
     "de.bmw.infotainment.vehicle.CDS2": {
-      "statusLongitudinalAccelerationMassCenter": "rs", "statusLateralAccelerationMassCenter": "rs", "statusBeltContacts2": "rs"
+      "statusLongitudinalAccelerationMassCenter": "rs",
+      "statusLateralAccelerationMassCenter": "rs"
     },
-    "de.bmw.infotainment.vehicle.Vehicle2": { "statusCarSpeed2": "rs" },
-    "de.bmw.infrastructure.VehicleInformation": { "statusGearboxDrive": "s", "DataPowerTrain2": "s" },
-    "de.bmw.infrastructure.VehicleCondition": { "VehicleCondition": "s", "vehicleConditionNoCrc": "s" },
-    "de.bmw.infotainment.drivingexcitement.FES": { "statusFESVehicleDynamicSwitchHMI": "rs", "statusDSCSwitchHMI": "rs" },
+    "de.bmw.infotainment.vehicle.Vehicle2": {
+      "statusCarSpeed2": "rs"
+    },
+    "de.bmw.infrastructure.VehicleInformation": {
+      "statusGearboxDrive": "s",
+      "DataPowerTrain2": "s"
+    },
+    "de.bmw.infrastructure.VehicleCondition": {
+      "VehicleCondition": "s"
+    },
+    "de.bmw.infotainment.drivingexcitement.FES": {
+      "statusFESVehicleDynamicSwitchHMI": "rs"
+    },
     "de.bmw.infotainment.KombiIF": {
-      "statusRangeTankStatus": "rs", "standardCCMessage": "rs", "extendedCCMessage": "rs", "statusActiveCCMessage": "rs"
+      "statusRangeTankStatus": "rs"
     },
-    "de.bmw.infrastructure.EnvironmentalInformation": { "ExteriorTemperature": "s" },
-    "de.bmw.body.Light": { "StatusFunctionsIndicators": "rs" },
-    "de.bmw.infotainment.misc.MDrive": { "_optional": "S or M next to the gear", "dataDisplayGearbox": "s" },
-    "de.bmw.infotainment.resetlogic.ResetLogic": { "_optional": "the CONSUMI page", "currentConsumption": "rs", "averageConsumption": "rs" },
-    "de.bmw.chassis.VehicleStabilizationManagement": { "_optional": "AUTO H and parking brake lamps", "StandStillFunction": "rs" },
-    "de.bmw.dass.configurations.AirbagConfiguration": { "_optional": "passenger airbag off lamp", "statusSuppressionAirbag": "rs" },
-    "de.bmw.infotainment.KombiInterface_2": { "_optional": "Check Control log", "newCCMessage": "rs", "ccList": "rs" },
-    "de.bmw.infotainment.checkcontrol.CheckControlMaster": { "_optional": "Check Control log", "basicList": "rs" }
+    "de.bmw.infrastructure.EnvironmentalInformation": {
+      "ExteriorTemperature": "s"
+    },
+    "de.bmw.body.Light": {
+      "StatusFunctionsIndicators": "s"
+    },
+    "de.bmw.infotainment.misc.MDrive": {
+      "_optional": "S or M next to the gear",
+      "dataDisplayGearbox": "s"
+    }
   },
   "screens": [
     {
@@ -33,24 +48,128 @@
       "kind": "canvas",
       "title": "Pista Cluster",
       "buttons": [
-        ["BTN_TOGGLE", "Quadro Pista on / off"],
-        ["BTN_CCQR", "Check Control come QR"],
-        ["BTN_SETTINGS", "Impostazioni"]
+        [
+          "BTN_TOGGLE",
+          "Quadro Pista on / off"
+        ],
+        [
+          "BTN_CCQR",
+          "Check Control come QR"
+        ],
+        [
+          "BTN_SETTINGS",
+          "Impostazioni"
+        ]
       ]
     }
   ],
   "settings": [
-    { "key": "enabled", "label": "Pista on the cluster", "type": "bool", "default": false },
-    { "key": "autoStart", "label": "Start with the car", "type": "bool", "default": false },
-    { "key": "engine", "label": "Rev counter", "type": "choice", "default": "petrol",
-      "options": [["petrol", "Petrol 0-8 (red 7000)"], ["diesel", "Diesel 0-6 (red 5000)"]] },
-    { "key": "camera", "label": "Driver camera", "type": "choice", "default": "off",
-      "options": [["off", "No camera (dial at the top)"], ["on", "Camera: dial moved down"]] },
-    { "key": "units", "label": "Units", "type": "choice", "default": "metric",
-      "options": [["metric", "km/h, km, °C, l/100km"], ["imperial", "mph, mi, °F, mpg (UK)"]] },
-    { "key": "clock24", "label": "24 h clock", "type": "bool", "default": true },
-    { "key": "tankLitres", "label": "Fuel tank", "type": "number", "unit": "l", "default": 68, "steps": [40, 50, 55, 60, 63, 65, 68, 70, 74, 80, 90, 100] },
-    { "key": "demo", "label": "Demo data", "type": "choice", "default": "off",
-      "options": [["off", "Off"], ["on", "On (parked test)"], ["auto", "Auto (until the car sends data)"]] }
+    {
+      "key": "enabled",
+      "label": "Pista on the cluster",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "key": "autoStart",
+      "label": "Start with the car",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "key": "engine",
+      "label": "Rev counter",
+      "type": "choice",
+      "default": "petrol",
+      "options": [
+        [
+          "petrol",
+          "Petrol 0-8 (red 7000)"
+        ],
+        [
+          "diesel",
+          "Diesel 0-6 (red 5000)"
+        ]
+      ]
+    },
+    {
+      "key": "camera",
+      "label": "Driver camera",
+      "type": "choice",
+      "default": "off",
+      "options": [
+        [
+          "off",
+          "No camera (dial at the top)"
+        ],
+        [
+          "on",
+          "Camera: dial moved down"
+        ]
+      ]
+    },
+    {
+      "key": "units",
+      "label": "Units",
+      "type": "choice",
+      "default": "metric",
+      "options": [
+        [
+          "metric",
+          "km/h, km, °C, l/100km"
+        ],
+        [
+          "imperial",
+          "mph, mi, °F, mpg (UK)"
+        ]
+      ]
+    },
+    {
+      "key": "clock24",
+      "label": "24 h clock",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "tankLitres",
+      "label": "Fuel tank",
+      "type": "number",
+      "unit": "l",
+      "default": 68,
+      "steps": [
+        40,
+        50,
+        55,
+        60,
+        63,
+        65,
+        68,
+        70,
+        74,
+        80,
+        90,
+        100
+      ]
+    },
+    {
+      "key": "demo",
+      "label": "Demo data",
+      "type": "choice",
+      "default": "off",
+      "options": [
+        [
+          "off",
+          "Off"
+        ],
+        [
+          "on",
+          "On (parked test)"
+        ],
+        [
+          "auto",
+          "Auto (until the car sends data)"
+        ]
+      ]
+    }
   ]
 }

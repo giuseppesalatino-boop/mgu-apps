@@ -67,10 +67,20 @@ class Pista {
         this.frame = 0;
         this.ccSeen = 0;
         this.ccLines = [];        // the Check Control messages seen, for the plain QR export (Settings: CC log as QR)
-        this.car = new Car(ctx, ['rpm', 'speed', 'accel', 'temps', 'gear', 'condition'], this._extra());
+        this.car = new Car(ctx, ['rpm', 'speed', 'accel', 'temps', 'gear', 'condition'], this._declared(ctx, this._extra()));
         this.cr = null;
         this.timer = null;
         this.status = 'off';
+    }
+
+    /** Only the interfaces and fields app.json declares (0.2.1 left out the ones not yet proven on the car's installer). */
+    _declared(ctx, extra) {
+        const sig = (ctx.spec && ctx.spec.signals) || {}, out = {};
+        Object.keys(extra).forEach((i) => {
+            if (!sig[i]) return;
+            Object.keys(extra[i]).forEach((f) => { if (sig[i][f]) (out[i] = out[i] || {})[f] = extra[i][f]; });
+        });
+        return out;
     }
 
     _extra() {
