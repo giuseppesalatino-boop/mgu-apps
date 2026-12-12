@@ -71,9 +71,12 @@ function rgbSub(out, c1, c2, b3, flip, idx) {
 }
 function alphaBlock(b, o, out) {
     const base = b[o], mul = b[o + 1] >> 4, tab = EAC[b[o + 1] & 15];
-    let bits = 0n;
-    for (let k = 2; k < 8; k++) bits = (bits << 8n) | BigInt(b[o + k]);
-    for (let i = 0; i < 16; i++) out[i] = cl(base + tab[Number((bits >> BigInt(45 - 3 * i)) & 7n)] * mul);
+    // 48 bits of 3-bit indices as two 24-bit numbers (Node 8 on the MGU has no BigInt); no index crosses bit 24
+    const hi = (b[o + 2] << 16) | (b[o + 3] << 8) | b[o + 4], lo = (b[o + 5] << 16) | (b[o + 6] << 8) | b[o + 7];
+    for (let i = 0; i < 16; i++) {
+        const p = 45 - 3 * i;
+        out[i] = cl(base + tab[(p >= 24 ? hi >> (p - 24) : lo >> p) & 7] * mul);
+    }
 }
 
 function decode(buf, w, h, format) {
