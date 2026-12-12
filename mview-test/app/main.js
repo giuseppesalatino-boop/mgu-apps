@@ -1,6 +1,6 @@
 'use strict';
 /**
- * M-View Test 0.5 - observatory + command bench + context diagnostics.
+ * M-View Test 0.6 - observatory + command bench + context diagnostics.
  *
  * Ground truth: Vehicle2.statusDisplayKombi.statusDisplayInstrumentPackM reports
  * the cluster's real view state (STANDARD_VIEW / M_VIEW / M_VIEW_PLUS). Read-only.
@@ -69,7 +69,7 @@ mgu.run({
         const st = {
             viewState: null, preselect: null, content2: null,
             engineMode: null, popup: null, modustafel: null, mdriveUp: false,
-            drive: null, last: 'ready', result: '',
+            drive: null, fesReq: null, last: 'ready', result: '',
             holdUntil: 0, holdSaw: false, holdResult: '-',
             ev: { kombi: 0, view: 0, mdrive: 0, modus: 0, fes: 0 }, lastChange: '-',
         };
@@ -117,7 +117,10 @@ mgu.run({
         await ctx.signals.watch(IF_FES, '1', {
             statusFESVehicleDynamicSwitchHMI: (v) => {
                 st.drive = fmt(v && v.actualValueModeDrivingExperience);
-                bump('fes', 'FES drive-mode', st.drive);
+                if (v && v.requestSwitchDrivingExperienceInstrumentPackDisplay !== undefined) {
+                    st.fesReq = fmt(v.requestSwitchDrivingExperienceInstrumentPackDisplay);
+                }
+                bump('fes', 'FES switch-req', st.fesReq);
             },
         }, log);
 
@@ -198,6 +201,7 @@ mgu.run({
             line('M modustafel', st.modustafel == null ? '-' : st.modustafel, st.modustafel && String(st.modustafel).indexOf('FAHRMODUSTAFEL') >= 0);
             line('M1/M2 popup info', st.popup == null ? '-' : st.popup);
             line('Driving-mode (FES)', st.drive == null ? '-' : st.drive);
+            line('FES switch-req (0xB50D)', st.fesReq == null ? '-' : st.fesReq, st.fesReq && String(st.fesReq).indexOf('ANZEIGEN') >= 0 && String(st.fesReq).indexOf('NICHT') < 0);
             line('HOLD result', st.holdResult, st.holdResult.indexOf('RACE') === 0);
             line('Events K/V/MD/MT/F', st.ev.kombi + ' / ' + st.ev.view + ' / ' + st.ev.mdrive + ' / ' + st.ev.modus + ' / ' + st.ev.fes);
             line('Last change', st.lastChange);
@@ -205,7 +209,7 @@ mgu.run({
             return ctx.ui.image('MAIN_GFX', cv);
         });
 
-        log.info('M-View Test 0.5 started; armed=' + armed());
+        log.info('M-View Test 0.6 started; armed=' + armed());
     },
 });
 

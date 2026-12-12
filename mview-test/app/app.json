@@ -2,7 +2,7 @@
   "id": "mview_test",
   "title": "M-View Test",
   "description": "Observatory + command bench + context diagnostics for the M instrument view. Reads the cluster's real view state (Vehicle2.statusDisplayKombi: STANDARD_VIEW / M_VIEW / M_VIEW_PLUS), preselect, content bitmask, M-System engine-mode, M modustafel and M1/M2 popup, and the FES switch. HOLD re-sends preselect=M_ANSICHT at 5 Hz for 10 s to tell a write-race from a context-gate; RESET zeroes per-interface event counters to probe which signal the cluster consumes when the tunnel Sport/Comfort button is pressed. Writes are volatile.",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "vendor": "custom",
   "loggingId": "OA9E",
   "iconGlyph": "flag",
