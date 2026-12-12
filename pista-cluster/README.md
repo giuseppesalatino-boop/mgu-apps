@@ -8,7 +8,7 @@ La schermata **Pista** sul quadro strumenti dell'iDrive 7 (KOMBI, 1920x720), dis
 - carburante, autonomia, ora, temperatura esterna e refrigerante in basso;
 - frecce e spie.
 
-Versione **0.1.0, primo test**. L'app è in sola lettura: non scrive nulla sull'auto.
+Versione **0.2.0**: sfondo e contagiri come texture compresse ETC2, circa 2,5 MB di memoria immagini in tutto (0.1.0: circa 8,5 MB). L'app è in sola lettura: non scrive nulla sull'auto.
 
 ## Sicurezza
 - **Spenta di default.** Sul quadro non compare nulla finché non attivi *Pista on the cluster* (pulsante *Quadro Pista on / off* o Impostazioni).
@@ -16,7 +16,7 @@ Versione **0.1.0, primo test**. L'app è in sola lettura: non scrive nulla sull'
 - **Start with the car** è spento di default: l'app parte solo quando la apri.
 - Ogni livello viene creato una volta sola e poi solo aggiornato, mai distrutto e ricreato mentre l'app gira.
   Così non ricompare per un attimo il quadro BMW, il difetto di Rosso.
-- Lo shader del contagiri è uno solo e leggero: 1 lettura di texture, nessun ciclo, *loop load* 138.
+- Due shader leggerissimi, senza cicli: lo sfondo (1 lettura di texture, *loop load* 16) e il contagiri (1 lettura, *loop load* 138).
   Rosso arrivava a 17925 e faceva riavviare il KOMBI. Per misurarlo:
   `node -e "console.log(require('./tools/shader_budget').layer(require('./app/dial_fs'),756,606,'panel').text)"`.
 - Non crea livelli mentre l'auto si accende o si spegne (stato veicolo ≤ 5, 8, 12) e li rimuove allo spegnimento.
@@ -49,15 +49,15 @@ Tutta la grafica viene dall'anteprima approvata (`tools/preview/index.html`). `t
 
 | File | Contenuto |
 |---|---|
-| `base_<cam><motore><unità>.rgba.gz` | 1920x720 opaco: cornici, contagiri spento, etichette, barre vuote |
-| `lit_<cam><motore>.rgba.gz` | il contagiri acceso: banda chiara, tacche e numeri scuri |
+| `base_<cam><motore><unità>.etc2.gz` | 1920x720 ETC2 RGB (0,7 MB sulla GPU del quadro): cornici, contagiri spento, etichette, barre vuote |
+| `lit_<cam><motore>.etc2.gz` | il contagiri acceso, ETC2 RGBA (0,45 MB): banda chiara, tacche e numeri scuri |
 | `font.a8.gz` + `fonts.json.gz` | atlante dei glifi Orbitron, con lo 0 senza barra |
 | `spr_*.rgba.gz` + `sprites.json.gz` | spie, frecce accese, punto del G-meter |
 | `layout_<cam><motore>.json.gz` | geometria del contagiri e posizioni dei testi |
 
 Sulla MGU (`app/pista.js`) non si disegnano curve né sfumature:
-- l'immagine base va su un livello opaco;
-- il contagiri acceso è una texture che l'effetto `dial_fs.js` mostra fino all'angolo della lancetta;
+- lo sfondo è una texture ETC2 che l'effetto `base_fs.js` copia sullo schermo (una lettura per pixel);
+- il contagiri acceso è una texture ETC2 che l'effetto `dial_fs.js` mostra fino all'angolo della lancetta;
 - i testi sono copie di glifi in piccoli buffer, ridisegnati solo quando il valore cambia.
 
 ### Rigenerare gli asset dopo una modifica all'anteprima
@@ -65,17 +65,18 @@ Sulla MGU (`app/pista.js`) non si disegnano curve né sfumature:
 2. Avvia `node tools/preview/server.js`.
 3. Apri http://localhost:8079/index.html.
 4. Nella console del browser esegui: `const s=document.createElement('script');s.src='export.js';document.body.appendChild(s);s.onload=()=>EXPORT_ALL().then(console.log)`
+5. Comprimi in ETC2: `pip install etcpak` (MIT), poi `python tools/etc2.py`. Converte i `.rgba.gz` di sfondo e contagiri in `.etc2.gz`.
 
 ### Banco di prova sul PC
 ```
 node tools/bench.js out.png 2500 rpm=6600 speed=180 mode=SPORT_INDIVIDUAL turn=8 lamps=autoh,belt engine=diesel units=imperial camera=on
 ```
 Usa i dati demo del kit, sostituisce cluster-render con un simulatore e compone i livelli in un PNG.
-Lo shader del contagiri è ricalcolato in JS.
+Gli shader sono ricalcolati in JS e le texture ETC2 decodificate da `tools/etc2dec.js`, scritto dalla specifica Khronos indipendentemente dal compressore.
+Stampa anche la memoria immagini occupata.
 
 ## Da verificare in auto (0.1.0)
-- **Memoria del quadro:** la base 1920x720 pesa 5,5 MB e il contagiri acceso 1,8 MB.
-  Il log mostra le righe `budget`, `layer ... shown`, `refused`.
+- **Texture ETC2:** se il servizio cluster-render le rifiuta (log `refused` e `ETC2 textures refused`), l'app le decodifica una volta sola in RGBA e torna al metodo della 0.1.0, che usa più memoria. Se nel QR log compare quella riga, va aggiornato cluster-render.
 - **Alpha:** cluster-render compone i livelli con alpha dritta o premoltiplicata? Guardare i bordi dei testi e della lancetta.
 - **Segni del G-meter:** destra e accelerazione positive.
 - **Consumi:** la scala di `ResetLogic` (`consumptionCombustionCurrentScale`) non è confermata. Il log riporta i valori grezzi (`consumption now raw`).

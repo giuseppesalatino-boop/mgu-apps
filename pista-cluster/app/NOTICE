@@ -5,7 +5,7 @@ cluster_render_client.js
   https://github.com/robertnisipeanu/idrive-apps). The cluster-render service it talks to is
   installed separately (GPL-3.0) and is not part of this app.
 
-assets/font.a8.gz (glyph pictures) and the numerals and labels in assets/base_*.rgba.gz
+assets/font.a8.gz (glyph pictures) and the numerals and labels in assets/base_*.etc2.gz
   Orbitron, Copyright 2018 The Orbitron Project Authors (https://github.com/theleagueof/orbitron),
   SIL Open Font License 1.1. Only pictures of the glyphs are shipped, not the font.
 
@@ -13,7 +13,7 @@ assets/spr_lamp_autoh.rgba.gz
   Barlow Condensed, Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow),
   SIL Open Font License 1.1. Only a picture of the text is shipped.
 
-assets/spr_lamp_*.rgba.gz, the fuel and coolant symbols in assets/base_*.rgba.gz
+assets/spr_lamp_*.rgba.gz, the fuel and coolant symbols in assets/base_*.etc2.gz
   Material Design Icons by Pictogrammers (https://pictogrammers.com), Apache License 2.0:
   car-brake-alert, car-tire-alert, car-brake-abs, car-traction-control, car-brake-parking, steering,
   seatbelt, airbag, gas-station, coolant-temperature.

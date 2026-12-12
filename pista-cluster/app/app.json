@@ -2,7 +2,7 @@
   "id": "pista_cluster",
   "title": "Pista Cluster",
   "description": "The Pista screen on the instrument cluster through cluster-render: big central rev counter with the lit band up to the needle, gear, speed and drive mode in the hub, G-meter, CONSUMI page, fuel and coolant bars, clock, range, outside temperature, turn arrows and lamps. Off by default; read-only (nothing is written to the car). Logs the Check Control messages for a QR export.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "vendor": "custom",
   "loggingId": "OAC2",
   "autostart": true,

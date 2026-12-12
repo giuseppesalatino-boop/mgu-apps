@@ -11,6 +11,7 @@ const path = require('path');
 const os = require('os');
 const EventEmitter = require('events');
 const png = require('./png');
+const etc2 = require('../app/etc2dec');
 
 const ROOT = path.resolve(__dirname, '..');
 const KIT = path.resolve(ROOT, '..', 'vendor', 'idrive7-apps', 'kit', 'runtime');
@@ -41,13 +42,22 @@ class FakeCR extends EventEmitter {
     close() { layers.clear(); }
     _make(kind, o) { const ref = nextRef++; layers.set(ref, Object.assign({ kind, ref, visible: true, z: 0, uniforms: {}, binds: {} }, o)); stats.layers++; return ref; }
     image(o) { return this._make('image', o); }
-    asset(o) { return this._make('asset', o); }
+    asset(o) {
+        const ref = this._make('asset', o);
+        if (SET.noetc2 && /^etc2/.test(o.format)) setImmediate(() => this.emit('refused', 'asset', ref, 'bench: no ETC2', ''));
+        return ref;
+    }
     effect(o) { return this._make('effect', o); }
-    pixels(ref, rects, px) { const l = layers.get(ref); if (!l) return false; l.px = Buffer.from(px); stats.pixels++; return true; }
+    pixels(ref, rects, px) {
+        const l = layers.get(ref); if (!l) return false;
+        const need = l.kind === 'asset' ? (/^etc2/.test(l.format) ? l.w * l.h * (l.format === 'etc2rgba' ? 1 : 0.5) : l.w * l.h * (l.format === 'r8' ? 1 : 4)) : l.iw * l.ih * 4;
+        if (px.length !== need) { console.log('  BENCH: pixels refused, ' + px.length + ' bytes for ' + need); return false; }
+        l.px = Buffer.from(px); l.rgba = null; stats.pixels++; l.bytes = need; return true;
+    }
     set(ref, o) { Object.assign(layers.get(ref), o); stats.sets++; }
     uniform(ref, name, v) { layers.get(ref).uniforms[name] = v; stats.uniforms++; }
     bind(ref, s, a) { layers.get(ref).binds[s] = a; }
-    drop(ref) { layers.delete(ref); }
+    drop(ref) { layers.delete(ref); stats.drops = (stats.drops || 0) + 1; }
 }
 const clientPath = path.join(STAGE, 'cluster_render_client.js');
 require.cache[require.resolve(clientPath)] = { id: clientPath, filename: clientPath, loaded: true, exports: { ClusterRender: FakeCR, DEFAULT_PATH: '' } };
@@ -78,11 +88,11 @@ setTimeout(() => {
     const ls = [...layers.values()].filter((l) => l.kind !== 'asset' && l.visible !== false).sort((a, b) => (a.z || 0) - (b.z || 0));
     for (const l of ls) {
         if (l.kind === 'image' && l.px) composite(out, W, H, l.x, l.y, l.w, l.h, l.px);
-        if (l.kind === 'effect') composite(out, W, H, l.x, l.y, l.w, l.h, dialFs(l));
+        if (l.kind === 'effect') composite(out, W, H, l.x, l.y, l.w, l.h, l.binds.u_base ? tex(layers.get(l.binds.u_base)) : dialFs(l));
     }
     fs.writeFileSync(OUT, png(W, H, out));
     console.log('bench: ' + (Date.now() - t0) + ' ms, rpm ' + Math.round(p.car.data().rpm) + ', status "' + p.statusText() + '"');
-    console.log('bench: layers made ' + stats.layers + ', pixel uploads ' + stats.pixels + ', uniform updates ' + stats.uniforms + ', sets ' + stats.sets);
+    console.log('bench: layers made ' + stats.layers + ', pixel uploads ' + stats.pixels + ', uniform updates ' + stats.uniforms + ', sets ' + stats.sets + ', pixel memory held ' + ([...layers.values()].reduce((t, l) => t + (l.bytes || 0), 0) / 1048576).toFixed(2) + ' MB');
     console.log('bench: ' + OUT);
     p.stop();
     process.exit(0);
@@ -99,9 +109,15 @@ function composite(out, W, H, x0, y0, w, h, px) {
     }
 }
 
+/** An asset's pixels as RGBA (ETC2 decoded by tools/etc2dec.js). */
+function tex(a) {
+    if (!a.rgba) a.rgba = /^etc2/.test(a.format) ? etc2.decode(a.px, a.w, a.h, a.format) : a.px;
+    return a.rgba;
+}
+
 /** dial_fs.js in JS (same maths), for the bench picture. */
 function dialFs(l) {
-    const U = l.uniforms, lit = layers.get(l.binds.u_lit), w = l.w, h = l.h, px = Buffer.alloc(w * h * 4);
+    const U = l.uniforms, lit = { px: tex(layers.get(l.binds.u_lit)) }, w = l.w, h = l.h, px = Buffer.alloc(w * h * 4);
     const [cx, cy] = U.u_c, [rIn, rOut] = U.u_r, [a0, span, nd] = U.u_a, tint = U.u_tint, TAU = Math.PI * 2;
     const dx = Math.cos(nd), dy = Math.sin(nd);
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {

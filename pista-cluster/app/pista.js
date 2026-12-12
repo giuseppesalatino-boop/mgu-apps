@@ -19,6 +19,8 @@ const Car = require('./kit/car');
 const { ClusterRender } = require('./cluster_render_client');
 const gfx = require('./gfx');
 const DIAL_FS = require('./dial_fs');
+const BASE_FS = require('./base_fs');
+const etc2 = require('./etc2dec');
 const path = require('path');
 
 const APP_RENDER_ID = 'pista_cluster';
@@ -173,7 +175,17 @@ class Pista {
         cr.on('layer', (ref, state, reason) => { if (this.cr === cr && (state !== 'shown' || this.frame < 300)) this.log.info('layer ' + ref + ' ' + state + (reason ? ' ' + reason : '')); });
         cr.on('target', (name, state, holder, reason) => { if (this.cr === cr) this.log.info('target ' + name + ' ' + state + (holder ? ' held by ' + holder : '') + (reason ? ' ' + reason : '')); });
         cr.on('budget', (cap, max, reason) => { if (this.cr === cr) this.log.info('budget ' + cap + '/' + max + ' kb/s ' + (reason || '')); });
-        cr.on('refused', (op, ref, reason, line) => { if (this.cr === cr) this.log.warn('refused ' + op + ' ' + ref + ' ' + reason + ' ' + (line || '')); });
+        cr.on('refused', (op, ref, reason, line) => {
+            if (this.cr !== cr) return;
+            this.log.warn('refused ' + op + ' ' + ref + ' ' + reason + ' ' + (line || ''));
+            // a cluster-render without ETC2 textures: once, the same pictures decoded to RGBA (0.1.0's way, more memory)
+            const L = this.L;
+            if (L && !this.rgbaOnly && [L.baseTex, L.lit, L.base, L.dial].indexOf(ref) >= 0) {
+                this.rgbaOnly = true;
+                this.log.warn('ETC2 textures refused: drawing them as RGBA pictures');
+                this._dropAll();
+            }
+        });
         cr.connect();
     }
     _close(why) {
@@ -185,6 +197,17 @@ class Pista {
     _hold() { const c = this.car.data().condition; return isNum(c) && (c <= 5 || c === 8 || c === 12); }
     _drop() { const c = this.car.data().condition; return isNum(c) && (c <= 5 || c === 12); }
 
+    /** Every layer away (the ETC2 fallback only); the next tick builds them again. */
+    _dropAll() {
+        const cr = this.cr, L = this.L || {};
+        Object.keys(L).forEach((k) => { try { cr.drop(L[k]); } catch (e) { /* gone */ } });
+        Object.keys(this.pics || {}).forEach((k) => { try { cr.drop(this.pics[k].ref); } catch (e) { /* gone */ } });
+        this.L = null; this.pics = {}; this.keys = {};
+    }
+
+    /** A whole texture's upload; the client refuses a compressed one whose length isn't the texture's exactly. */
+    _up(ref, px, name) { if (!this.cr.pixels(ref, null, px)) this.log.warn('texture refused by the client: ' + name + ' (' + px.length + ' bytes)'); }
+
     // ---- the layers, made once
     _build() {
         const cr = this.cr, v = this.variant(), A = this.A;
@@ -193,11 +216,23 @@ class Pista {
         const P = { target: 'panel', klass: 'content' };
         const L = this.L = {};
         try {
-            L.base = cr.image(Object.assign({ z: 0, x: 0, y: 0, w: 1920, h: 720, iw: 1920, ih: 720 }, P));
-            cr.pixels(L.base, null, A.raw('base_' + v.cam + v.eng + (v.imp ? 'i' : 'm') + '.rgba.gz'));
-            const [dx, dy, dw, dh] = lay.dial.box;
-            L.lit = cr.asset({ target: 'panel', format: 'rgba8', w: dw, h: dh, sampling: 'bilinear' });
-            cr.pixels(L.lit, null, A.raw('lit_' + v.cam + v.eng + '.rgba.gz'));
+            const [dx, dy] = lay.dial.box, [dw, dh] = lay.dial.tex;
+            const baseName = 'base_' + v.cam + v.eng + (v.imp ? 'i' : 'm') + '.etc2.gz', litName = 'lit_' + v.cam + v.eng + '.etc2.gz';
+            if (!this.rgbaOnly) {
+                // the background: an ETC2 RGB texture (0.7 MB on the KOMBI's GPU) drawn by a one-read effect, opaque
+                L.baseTex = cr.asset({ target: 'panel', format: 'etc2rgb', w: 1920, h: 720, sampling: 'nearest' });
+                this._up(L.baseTex, A.raw(baseName), 'base');
+                L.base = cr.effect(Object.assign({ z: 0, x: 0, y: 0, w: 1920, h: 720, fs: BASE_FS }, P));
+                cr.bind(L.base, 'u_base', L.baseTex);
+                // the rev counter: the lit dial as ETC2 RGBA (its box padded to a multiple of 4 px: lay.dial.tex)
+                L.lit = cr.asset({ target: 'panel', format: 'etc2rgba', w: dw, h: dh, sampling: 'nearest' });
+                this._up(L.lit, A.raw(litName), 'lit');
+            } else {
+                L.base = cr.image(Object.assign({ z: 0, x: 0, y: 0, w: 1920, h: 720, iw: 1920, ih: 720 }, P));
+                this._up(L.base, etc2.decode(A.raw(baseName), 1920, 720, 'etc2rgb'), 'base rgba');
+                L.lit = cr.asset({ target: 'panel', format: 'rgba8', w: dw, h: dh, sampling: 'nearest' });
+                this._up(L.lit, etc2.decode(A.raw(litName), dw, dh, 'etc2rgba'), 'lit rgba');
+            }
             L.dial = cr.effect(Object.assign({ z: 1, x: dx, y: dy, w: dw, h: dh, fs: DIAL_FS }, P));
             cr.bind(L.dial, 'u_lit', L.lit);
             cr.uniform(L.dial, 'u_size', [dw, dh]);
