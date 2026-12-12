@@ -1,21 +1,27 @@
 {
   "id": "mview_test",
   "title": "M-View Test",
-  "description": "Bench for the M instrument view without the M Track CAN module. Sends correctly-formed command structs over SOME/IP (untouched members carry each enum's own no-action value, not SIGNAL_UNBEFUELLT): KombiIF preselect M view/Standard/Individual, MDrive mSystem M1 and operationMSystemsMDrive drive-mode. Reads the M-System engine-mode (liveness), the Modustafel, the cluster preselect and the FES switch. Writes are armed behind a setting and volatile.",
-  "version": "0.3.0",
+  "description": "Observatory + command bench + context diagnostics for the M instrument view. Reads the cluster's real view state (Vehicle2.statusDisplayKombi: STANDARD_VIEW / M_VIEW / M_VIEW_PLUS), preselect, content bitmask, M-System engine-mode, M modustafel and M1/M2 popup, and the FES switch. HOLD re-sends preselect=M_ANSICHT at 5 Hz for 10 s to tell a write-race from a context-gate; RESET zeroes per-interface event counters to probe which signal the cluster consumes when the tunnel Sport/Comfort button is pressed. Writes are volatile.",
+  "version": "0.5.0",
   "vendor": "custom",
   "loggingId": "OA9E",
+  "iconGlyph": "flag",
+  "mguHmi": ["ID7", "ID8"],
+  "requires": { "idrive7-renderd": "2.1.18", "mgu-inputgate": "1.1.0" },
   "signals": {
     "de.bmw.infotainment.KombiIF": {
       "operationConfigKombi": "w",
       "statusConfigurationKombi5": "rs"
     },
+    "de.bmw.infotainment.vehicle.Vehicle2": {
+      "statusDisplayKombi": "rs"
+    },
     "de.bmw.infotainment.misc.MDrive": {
-      "_optional": "the M-System provider; this app commands its M mode",
-      "mSystem": "w",
-      "operationMSystemsMDrive": "w",
+      "_optional": "the M-System provider; read engine-mode + M1/M2 popup + modustafel, command its M mode",
       "controlDisplayMSystems": "rs",
-      "controlDisplayMSystemsMDrive": "rs"
+      "controlDisplayMSystemsMDrive": "rs",
+      "mSystem": "w",
+      "operationMSystemsMDrive": "w"
     },
     "de.bmw.infotainment.drivingexcitement.FES": {
       "statusFESVehicleDynamicSwitchHMI": "rs"
@@ -27,30 +33,12 @@
       "kind": "canvas",
       "title": "M-View Test",
       "buttons": [
-        [
-          "BTN_MVIEW",
-          "M view"
-        ],
-        [
-          "BTN_STD",
-          "Standard"
-        ],
-        [
-          "BTN_INDIV",
-          "Individual"
-        ],
-        [
-          "BTN_M1",
-          "M1 mode"
-        ],
-        [
-          "BTN_FM1",
-          "Drive mode 1"
-        ],
-        [
-          "BTN_SETTINGS",
-          "Settings"
-        ]
+        ["BTN_MVIEW", "M view"],
+        ["BTN_HOLD", "Hold M 10s"],
+        ["BTN_PROBE", "Reset counters"],
+        ["BTN_M1", "M1 mode"],
+        ["BTN_FM1", "Drive mode 1"],
+        ["BTN_SETTINGS", "Settings"]
       ]
     }
   ],
@@ -61,14 +49,8 @@
       "type": "choice",
       "default": "off",
       "options": [
-        [
-          "off",
-          "Disarmed · buttons only log (safe)"
-        ],
-        [
-          "on",
-          "Armed · buttons write the real cluster / M-System"
-        ]
+        ["off", "Disarmed · buttons only log (safe)"],
+        ["on", "Armed · buttons write the real cluster / M-System"]
       ]
     }
   ]
