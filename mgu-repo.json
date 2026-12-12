@@ -118,33 +118,6 @@
       }
     },
     {
-      "id": "cluster_themes",
-      "kind": "app",
-      "path": "cluster-themes/apps/cluster_themes",
-      "title": "Cluster Themes",
-      "description": "Redraws the whole instrument cluster in the Rosso theme (big central rev counter, Waze map and info wings, BC button pages), with calibration themes; read-only. Needs the Store's cluster-render",
-      "mguHmi": [
-        "ID7"
-      ],
-      "icon": "icon.png",
-      "requires": {
-        "cluster-render": "0.5.1"
-      },
-      "build": {
-        "python": "cluster-themes/kit/tools/build.py",
-        "args": [
-          "{id}"
-        ],
-        "sdk": "cluster-themes/oap-sdk",
-        "shared": [
-          "cluster-themes/kit",
-          "cluster-themes/shared",
-          "cluster-themes/LICENSE"
-        ],
-        "output": "cluster-themes/dist/{id}@{version}.tgz"
-      }
-    },
-    {
       "id": "mview_test",
       "kind": "app",
       "path": "mview-test/app",

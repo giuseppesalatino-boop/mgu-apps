@@ -8,8 +8,6 @@ Apps for the BMW iDrive 7 (MGU) head unit by [giuseppesalatino-boop](https://git
 | **ECU Live Data** | [`ecu-live-data/`](ecu-live-data) | Live engine data from the DDE (diesel) or DME (petrol), CSV logs, road dyno and drag timer, read-only. A fork of [boostline-idrive](https://github.com/clucraft/boostline-idrive) (MIT) |
 | **DPF Monitoring** | [`dpf-monitoring/`](dpf-monitoring) | The diesel particulate filter in the iDrive 7 look: soot and ash load, regenerations, differential pressure, exhaust temperatures, AdBlue, EGR and injectors from the DDE; an optional regeneration request (off by default). [sas46's DPF Monitor](https://github.com/sas46/idrive7_dpf_app) (MIT) |
 | **Cockpit+** | [`cockpit-plus/`](cockpit-plus) | The CarPlay / Android Auto map on the instrument cluster (FullView, center or stock), GPU speedometer, BC cards (media, trip, tyres, charging) and an enhanced HUD, read-only. Italian / English edition of [Hyperionism's Cockpit+](https://github.com/Hyperionism/idrive7-cockpit-plus) (GPL-3.0). Works with the Store's Cluster renderer and Maps on cluster, which stay installed: its companion tool `cockpit-fullview` brings the FullView builds of both (GPL / MPL) |
-| **Cluster Themes** | [`cluster-themes/apps/cluster_themes`](cluster-themes/apps/cluster_themes) | Redraws the whole instrument cluster in a theme (GT3, M, M view, Vector, Sport, Cruise, Dyno and more), one per drive mode, with calibration themes (grid, map window, warning lights). Needs the Store's cluster-render |
-| **HUD Widgets** | [`cluster-themes/apps/idrive_hud_widgets`](cluster-themes/apps/idrive_hud_widgets) | Your own readouts on the windshield HUD: gear, shift lights, boost, temperatures, G-meter, trip figures; ten layouts. Needs the Store's cluster-render |
 | **M-View Test** | [`mview-test/app`](mview-test/app) | Test tool: asks the cluster for the M instrument view, Standard or Individual, and sets the M1 mode and drive mode 1 over SOME/IP. Writes nothing until *Send to cluster* is armed in Settings; the writes are lost at the next ignition cycle |
 
 ## Install from the MGU Store
@@ -48,7 +46,6 @@ true-time/            True Time: app/, tools/ (setup, emu, build-car), test/, RE
 ecu-live-data/        ECU Live Data: app/, core/, emu/, tools/, test/, README
 dpf-monitoring/       DPF Monitoring: app/, tools/ (setup, emu, build-car), README
 cockpit-plus/         Cockpit+: apps/id7_cockpit_plus, tools/cockpit-fullview (its companion tool, with the FullView builds of cluster-render and waze-on-cluster), native/ (the FullView patch), its own kit in vendor/, test/, bench/, README
-cluster-themes/       Cluster Themes and HUD Widgets: apps/, shared/ (their common code), kit/ (their own kit and build), bench/ (the display bench), tools/, docs/ (moved here from cluster-idrive)
 ```
 
 Each app is worked on from its own folder, as before: `cd true-time` (or `ecu-live-data`, `dpf-monitoring`), then `npm install` (ECU Live Data only), `npm run emu`, `npm test`, `npm run build:car`. See each app's README. Cockpit+ keeps its own build and tests (`cd cockpit-plus`, `npm run build:stub`, `npm test`): see its README.
