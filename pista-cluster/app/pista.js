@@ -8,7 +8,7 @@
  *   z 1  pages     one effect a BC page over its ETC2 RGBA texture (labels, symbols, scales); shown / hidden
  *   z 2  bars      effects: fill + marker from one uniform (bar_fs.js), fuel, coolant and the MOTORE bars
  *   z 3  texts     cluster-render text layers over one glyph atlas (r8): only the string is sent when it changes
- *   z 4  sprites   G dot (moved with x/y), turn arrows and lamps (shown / hidden), uploaded once
+ *   z 4  sprites   G dot (moved with x/y) and lamps (BMW draws the turn arrows itself, over us) (shown / hidden), uploaded once
  * Layers are made once; while running they are only updated (no drop + make again, the Rosso lesson).
  *
  * Safety:
@@ -368,10 +368,9 @@ class Pista {
                 return ref;
             };
             L.gdot = spr('gdot', 4, true);
-            L.turnL = spr('turn_l', 4); L.turnR = spr('turn_r', 4);
             L.lamps = {};
             Object.keys(LAMP_SIGNAL).forEach((k) => { if (this._has(LAMP_SIGNAL[k][0], LAMP_SIGNAL[k][1])) L.lamps[k] = spr('lamp_' + k, 4); });
-            this.vis = { turnL: false, turnR: false, page: -1, lamps: {} };
+            this.vis = { page: -1, lamps: {} };
             this.keys = {};
             this.status = 'on the cluster';
             this._d('info', 'layers made: ' + made.length + ' (' + v.cam + v.eng + u + (rgba ? ', rgba' : ', etc2') + (gm !== 1 ? ', colour fix' : '') + ')');
@@ -453,7 +452,6 @@ class Pista {
             this._dial(d);
             if (this.frame % 3 === 0) this._values(d);
             this._gdot(d);
-            this._turn();
         } catch (e) { if (!this.tickErr) { this.tickErr = true; this._d('error', 'tick: ' + (e && e.stack || e)); } }
     }
 
@@ -574,13 +572,6 @@ class Pista {
         this.keys.gdot = key;
         this.cr.set(this.L.gdot, { x, y });
     }
-    _turn() {
-        const t = this.st.turn, lit = (this.frame % 20) < 10;   // ~1.5 Hz on the cluster's 30 fps
-        const l = (t === 1 || t === 3 || t === 8) && lit, r = (t === 2 || t === 4 || t === 8) && lit;
-        if (l !== this.vis.turnL) { this.vis.turnL = l; this.cr.set(this.L.turnL, { visible: l }); }
-        if (r !== this.vis.turnR) { this.vis.turnR = r; this.cr.set(this.L.turnR, { visible: r }); }
-    }
-
     statusText() { return this.status; }
 }
 

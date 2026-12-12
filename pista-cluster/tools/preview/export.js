@@ -95,7 +95,7 @@
     barStatic(1920 - 148 - bw, y - 5, bw, 10, false);
     stripScale(1920 - 148 - bw, y + 9, bw, 8, [50, 90, 130].map((v) => String(Math.round(U.temp(v)))));
     stripIcon('coolant', 1920 - 120, y, 30);
-    turnArrow(-1, false); turnArrow(1, false);
+    // no turn arrows of ours: BMW draws its own over every layer, at its own place (0.3.0 in the car)
     return rgba(0, 0, W, H);
   }
   // the dial's box: x CX-RB-8 .. CX+RB+8 (the needle's halo), y 0 .. YF
@@ -147,9 +147,6 @@
     out.lamp_autoh = sprite([1844 - 70, 189 - 26, 140, 52], () => {
       g.save(); g.font = '700 30px "Barlow Condensed"'; g.textAlign = 'center'; g.textBaseline = 'middle';
       g.fillStyle = LGRN; g.shadowColor = LGRN; g.shadowBlur = 10; g.fillText('AUTO H', 1844, 189); g.restore(); });
-    const s = TURN.s;
-    out.turn_l = sprite([TURN.x - 20, TURN.y - s - 20, Math.ceil(s * 1.75) + 40, 2 * s + 40], () => turnArrow(-1, true));
-    out.turn_r = sprite([1920 - TURN.x - Math.ceil(s * 1.75) - 20, TURN.y - s - 20, Math.ceil(s * 1.75) + 40, 2 * s + 40], () => turnArrow(1, true));
     out.gdot = sprite([GM.cx - 40, GM.cy - 40, 80, 80], () => {       // centred on the G-meter's middle; moved with x/y
       g.save(); g.shadowColor = 'rgba(255,30,20,0.95)'; g.shadowBlur = 26;
       g.beginPath(); g.arc(GM.cx, GM.cy, 15, 0, Math.PI * 2); g.fillStyle = 'rgba(255,40,30,0.45)'; g.fill();
