@@ -139,6 +139,32 @@
         ],
         "output": "vendor/idrive7-apps/dist/{id}@{version}.tgz"
       }
+    },
+    {
+      "id": "pista_cluster",
+      "kind": "app",
+      "path": "pista-cluster/app",
+      "title": "Pista Cluster",
+      "description": "The Pista screen on the instrument cluster: big central rev counter, gear, speed and drive mode, G-meter, consumption, fuel and coolant bars, clock, turn arrows and lamps. Off by default, read-only. Needs cluster-render (install Maps on cluster from robertnisipeanu/idrive-apps)",
+      "mguHmi": [
+        "ID7"
+      ],
+      "icon": "icon.png",
+      "requires": {
+        "cluster-render": "0.8.23"
+      },
+      "build": {
+        "python": "tools/build_unit.py",
+        "args": [
+          "{id}",
+          "{dir}"
+        ],
+        "sdk": "vendor/idrive7-apps/oap-sdk",
+        "shared": [
+          "vendor/idrive7-apps"
+        ],
+        "output": "vendor/idrive7-apps/dist/{id}@{version}.tgz"
+      }
     }
   ]
 }
