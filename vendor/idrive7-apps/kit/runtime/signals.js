@@ -134,6 +134,35 @@ function set(p, field, value, timeoutMs) {
     return nativeTick(() => p.setValue(field, value, timeoutMs || 5000));
 }
 
+/**
+ * OFFER a service (provider role), the way BMW's SDK buildTypedService does:
+ * someip.registerService(cfg, instance, impl) + init(). The interface must be in
+ * app.json "offers" so the installer's acl.json grants the offer and the config
+ * is generated. impl implements any methods/getters (none for a notifier-only
+ * service); for pure event providers pass {}. Returns { service, error, shutdown }.
+ * registerService exists only on the unit's BMW binding - absent on host preview.
+ */
+async function offer(iface, instance, impl, log) {
+    const res = { iface, service: null, error: null, shutdown: () => Promise.resolve() };
+    if (!someip) { res.error = 'someip native module not available'; return res; }
+    if (typeof someip.registerService !== 'function') { res.error = 'native binding has no registerService (client-only build)'; return res; }
+    try {
+        const cfg = loadConfig(iface);
+        const svc = await nativeTick(() => someip.registerService(cfg, String(instance), impl || {}).then((s) => s.init().then(() => s)), true);
+        res.service = svc;
+        res.shutdown = () => Promise.resolve().then(() => svc.shutdown && svc.shutdown()).catch(() => {});
+    } catch (e) {
+        res.error = String(e);
+        if (log) log.warn('offer ' + iface + ': ' + e);
+    }
+    return res;
+}
+
+/** Fire a notifier/event field from an offered service (svc from offer().service). value = the field's struct. */
+function fire(svc, field, value) {
+    return nativeTick(() => Promise.resolve(svc.fire(field, value === undefined ? {} : value)), true);
+}
+
 /** Subscribe to a broadcast/event or field on a proxy from proxy(). */
 function on(p, name, fn, log) {
     return nativeTick(() => p.subscribe({ name, onReceive: (v) => { try { fn(v); } catch (e) { if (log) log.warn(name + ': ' + e); } } }), true);
@@ -145,4 +174,4 @@ function onAvailable(p, fn) {
         .then(() => { if (p.isAvailable && p.isAvailable()) fn(true); });
 }
 
-module.exports = { watch, watching, proxy, call, set, on, onAvailable, loadConfig, hasNative: () => !!someip };
+module.exports = { watch, watching, proxy, call, set, on, onAvailable, offer, fire, loadConfig, hasNative: () => !!someip };

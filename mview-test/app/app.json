@@ -1,27 +1,31 @@
 {
   "id": "mview_test",
   "title": "M-View Test",
-  "description": "Observatory + command bench + context diagnostics for the M instrument view. Reads the cluster's real view state (Vehicle2.statusDisplayKombi: STANDARD_VIEW / M_VIEW / M_VIEW_PLUS), preselect, content bitmask, M-System engine-mode, M modustafel and M1/M2 popup, and the FES switch. HOLD re-sends preselect=M_ANSICHT at 5 Hz for 10 s to tell a write-race from a context-gate; RESET zeroes per-interface event counters to probe which signal the cluster consumes when the tunnel Sport/Comfort button is pressed. Writes are volatile.",
-  "version": "0.6.0",
+  "description": "Injects the M-Mode button press as a SOME/IP provider. M-Ansicht is provisioned in the cluster menu but activates only on the physical M-Mode tunnel button, so this offers de.bmw.infotainment.controlelements.MyCarButton (0xB546, notifier-only) and fires operationModeButtons = BUTTON_PRESSED, the software M-Track module. Reads the M context (MDrive modustafel + M1/M2 popup + engine mode, Vehicle2 view state, cluster preselect, FES switch) to see whether the injected press reaches the HU M-System. Offer behind the Offer button; firing behind Armed. Volatile.",
+  "version": "0.7.0",
   "vendor": "custom",
   "loggingId": "OA9E",
   "iconGlyph": "flag",
   "mguHmi": ["ID7", "ID8"],
   "requires": { "idrive7-renderd": "2.1.18", "mgu-inputgate": "1.1.0" },
+  "offers": {
+    "de.bmw.infotainment.controlelements.MyCarButton": { "instance": "1" }
+  },
   "signals": {
+    "de.bmw.infotainment.controlelements.MyCarButton": {
+      "_optional": "offered as provider; subscribe only, to confirm the config is generated and to observe which real button fires",
+      "operationModeButtons": "s"
+    },
     "de.bmw.infotainment.KombiIF": {
-      "operationConfigKombi": "w",
       "statusConfigurationKombi5": "rs"
     },
     "de.bmw.infotainment.vehicle.Vehicle2": {
       "statusDisplayKombi": "rs"
     },
     "de.bmw.infotainment.misc.MDrive": {
-      "_optional": "the M-System provider; read engine-mode + M1/M2 popup + modustafel, command its M mode",
+      "_optional": "the M-System provider; read engine-mode + M1/M2 popup + modustafel to see the injected press land",
       "controlDisplayMSystems": "rs",
-      "controlDisplayMSystemsMDrive": "rs",
-      "mSystem": "w",
-      "operationMSystemsMDrive": "w"
+      "controlDisplayMSystemsMDrive": "rs"
     },
     "de.bmw.infotainment.drivingexcitement.FES": {
       "statusFESVehicleDynamicSwitchHMI": "rs"
@@ -33,11 +37,11 @@
       "kind": "canvas",
       "title": "M-View Test",
       "buttons": [
-        ["BTN_MVIEW", "M view"],
-        ["BTN_HOLD", "Hold M 10s"],
-        ["BTN_PROBE", "Reset counters"],
-        ["BTN_M1", "M1 mode"],
-        ["BTN_FM1", "Drive mode 1"],
+        ["BTN_OFFER", "Offer / stop"],
+        ["BTN_P1", "Press btn1"],
+        ["BTN_P2", "Press btn2"],
+        ["BTN_P3", "Press btn3"],
+        ["BTN_LONG", "Longpress (Track)"],
         ["BTN_SETTINGS", "Settings"]
       ]
     }
@@ -45,12 +49,12 @@
   "settings": [
     {
       "key": "arm",
-      "label": "Send to cluster",
+      "label": "Fire button events",
       "type": "choice",
       "default": "off",
       "options": [
-        ["off", "Disarmed · buttons only log (safe)"],
-        ["on", "Armed · buttons write the real cluster / M-System"]
+        ["off", "Disarmed · Offer only, no press fired (safe)"],
+        ["on", "Armed · the Press buttons fire real button events"]
       ]
     }
   ]
