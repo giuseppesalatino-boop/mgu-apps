@@ -2,7 +2,7 @@
   "id": "mview_test",
   "title": "M-View Test",
   "description": "Be the M-System: offer de.bmw.infotainment.misc.MDrive (0xB51F, instance 1) as a SOME/IP provider and publish a valid M context to the cluster. 0.7 proved M-Ansicht is already preselected but the view stays STANDARD because MDrive publishes an invalid context (engine mode = SIGNAL_UNGUELTIG, modustafel empty) and the HU M-System is inert. The offer is first a collision test (MDrive has an inert stub provider): if it OFFERS, Publish fires controlDisplayMSystems (engineMode = SPORT) + controlDisplayMSystemsMDrive (modustafel = FAHRMODUSTAFEL1) and VIEW STATE (Vehicle2) is watched for a flip to M_VIEW. Display-control signals only, no actuator command. Offer behind the Offer button; publishing behind Armed. Volatile.",
-  "version": "0.8.0",
+  "version": "0.8.1",
   "vendor": "custom",
   "loggingId": "OA9E",
   "iconGlyph": "flag",

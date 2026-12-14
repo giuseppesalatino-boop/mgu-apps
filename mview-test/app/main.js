@@ -65,9 +65,34 @@ mgu.run({
         const st = {
             viewState: null, preselect: null, engineMode: null, modustafel: null, popup: null,
             drive: null, offerState: 'not offered', pubResult: '-', last: 'ready',
-            offerSvc: null, offerRes: null, holdUntil: 0,
+            offerSvc: null, offerRes: null, holdUntil: 0, implInfo: '-',
         };
         const armed = () => ctx.settings.get('arm') === 'on';
+
+        /*
+         * The native registerService validates the impl against EVERY field of the
+         * service (getter -> getValue, setter -> setValue; notifier-only needs no
+         * entry - it is pushed with fire). Build the full impl from the generated
+         * config so none is missing; the two M fields carry our valid context, all
+         * other getters return {} (binding fills member defaults).
+         */
+        const staged = { controlDisplayMSystems: MSYS_VALID, controlDisplayMSystemsMDrive: MDRIVE_VALID };
+        function buildImpl() {
+            const impl = {};
+            let got = 0, set = 0, meth = 0;
+            try {
+                const cfg = ctx.signals.loadConfig(IF_MDRIVE);
+                Object.keys(cfg.methods || {}).forEach((m) => { impl[m] = () => Promise.resolve({}); meth++; });
+                Object.entries(cfg.fields || {}).forEach(([name, a]) => {
+                    const h = {};
+                    if (a.getter) { h.getValue = () => Promise.resolve(staged[name] || {}); got++; }
+                    if (a.setter) { h.setValue = () => Promise.resolve(); set++; }
+                    if (a.getter || a.setter) impl[name] = h;
+                });
+                st.implInfo = got + ' getters, ' + set + ' setters, ' + meth + ' methods';
+            } catch (e) { st.implInfo = 'config load failed: ' + (e && e.message || e); }
+            return impl;
+        }
 
         /* Observatory (ground truth is VIEW STATE from Vehicle2, independent of MDrive). */
         await ctx.signals.watch(IF_MDRIVE, '1', {
@@ -89,11 +114,7 @@ mgu.run({
             statusFESVehicleDynamicSwitchHMI: (v) => { st.drive = fmt(v && v.actualValueModeDrivingExperience); },
         }, log);
 
-        /* impl: a getValue per getter field we stage (BMW's AppStatus shape). */
-        const impl = {
-            controlDisplayMSystems: { getValue: () => Promise.resolve(MSYS_VALID) },
-            controlDisplayMSystemsMDrive: { getValue: () => Promise.resolve(MDRIVE_VALID) },
-        };
+        const impl = buildImpl();
 
         ctx.ui.onClick('BTN_OFFER', () => {
             if (st.offerSvc) {
@@ -160,13 +181,14 @@ mgu.run({
             line('M1/M2 popup info', st.popup == null ? '-' : st.popup);
             line('Cluster preselect now', st.preselect == null ? '-' : st.preselect);
             line('Driving-mode (FES)', st.drive == null ? '-' : st.drive);
+            line('impl fields', st.implInfo);
             line('OFFER state', st.offerState, st.offerState.indexOf('OFFERED') === 0);
             line('PUBLISH result', st.pubResult, String(st.pubResult).indexOf('publish') === 0 && String(st.pubResult).indexOf('error') < 0);
             line('Last', st.last);
             return ctx.ui.image('MAIN_GFX', cv);
         });
 
-        log.info('M-View Test 0.8 started; armed=' + armed() + '; hasNative=' + ctx.signals.hasNative());
+        log.info('M-View Test 0.8.1 started; armed=' + armed() + '; impl=' + st.implInfo + '; hasNative=' + ctx.signals.hasNative());
     },
 });
 
