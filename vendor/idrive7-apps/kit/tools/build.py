@@ -403,14 +403,7 @@ def manifest_for(spec):
         proxies[CCU_IFACE] = {'instances': '1', 'attributes': {CCU_FIELD: 'rs'}}
     elif isinstance(c, dict):
         c.setdefault('attributes', {}).setdefault(CCU_FIELD, 'rs')
-    # Services this app OFFERS (provider role). app.json "offers": { "<iface>": { "instance": "1" } }.
-    # BMW's AclGenerator turns a services entry into an offer grant and IFConfigGenerator emits the
-    # full interface config for it, so the app can someip.registerService() and fire() its notifiers.
-    services = dict(PLATFORM_SERVICES)
-    for iface, cfg in spec.get('offers', {}).items():
-        inst = (cfg.get('instance', '1') if isinstance(cfg, dict) else cfg) or '1'
-        services[iface] = {'instances': [str(inst)]}
-    return {'proxies': proxies, 'services': services}
+    return {'proxies': proxies, 'services': PLATFORM_SERVICES}
 
 
 # The interface catalog BMW's installer checks an app's SOME/IP manifest against (on iDrive 7). The Store builds our
