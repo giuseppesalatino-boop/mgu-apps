@@ -47,9 +47,11 @@ const W = 1600, H = 520;
 const PAGES = ['Overview', 'Live data', 'History', 'AdBlue', 'Engine', 'Details'];
 const BUTTONS = ['BTN_OVERVIEW', 'BTN_LIVE', 'BTN_HISTORY', 'BTN_ADBLUE', 'BTN_ENGINE', 'BTN_DETAILS', 'BTN_REGEN'];
 const REGEN_PAGE = 6;              // (Settings > Experimental)
+const DETAILS_PAGE = 5;            // Details: it scrolls (a finger, the controller)
 // the values that make the AdBlue and Engine pages: with all of them hidden, the page's tab goes too
-const PAGE_OWN = { 3: ['adRange', 'adQual', 'adMass', 'adLevel', 'noxIn', 'noxOut', 'scrT', 'tScr', 'scrEff'],
-    4: ['egrHp', 'egrHpSet', 'egrLp', 'egrLpSet', 'egrRate', 'air', 'airSet', 'rail', 'railSet', 'boost', 'boostSet', 'inj1', 'inj2', 'inj3', 'inj4', 'inj5', 'inj6'] };
+const SCR_KEYS = ['scrEta1', 'scrEta2', 'scrEta3', 'scrThr1', 'scrThr2', 'scrThr3', 'scrAdap', 'adCons', 'scrReady', 'scrErr', 'adTankT'];
+const PAGE_OWN = { 3: ['adRange', 'adQual', 'adMass', 'adLevel', 'scrT', 'tScr', 'scrEff'].concat(SCR_KEYS),
+    4: ['egrHp', 'egrHpSet', 'egrLp', 'egrLpSet', 'egrRate', 'fuel', 'fuelSet', 'rail', 'railSet', 'boost', 'boostSet', 'inj1', 'inj2', 'inj3', 'inj4', 'inj5', 'inj6'] };
 const NA_TIMES = 2;                // refused as not there this many times in a row: hidden
 // what is read: the regeneration tracker's values always (in the background too), each page's while it is shown;
 // FAST every round, the rest every 5th
@@ -59,8 +61,8 @@ const PAGE_FAST = [
     ['dp', 'tOxi'],
     ['dp', 'tOxi', 'sootMeas', 'sootSim'],
     [],
-    ['noxIn', 'noxOut', 'scrT', 'tScr'],
-    ['egrHp', 'egrHpSet', 'egrLp', 'egrLpSet', 'egrRate', 'air', 'airSet', 'rail', 'railSet', 'boost', 'boostSet'],
+    ['scrT', 'tScr', 'adCons', 'scrReady', 'scrErr'],
+    ['egrHp', 'egrHpSet', 'egrLp', 'egrLpSet', 'egrRate', 'fuel', 'fuelSet', 'rail', 'railSet', 'boost', 'boostSet'],
     null,                          // Details: everything
     [],
 ];
@@ -68,7 +70,7 @@ const PAGE_SLOW = [
     ['ash', 'fuelSince', 'avgInterval', 'lifeKm'],
     ['ash', 'fuelSince', 'interrupted', 'flowRes', 'timeSince', 'lifeKm'],
     ['ash', 'interrupted'],
-    ['adLevel', 'adRange', 'adQual', 'adMass', 'scrEff'],
+    ['adLevel', 'adRange', 'adQual', 'adMass', 'scrEff', 'scrEta1', 'scrEta2', 'scrEta3', 'scrThr1', 'scrThr2', 'scrThr3', 'scrAdap', 'adTankT'],
     ['ambient', 'inj1', 'inj2', 'inj3', 'inj4', 'inj5', 'inj6'],
     null,
     ['interrupted'],
@@ -81,9 +83,12 @@ const NAMES = {
     regens: 'Successful regenerations', lifeKm: 'Filter life left', opMode: 'Operating mode', pid8b: 'After-treatment status',
     loadPct: 'Soot load (of the regeneration point)', avgStart: 'Average soot at a regeneration start', avgEnd: 'Average soot at a regeneration end',
     adRange: 'AdBlue range', adQual: 'AdBlue quality', adMass: 'AdBlue in the tank (engine unit)', adLevel: 'AdBlue level (AdBlue unit)',
-    noxIn: 'NOx before the SCR catalyst', noxOut: 'NOx after the SCR catalyst', scrT: 'SCR catalyst temperature', tScr: 'Before the SCR catalyst',
-    scrEff: 'SCR conversion (average)', egrHp: 'EGR valve, high pressure', egrHpSet: 'EGR high pressure, target', egrLp: 'EGR valve, low pressure',
-    egrLpSet: 'EGR low pressure, target', egrRate: 'EGR rate', air: 'Air mass per stroke', airSet: 'Air mass, target', rail: 'Rail pressure',
+    scrT: 'SCR catalyst temperature', tScr: 'Before the SCR catalyst',
+    scrEff: 'SCR conversion (average)', scrEta1: 'SCR efficiency, range 1', scrEta2: 'SCR efficiency, range 2', scrEta3: 'SCR efficiency, range 3',
+    scrThr1: 'SCR fault threshold, range 1', scrThr2: 'SCR fault threshold, range 2', scrThr3: 'SCR fault threshold, range 3',
+    scrAdap: 'AdBlue dosing correction', adCons: 'AdBlue used since engine start', scrReady: 'AdBlue dosing ready', scrErr: 'SCR system fault',
+    adTankT: 'AdBlue temperature in the tank', egrHp: 'EGR valve, high pressure', egrHpSet: 'EGR high pressure, target', egrLp: 'EGR valve, low pressure',
+    egrLpSet: 'EGR low pressure, target', egrRate: 'EGR rate', air: 'Air mass per stroke', airSet: 'Air mass, target', fuel: 'Fuel injected per stroke', fuelSet: 'Fuel requested per stroke', rail: 'Rail pressure',
     railSet: 'Rail pressure, target', boost: 'Boost pressure (absolute)', boostSet: 'Boost target (absolute)', ambient: 'Ambient pressure',
     inj1: 'Injector correction 1', inj2: 'Injector correction 2', inj3: 'Injector correction 3', inj4: 'Injector correction 4',
     inj5: 'Injector correction 5', inj6: 'Injector correction 6',
@@ -92,8 +97,8 @@ const ALL = Object.keys(NAMES);
 const UNITS = {
     soot: 'g', sootMeas: 'g', sootSim: 'g', ash: 'g', distSince: 'km', avgInterval: 'km', fuelSince: 'l', dp: 'mbar', tDpf: '°C', tOxi: '°C',
     flowRes: 'hPa/(m3/h)', timeSince: 's', lifeKm: 'km', loadPct: '%', avgStart: 'g', avgEnd: 'g', adRange: 'km', adQual: '%', adMass: 'g',
-    adLevel: 'l', noxIn: 'ppm', noxOut: 'ppm', scrT: '°C', tScr: '°C', scrEff: '%', egrHp: '%', egrHpSet: '%', egrLp: '%', egrLpSet: '%',
-    egrRate: '%', air: 'mg', airSet: 'mg', rail: 'bar', railSet: 'bar', boost: 'hPa', boostSet: 'hPa', ambient: 'hPa',
+    adLevel: 'l', scrEta1: '%', scrEta2: '%', scrEta3: '%', scrThr1: '%', scrThr2: '%', scrThr3: '%', adCons: 'g', adTankT: '°C', scrT: '°C', tScr: '°C', scrEff: '%', egrHp: '%', egrHpSet: '%', egrLp: '%', egrLpSet: '%',
+    egrRate: '%', air: 'mg', airSet: 'mg', fuel: 'mg', fuelSet: 'mg', rail: 'bar', railSet: 'bar', boost: 'hPa', boostSet: 'hPa', ambient: 'hPa',
     inj1: 'mg', inj2: 'mg', inj3: 'mg', inj4: 'mg', inj5: 'mg', inj6: 'mg',
 };
 const DEFAULT_THRESHOLD = 24;      // g, until the engine unit or the app's log tells it (setting "Regeneration starts at")
@@ -107,7 +112,8 @@ const AD_DENSITY = 1090;           // g per litre of AdBlue
 /** The AdBlue in the tank, in litres: the AdBlue unit's level, else from the engine unit's mass. */
 const adLitres = (d) => (G.isNum(d.adLevel) ? d.adLevel : G.isNum(d.adMass) ? d.adMass / AD_DENSITY : null);
 const AD_SOON_KM = 2400, AD_NOW_KM = 1000;
-const SCR_WARM_C = 180;            // the SCR catalyst converts from about here
+const ADAP_WARN = 20;              // %: a dosing correction larger than this is marked (injector or AdBlue to check)
+const CONS_KM = 3;                 // km driven before the AdBlue consumption shows
 const EGR_OPEN = 3;                // % from which an EGR valve counts as open
 const INJ_WARN = 1;                // mg/stroke: a larger injector correction is marked
 const FIRING = { 4: [1, 3, 4, 2], 6: [1, 5, 3, 6, 2, 4] };   // the injector corrections come in firing order
@@ -292,7 +298,8 @@ mgu.run({
             // while (the unit busy or waking) comes back as soon as it answers
             if (hideOn() && (family || forced()) && Object.keys(na).length && (!naCheckAt || mono() - naCheckAt > NA_RECHECK_MS)) {
                 naCheckAt = mono();
-                Object.keys(na).forEach((k) => { if (cfg[k] && out.indexOf(k) < 0) out.push(k); delete na[k]; });
+                // in the background only the tracker's own: the pages' values are asked again once the app is open
+                Object.keys(na).forEach((k) => { if (cfg[k] && out.indexOf(k) < 0 && (foreground || TRACK.indexOf(k) >= 0 || TRACK_SLOW.indexOf(k) >= 0)) out.push(k); delete na[k]; });
             }
             if (foreground && hideOn() && (family || forced())) out = out.concat(ALL.filter((k) => cfg[k] && !surveyed[k] && !na[k] && out.indexOf(k) < 0).slice(0, SURVEY_N));
             return out.filter((k, i) => out.indexOf(k) === i && cfg[k] && !na[k]);
@@ -320,7 +327,7 @@ mgu.run({
                         await readKey('regenReq');
                     } else if (!family && mono() - identAt > (identAt ? 30000 : 0)) {
                         await identify();
-                    } else if (scrDue()) {
+                    } else if (foreground && scrDue()) {               // the AdBlue unit: only for the AdBlue page, never in the background
                         await identifyScr();
                     } else {
                         round++;
@@ -346,7 +353,7 @@ mgu.run({
             finally {
                 polling = false;
                 schedule(!enabled() ? 1000 : offline ? [0,10000,20000,60000][offline] :
-                    Math.max(1, (foreground ? settings.get('rate') || 2 : settings.get('backgroundRate') || 10)) * 1000);
+                    Math.max(1, (foreground ? settings.get('rate') || 2 : settings.get('backgroundRate') || 30)) * 1000);
             }
         }
         function refreshPolicy() {
@@ -383,7 +390,7 @@ mgu.run({
         }
 
         /** One snapshot of every value in real units (null = no recent reading). */
-        const curRate = () => Math.max(1, foreground ? settings.get('rate') || 2 : settings.get('backgroundRate') || 10);
+        const curRate = () => Math.max(1, foreground ? settings.get('rate') || 2 : settings.get('backgroundRate') || 30);
         const isFast = (k) => TRACK.indexOf(k) >= 0 || PAGE_FAST.some((a) => a && a.indexOf(k) >= 0);
         function data() {
             if (demoOn()) {
@@ -408,11 +415,9 @@ mgu.run({
         let dstore = demoStore();
         let snap = null;
         const S = () => (snap && snap.demo ? dstore : store);
-        // the AdBlue tank in litres: as set in Settings, else the most seen in it so far (a refill fills it)
-        const adTank = () => {
-            const set = Number(settings.get('adTank')) || 0, seen = S().adMax;
-            return set > 0 ? { l: set, learned: false } : G.isNum(seen) ? { l: seen, learned: true } : null;
-        };
+        // full = the most seen in the tank so far (a refill fills it): the units read only part of the AdBlue
+        // (13.4 l in a full 20 l tank), so the level shows as a share of full, never in litres
+        const adFull = () => (G.isNum(S().adMax) ? S().adMax : null);
         let regen = null, latch = false, askedUntil = 0;
         const heat = { hot: false, hotMs: 0, coolMs: 0 };
 
@@ -435,7 +440,10 @@ mgu.run({
         let lastDist = G.isNum(store.lastDist) ? store.lastDist : null, lastTrace = 0, lastTick = mono();
         const running = () => !!regen && !regen.endedAt;
         const requested = (d) => !running() && G.isNum(d.regenReq) && d.regenReq >= 1 && d.regenReq <= 6;
-        const trace = [];                               // [mono, soot, tDpf, tOxi, dp, demo, noxIn, scrT]
+        const trace = [];                               // [mono, soot, tDpf, tOxi, dp, demo, (unused), scrT]
+        // the AdBlue used: the engine unit counts it from the engine start (4395); with the distance the app measures from
+        // the first reading (or the counter's restart) on, it makes l/1000 km
+        let adTrip = null;                              // { g0, km0, g, demo }
         snap = data();
 
         /** The engine unit's regeneration bit now (1 / 0 / null), and whether it can be trusted alone. */
@@ -513,6 +521,10 @@ mgu.run({
             // the AdBlue tank: the most seen in it
             const adL = adLitres(d);
             if (G.isNum(adL) && adL >= 1 && adL <= 40 && !(G.isNum(st.adMax) && adL <= st.adMax + 0.05)) { st.adMax = Math.round(adL * 10) / 10; if (!d.demo) save(); }
+            if (G.isNum(d.adCons)) {
+                if (!adTrip || adTrip.demo !== !!d.demo || d.adCons < adTrip.g - 1) adTrip = { g0: d.adCons, km0: st.dist, demo: !!d.demo };
+                adTrip.g = d.adCons;
+            }
             const f = flag(d, st);
             const on = engine === false ? false : f.trusted ? (f.bit === null ? running() : f.bit === 1) : f.bit === 1 || heat.hot;
             if (on) {
@@ -557,7 +569,7 @@ mgu.run({
             try { cluster.update(state, !d.demo, stationary()); } catch(e) { cluster.close(); log.warn('cluster notification: '+e); }
             if (now - lastTrace >= TRACE_S * 1000) {
                 lastTrace = now;
-                trace.push([lastTrace, d.soot, d.tDpf, d.tOxi, d.dp, d.demo, d.noxIn, d.scrT]);
+                trace.push([lastTrace, d.soot, d.tDpf, d.tOxi, d.dp, d.demo, null, d.scrT]);
                 while (trace.length > TRACE_N) trace.shift();
             }
         }
@@ -571,7 +583,7 @@ mgu.run({
         const dur = (s) => (G.isNum(s) ? Math.floor(s / 60) + ':' + pad2(Math.floor(s % 60)) : '--');
         const date = (ms) => { const d = new Date(ms); return d.getFullYear() < 2020 ? '--' : pad2(d.getDate()) + '.' + pad2(d.getMonth() + 1) + '.' + d.getFullYear() + '  ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()); };
         const thousands = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
-        const num = (v, d, unit) => (G.isNum(v) ? v.toFixed(d || 0) + (unit ? ' ' + unit : '') : '--');
+        const num = (v, d, unit) => (G.isNum(v) ? ID7.fmt(v, d) + (unit ? ' ' + unit : '') : '--');
         const MI = () => settings.get('distUnit') === 'mi';
         const Dk = (km) => (G.isNum(km) ? (MI() ? km * KM_MI : km) : null);
         const dU = () => (MI() ? 'mi' : 'km');
@@ -752,18 +764,16 @@ mgu.run({
         }
 
         function drawAdblue(cv, P, d) {
-            const level = adLitres(d), tank = adTank();
-            const pct = G.isNum(level) && tank ? G.clamp(level / tank.l * 100, 0, 100) : null;
+            const level = adLitres(d), full = adFull();
+            const pct = G.isNum(level) && full ? G.clamp(level / full * 100, 0, 100) : null;
             const est = !G.isNum(d.adLevel) && G.isNum(level);
             ID7.card(cv, P, 40, 46, 750, 196);
             cv.text('AdBlue range', 64, 84, 24, P.text2);
             ID7.value(cv, P, 64, 136, G.isNum(d.adRange) ? thousands(Dk(d.adRange)) : null, dU(), 46);
             ID7.slantBar(cv, P, 64, 154, 702, 26, { value: Dk(d.adRange), min: 0, max: MI() ? 5000 : 8000, ticks: 4 });
             cv.text('AdBlue level' + (est ? ' (from the engine unit, approx.)' : ''), 64, 290, 24, P.text2);
-            ID7.value(cv, P, 64, 342, level, 'l', 46, { decimals: 1 });
-            if (G.isNum(pct)) ID7.value(cv, P, 64 + 702, 342, Math.round(pct), '%', 46, { align: 'right' });
-            if (tank) cv.text('Tank ' + num(tank.l, 1, 'l') + (tank.learned && !est ? ' (most seen so far)' : ''), 64 + 702, 290, 20, P.dim, { align: 'right' });
-            ID7.slantBar(cv, P, 64, 360, 702, 26, { value: level, min: 0, max: tank ? tank.l : Math.max(10, Math.ceil((level || 0) * 1.25 / 5) * 5), ticks: 4 });
+            ID7.value(cv, P, 64, 342, G.isNum(pct) ? Math.round(pct) : null, '%', 46);
+            ID7.slantBar(cv, P, 64, 360, 702, 26, { value: pct, min: 0, max: 100, ticks: 4 });
             let title, dot = null, sub;
             if (!G.isNum(d.adRange) && !G.isNum(level)) { title = 'No AdBlue data'; sub = d.demo ? '' : why('adRange'); }
             else if (G.isNum(d.adRange) && d.adRange <= AD_NOW_KM) { title = 'Refill AdBlue now'; dot = P.heat; sub = 'Range ' + dist(d.adRange); }
@@ -774,16 +784,28 @@ mgu.run({
             cv.text(sub, 766, 488, 20, P.dim, { align: 'right' });
 
             cv.fillRect(820, 52, 1, 440, P.line);
-            const conv = G.isNum(d.noxIn) && G.isNum(d.noxOut) && d.noxIn >= 20 && G.isNum(d.scrT) && d.scrT >= SCR_WARM_C ? G.clamp((1 - d.noxOut / d.noxIn) * 100, 0, 100) : null;
-            if (shows('noxIn')) ID7.stat(cv, P, 850, 52, 330, { label: 'NOx before SCR', value: d.noxIn, unit: 'ppm', history: recent(6), caption: 'Last 5 min', sub: G.isNum(d.noxIn) ? null : why('noxIn') });
-            if (shows('noxIn')) ID7.stat(cv, P, 1220, 52, 330, { label: 'Removed now', value: conv, unit: '%', sub: G.isNum(conv) ? 'NOx after: ' + num(d.noxOut, 0, 'ppm') : G.isNum(d.noxIn) ? 'Catalyst cold or little NOx' : '' });
+            // SCR health: its measured efficiency in each temperature range against the engine unit's fault threshold there
+            const bands = [1, 2, 3].map((i) => ({ eta: d['scrEta' + i], thr: d['scrThr' + i] })).filter((b) => G.isNum(b.eta) && b.eta > 0);
+            const worst = bands.reduce((w, b) => (!w || (G.isNum(b.thr) ? b.eta - b.thr : b.eta) < (G.isNum(w.thr) ? w.eta - w.thr : w.eta) ? b : w), null);
+            const margin = worst && G.isNum(worst.thr) ? worst.eta - worst.thr : null;
+            if (shows('scrEta1', 'scrEta2', 'scrEta3')) ID7.stat(cv, P, 850, 52, 330, { label: 'SCR efficiency', value: worst ? worst.eta : null, unit: '%',
+                color: G.isNum(margin) && margin < 10 ? P.warn : undefined,
+                sub: !worst ? (d.demo ? '' : bands.length || !G.isNum(d.scrEta1) ? why('scrEta1') : 'Not measured yet') : G.isNum(worst.thr) ? 'Fault below ' + num(worst.thr, 0, '%') : 'Weakest range' });
+            const adap = G.isNum(d.scrAdap) && d.scrAdap > 0 ? (d.scrAdap - 1) * 100 : null;
+            if (shows('scrAdap')) ID7.stat(cv, P, 1220, 52, 330, { label: 'Dosing correction', value: G.isNum(adap) ? (adap >= 0.5 ? '+' : '') + ID7.fmt(adap, 0) : null, unit: '%',
+                color: G.isNum(adap) && Math.abs(adap) > ADAP_WARN ? P.warn : undefined,
+                sub: !G.isNum(adap) ? (d.demo ? '' : why('scrAdap')) : Math.abs(adap) > ADAP_WARN ? 'Check the injector or the AdBlue' : 'Normal' });
+            const km = adTrip ? S().dist - adTrip.km0 : 0, used = adTrip ? adTrip.g - adTrip.g0 : null;
+            const cons = adTrip && km >= CONS_KM && used >= 0 ? used / AD_DENSITY / km * 1000 : null;
+            const err = G.isNum(d.scrErr) && d.scrErr > 0, ready = G.isNum(d.scrReady) ? d.scrReady > 0 : null;
             const rows = [
-                ['SCR catalyst', num(T(d.scrT), 0, tU()), 'scrT'],
-                ['Before the SCR catalyst', num(T(d.tScr), 0, tU()), 'tScr'],
-                ['Average conversion (stored)', num(d.scrEff, 1, '%'), 'scrEff'],
-                ['AdBlue quality', num(d.adQual, 1, '%'), 'adQual'],
-            ].filter((r) => shows(r[2]));
-            rows.forEach((r, i) => ID7.row(cv, P, 840, 280 + i * 52, 720, 52, r[0], r[1], { size: 22 }));
+                ['Efficiency per temperature range', bands.length ? [1, 2, 3].map((i) => (G.isNum(d['scrEta' + i]) && d['scrEta' + i] > 0 ? ID7.fmt(d['scrEta' + i], 0) : '--')).join(' / ') + ' %' : '--', ['scrEta1', 'scrEta2', 'scrEta3']],
+                ['AdBlue consumption', G.isNum(cons) ? num(MI() ? cons * 1.609344 : cons, 2, MI() ? 'l/1000 mi' : 'l/1000 km') : G.isNum(d.adCons) ? num(d.adCons, 0, 'g') + ' since start' : '--', ['adCons']],
+                ['AdBlue dosing', err ? 'SCR system fault' : ready === null ? '--' : ready ? 'Ready' : 'Not ready', ['scrReady', 'scrErr']],
+                ['SCR catalyst / before it', num(T(d.scrT), 0, '') + ' / ' + num(T(d.tScr), 0, tU()), ['scrT', 'tScr']],
+                ['AdBlue in the tank', num(T(d.adTankT), 0, tU()), ['adTankT']],
+            ].filter((r) => shows(...r[2]));
+            rows.forEach((r, i) => ID7.row(cv, P, 840, 252 + i * 48, 720, 48, r[0], r[1], { size: 22, valueColor: r[2][0] === 'scrReady' && err ? P.warn : undefined }));
         }
 
         /** An EGR valve: OPEN / CLOSED, its opening against the target. */
@@ -805,7 +827,7 @@ mgu.run({
             const pair = (a, b, dec, unit) => num(a, dec) + (G.isNum(b) ? ' / ' + num(b, dec) : '') + ' ' + unit;
             const rows = [
                 ['EGR rate', num(d.egrRate, 1, '%'), ['egrRate']],
-                ['Air mass per stroke / target', pair(d.air, d.airSet, 0, 'mg'), ['air', 'airSet']],
+                ['Fuel injected / requested', pair(d.fuel, d.fuelSet, 1, 'mg'), ['fuel', 'fuelSet']],
             ].filter((r) => shows(...r[2]));
             rows.forEach((r, i) => ID7.row(cv, P, 48, 420 + i * 44, 730, 44, r[0], r[1], { size: 21, valueSize: 23 }));
 
@@ -817,10 +839,13 @@ mgu.run({
             right.forEach((r, i) => ID7.row(cv, P, 840, 46 + i * 50, 720, 50, r[0], r[1], { size: 22 }));
             // injector quantity corrections, each under its cylinder (they come in firing order)
             if (!shows('inj1', 'inj2', 'inj3', 'inj4', 'inj5', 'inj6')) return;
-            cv.text('Injector corrections (mg/stroke, warm idle)', 856, 186, 22, P.dim);
+            cv.text('Injector corrections (mg/stroke)', 856, 186, 22, P.dim);
             const inj = ['inj1', 'inj2', 'inj3', 'inj4', 'inj5', 'inj6'].map((k) => d[k]);
             const n = inj.slice(4).some((v) => G.isNum(v) && Math.abs(v) > 0.005) ? 6 : 4;
-            const cyl = FIRING[n];
+            // DDE 8.3: the learned corrections (FBC I parts, 5591-5596) come by cylinder number; the live FBC output
+            // (5570-5575, zero off idle) and DDE 7's in firing order
+            const ic = cands('inj1')[rd.pick.inj1 || 0], byCyl = !!(ic && ic.order === 'cyl') || !!snap.demo;
+            const cyl = byCyl ? [1, 2, 3, 4, 5, 6].slice(0, n) : FIRING[n];
             const ix = 870, iw = 670, slot = iw / n, mid = 330, hh = 90, full = INJ_WARN * 1.5;
             cv.fillRect(ix, mid, iw, 2, P.scale);
             const order = cyl.map((c, i) => ({ c, v: inj[i] })).sort((a, b) => a.c - b.c);
@@ -829,7 +854,8 @@ mgu.run({
                 if (G.isNum(o.v)) {
                     const hgt = G.clamp(Math.abs(o.v) / full, 0, 1) * hh, col = Math.abs(o.v) > INJ_WARN ? P.warn : P.silver[1];
                     cv.fillRect(cx - w / 2, o.v >= 0 ? mid - hgt : mid + 2, w, Math.max(2, hgt), col);
-                    cv.text((o.v >= 0 ? '+' : '') + o.v.toFixed(2), cx, o.v >= 0 ? mid + 34 : mid - 14, 18, Math.abs(o.v) > INJ_WARN ? P.warn : P.text2, { align: 'center' });
+                    const t = ID7.fmt(o.v, 2);
+                    cv.text((t[0] === '-' ? '' : '+') + t, cx, o.v >= 0 ? mid + 34 : mid - 14, 18, Math.abs(o.v) > INJ_WARN ? P.warn : P.text2, { align: 'center' });
                 } else cv.text('--', cx, mid - 14, 18, P.dim, { align: 'center' });
                 cv.text('Cyl ' + o.c, cx, 470, 18, P.dim, { align: 'center' });
             });
@@ -837,30 +863,84 @@ mgu.run({
             cv.text('Beyond +/- ' + INJ_WARN + ' mg marked', ix + iw, 500, 16, P.faint, { align: 'right' });
         }
 
-        let detailT = 0, detailPage = 0;
+        // Details: the values in groups, large enough to read while driving; a finger or the controller scrolls them
+        const DETAIL_GROUPS = [
+            ['Particulate filter', ['soot', 'sootMeas', 'sootSim', 'ash', 'loadPct', 'dp', 'flowRes', 'tDpf', 'tOxi', 'lifeKm']],
+            ['Regenerations', ['distSince', 'timeSince', 'fuelSince', 'avgInterval', 'regens', 'avgStart', 'avgEnd', 'regenReq', 'interrupted', 'lock', 'opMode', 'pid8b']],
+            ['AdBlue and SCR', ['adRange', 'adLevel', 'adMass', 'adQual', 'adCons', 'adTankT', 'scrT', 'tScr', 'scrEff', 'scrEta1', 'scrEta2', 'scrEta3',
+                'scrThr1', 'scrThr2', 'scrThr3', 'scrAdap', 'scrReady', 'scrErr']],
+            ['EGR, air and boost', ['egrHp', 'egrHpSet', 'egrLp', 'egrLpSet', 'egrRate', 'air', 'airSet', 'boost', 'boostSet', 'ambient']],
+            ['Injection', ['fuel', 'fuelSet', 'rail', 'railSet', 'inj1', 'inj2', 'inj3', 'inj4', 'inj5', 'inj6']],
+        ];
+        const DET_TOP = 44, DET_GROUP_H = 58, DET_ROW_H = 56, DET_COL_W = 750, DET_COLS = [40, 810];
+        let detScroll = 0, detMax = 0, detTurnT = 0, detCanScroll = false;   // detCanScroll: the kit scrolls pages (ui.onScroll)
+        /** Scroll Details by dy px (+ = further down); false at its end already. */
+        function detailScroll(dy) {
+            const y = G.clamp(detScroll + dy, 0, detMax);
+            if (Math.abs(y - detScroll) < 0.5) return false;
+            detScroll = y; detTurnT = Date.now();
+            return true;                                // (the kit draws the page again)
+        }
+        function detailValue(k, d) {
+            const v = d[k];
+            if (G.isNum(v)) return { text: G.fmt(v, Math.abs(v) < 10 && v % 1 ? 2 : Math.abs(v) < 1000 && v % 1 ? 1 : 0) + (UNITS[k] ? ' ' + UNITS[k] : ''), ok: true };
+            if (d.demo) return { text: '--' };
+            const c = cands(k)[rd.pick[k] || 0], r = c && rd.raws[rd.key(c)];
+            // no value: the identifier and why, as the diagnosis needs it
+            return { text: r ? (r.bytes ? r.bytes.split(' ').slice(3, 9).join(' ') : r.why) : 'not asked yet', did: c ? (c.ecu === 11 ? '0B ' : '') + DidReader.label(c) : '' };
+        }
         function drawDetails(cv, P, d) {
             const s = link.stats;
             const fam = d.demo ? 'demo' : family ? family + (verified() ? '' : ' (read as DDE 8.3, unverified)') : 'identifying...';
-            const scr = d.demo || scrFamily === undefined ? '' : '   AdBlue unit 0x0B' + (scrIndex ? '  index ' + scrIndex + (scrFamily ? ' (' + scrFamily.toUpperCase() + ')' : ' (not known)') : '  -  no answer');
-            cv.text('Engine unit 0x12' + (ddeIndex ? '  index ' + ddeIndex : '') + '  -  ' + fam + scr, 56, 66, 20, P.dim);
-            cv.text((link.ready ? link.available ? 'Link up' : 'Link down' : link.error || 'Connecting') + '   Requests ' + s.sent + '   Replies ' + s.replies + '   No answer ' + s.missed,
-                1544, 66, 20, P.dim, { align: 'right' });
-            const LIST = ALL.filter((k) => !hidden(k)), PER = 28, pages = Math.max(1, Math.ceil(LIST.length / PER));
-            if (Date.now() - detailT > 8000) { detailT = Date.now(); detailPage = (detailPage + 1) % pages; }
-            if (detailPage >= pages) detailPage = 0;
-            LIST.slice(detailPage * PER, detailPage * PER + PER).forEach((k, i) => {
-                const x = 40 + Math.floor(i / 14) * 770, y = 80 + (i % 14) * 30, list = cands(k);
-                const c = list[rd.pick[k] || 0], r = c && rd.raws[rd.key(c)], v = d[k];
-                cv.text(NAMES[k], x + 12, y + 22, 18, P.text2);
-                cv.text(c ? (c.ecu === 11 ? '0B ' : '') + DidReader.label(c) : '--', x + 380, y + 22, 17, P.dim);
-                const val = G.isNum(v) ? G.fmt(v, Math.abs(v) < 10 && v % 1 ? 2 : Math.abs(v) < 1000 && v % 1 ? 1 : 0) + ' ' + (UNITS[k] || '') : '';
-                const tail = val || (d.demo ? '--' : r ? (r.bytes ? r.bytes.split(' ').slice(3, 9).join(' ') : r.why) : 'not asked yet');
-                cv.text(tail, x + 750, y + 22, 18, G.isNum(v) ? P.text : P.dim, { align: 'right' });
-                cv.fillRect(x, y + 29, 750, 1, P.line);
+            const grouped = [].concat(...DETAIL_GROUPS.map((g) => g[1]));
+            const groups = DETAIL_GROUPS.concat([['Other', ALL.filter((k) => grouped.indexOf(k) < 0)]])
+                .map((g) => [g[0], g[1].filter((k) => NAMES[k] && !hidden(k))]).filter((g) => g[1].length);
+            const nHidden = ALL.filter(hidden).length;
+            const conn = [
+                ['Engine unit', '0x12' + (ddeIndex ? '  ' + ddeIndex : '') + '  ' + fam],
+                d.demo || scrFamily === undefined ? null : ['AdBlue unit', '0x0B' + (scrIndex ? '  ' + scrIndex + (scrFamily ? ' (' + scrFamily.toUpperCase() + ')' : ' (not known)') : '  no answer')],
+                ['Link', (link.ready ? link.available ? 'Link up' : 'Link down' : link.error || 'Connecting')],
+                ['Requests / replies / no answer', s.sent + ' / ' + s.replies + ' / ' + s.missed],
+                nHidden ? ['Values hidden (Settings)', String(nHidden)] : null,
+            ].filter(Boolean);
+            // the layout: a group's title across, its values two to a line
+            const items = [];
+            let y = 0;
+            const addGroup = (title, rows) => {
+                items.push({ title, y }); y += DET_GROUP_H;
+                rows.forEach((r, i) => items.push(Object.assign({ y: y + Math.floor(i / 2) * DET_ROW_H, col: i % 2 }, r)));
+                y += Math.ceil(rows.length / 2) * DET_ROW_H + 10;
+            };
+            groups.forEach((g) => addGroup(g[0], g[1].map((k) => Object.assign({ label: NAMES[k] }, detailValue(k, d)))));
+            addGroup('Connection', conn.map((c) => ({ label: c[0], text: c[1], ok: true })));
+            const viewH = H - DET_TOP;
+            detMax = Math.max(0, y - viewH);
+            // without a finger or the controller to scroll it (no kit screen): it moves on by itself, a screen every 8 s
+            if (!detCanScroll && Date.now() - detTurnT > 8000) { detTurnT = Date.now(); detScroll = detScroll >= detMax ? 0 : Math.min(detMax, detScroll + viewH - DET_ROW_H); }
+            detScroll = G.clamp(detScroll, 0, detMax);
+            if (cv.clip) cv.clip(0, DET_TOP, W, viewH);
+            items.forEach((it) => {
+                const yy = DET_TOP + it.y - detScroll;
+                if (yy > H || yy + DET_GROUP_H < DET_TOP) return;
+                if (it.title) {
+                    cv.text(it.title, 52, yy + 40, 27, P.text);
+                    cv.fillRect(40, yy + DET_GROUP_H - 6, 1520, 2, P.accent);
+                    return;
+                }
+                const x = DET_COLS[it.col];
+                cv.text(it.label, x + 12, yy + 36, 24, P.text2);
+                if (it.did) cv.text(it.did, x + 12, yy + 54, 14, P.faint);
+                cv.text(it.text, x + DET_COL_W - 12, yy + 37, 27, it.ok ? P.text : P.dim, { align: 'right' });
+                cv.fillRect(x, yy + DET_ROW_H - 1, DET_COL_W, 1, P.line);
             });
-            const nHidden = ALL.length - LIST.length;
-            if (nHidden) cv.text(nHidden + ' values this car doesn\'t have are hidden (Settings)', 56, 506, 16, P.faint);
-            cv.text('Page ' + (detailPage + 1) + ' / ' + pages + '  (turns every 8 s)', 1544, 506, 16, P.faint, { align: 'right' });
+            if (cv.noclip) cv.noclip();
+            // the scroll bar, and where a finger or the controller scrolls (cv.scroll: the kit's)
+            if (detMax > 0) {
+                const bh = Math.max(40, viewH * viewH / (viewH + detMax)), by = DET_TOP + (viewH - bh) * detScroll / detMax;
+                cv.roundRect(1582, DET_TOP + 4, 6, viewH - 8, 3, P.line);
+                cv.roundRect(1582, by + 4, 6, bh - 8, 3, P.text2);
+                cv.scroll = { y: DET_TOP, bar: { x: 1582, y: by + 4, w: 6, h: bh - 8 } };
+            }
         }
 
         function drawRegeneration(cv, P, d, req) {
@@ -925,9 +1005,12 @@ mgu.run({
             if (!foreground) resetForce();
             refreshPolicy();
             // back on screen: read now, not at the end of a slower background interval
+            if (foreground && !was) naCheckAt = 0;              // the pages' hidden values: asked again now (the background skips them)
             if (foreground && !was && !polling && !paused) { wantSlow = true; schedule(0); }
         };
         ui.onVisible(refreshForeground);
+        detCanScroll = !!ui.onScroll;
+        if (ui.onScroll) ui.onScroll((dy) => (page === DETAILS_PAGE ? detailScroll(dy) : false));
         if (ui.onFocus) ui.onFocus(refreshForeground);
         refreshForeground();
         if (ctx.settingsRow) ctx.settingsRow({label:'Cluster Render status',value:()=>cluster.status()});

@@ -34,7 +34,8 @@ function palette(name) {
 }
 
 const isNum = G.isNum;
-const fmt = (v, d) => (isNum(v) ? v.toFixed(d || 0) : '--');
+/** v with d decimals; a value that rounds to 0 shows 0, not -0 (a sensor's small negative offset). */
+const fmt = (v, d) => (isNum(v) ? v.toFixed(d || 0).replace(/^-(0(\.0+)?)$/, '$1') : '--');
 
 /**
  * Big value + unit (light type). align 'left' | 'right' | 'center'. Returns the width drawn.

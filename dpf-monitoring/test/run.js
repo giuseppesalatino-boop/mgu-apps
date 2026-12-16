@@ -53,7 +53,9 @@ test('the engine unit families: DDE 8.3 and DDE 7 layouts', () => {
     assert.strictEqual(pick('egrHp', 'd83')[0].did, '4D8C');
     assert.strictEqual(pick('egrHp', 'd7x')[0].did, '4C97');
     assert.strictEqual(pick('pid8b', 'd7x').length, 0);         // DDE 7 has no 53xx status
-    assert.strictEqual(pick('inj1', 'd83').length, 1);
+    // DDE 8.3 injectors: the learned FBC I parts by cylinder number first (5591), the live FBC output in firing order after
+    assert.deepStrictEqual(pick('inj1', 'd83').map((c) => c.did + (c.order || '')), ['5591cyl', '5570']);
+    assert.strictEqual(pick('inj6', 'd83')[0].did, '5596');
 });
 test('scalings: load %, exhaust, EGR, injectors, AdBlue', () => {
     const near = (a, b, e) => assert.ok(Math.abs(a - b) < (e || 0.05), a + ' vs ' + b);
@@ -67,6 +69,28 @@ test('scalings: load %, exhaust, EGR, injectors, AdBlue', () => {
     assert.strictEqual(cfg.adLevel[0].ecu, 11);
     assert.strictEqual(value(cfg.adQual[0], [0xFF]), null);              // FF = no value
 });
+test('AdBlue range: FFFF (10,000 km, the DDE 8.3 full-tank value Boostline shows) is not out of range', () => {
+    const c = spec.config.dpf.adRange[0];
+    assert.ok(0xFFFF * c.factor <= c.max, 'FFFF -> ' + 0xFFFF * c.factor + ' > max ' + c.max);
+});
+
+test('SCR health (DDE 8.3): efficiency, fault threshold, dosing correction, AdBlue used', () => {
+    const v = (k, raw) => raw * cfg[k][0].factor + (cfg[k][0].offset || 0);
+    assert.ok(Math.abs(v('scrEta1', 938) - 93.8) < 1e-9, 'efficiency 0.001 -> %');
+    assert.strictEqual(v('scrThr1', 188), 60, 'threshold u8 0.01 -1.28 -> %');
+    assert.ok(Math.abs(v('scrAdap', 328) - 1.001) < 0.001, 'dosing factor ~1');
+    assert.ok(Math.abs(v('adCons', 2048) - 1000) < 0.05, 'AdBlue used, g');
+    assert.ok(!cfg.noxIn && !cfg.noxOut, 'the NOx values are gone');
+});
+
+test('numbers: a value that rounds to 0 shows 0, not -0', () => {
+    const { fmt } = require(path.join(__dirname, '..', 'app', 'id7'));
+    assert.strictEqual(fmt(-0.02, 0), '0');
+    assert.strictEqual(fmt(-0.004, 2), '0.00');
+    assert.strictEqual(fmt(-0.4, 1), '-0.4');
+    assert.strictEqual(fmt(-3.6, 0), '-4');
+});
+
 test('the AdBlue unit: its level from its own identifier only (SCR04 E439, SCR03 D4D1)', () => {
     const scrOf = (k, fam) => cfg[k].filter((c) => !c.scr || (!!fam && c.scr.indexOf(fam) >= 0));
     assert.strictEqual(cfg.scrFamilies.scr04[0], '0F2940');
