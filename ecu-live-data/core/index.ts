@@ -26,10 +26,9 @@ export { CH } from '@shared/types'
 export { BMW_CATALOG, DEFAULT_LIVE_CHANNELS, GROUP_ORDER } from '@shared/catalog'
 export { DEFAULT_UNITS, displayUnitFor, powerFromKw, torqueFromNm, speedFromKmh } from '@shared/units'
 export { logFileName } from '@core/recorder'
-// the road dyno and the drag timer, as the desktop app's Dyno and Drag pages use them
+// the road dyno, as the desktop app's Dyno page uses it
 export { analyzeDyno, DynoDetector, DEFAULT_DYNO_SETUP } from '@shared/analysis/dyno'
 export { correctionFactor, airDensity } from '@shared/analysis/air'
-export { analyzeDrag, DragDetector, DRAG_MODES } from '@shared/analysis/drag'
 
 /** The Boostline release this bundle was built from (the vendor/boostline submodule). */
 export const BOOSTLINE_VERSION: string = boostlinePackage.version

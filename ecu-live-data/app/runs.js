@@ -1,8 +1,7 @@
 'use strict';
 /**
- * runs.js - Boostline's road dyno and drag timer on the head unit: arming, the live detectors and the
- * saved runs, on Boostline's own analysis (boostline-core.js: DynoDetector / analyzeDyno, DragDetector /
- * analyzeDrag), driven the way the desktop app's Dyno and Drag pages drive them.
+ * runs.js - the road dyno on the head unit: arming, the live detector and the saved runs, driven the
+ * way the desktop app's Dyno page drives them. (Acceleration times: True Time, a separate app.)
  *
  *   const dyno = new DynoRuns(core, path.join(dataDir, 'Dyno'));
  *   dyno.arm(setup);                         // then for every sample of the car's signals (bus.js):
@@ -11,8 +10,7 @@
  *   dyno.current, dyno.result                // the run shown, and its analysis with the current setup
  *   dyno.show(run), dyno.reload()            // a saved run from the Files page; the folder changed
  *
- * Runs are saved as the desktop app saves them (<data>/Dyno/<id>.json, <data>/Drag/<id>.json:
- * SavedDynoRun / SavedDragRun), so these folders can be copied into the desktop app's data folder.
+ * Runs are saved as the desktop app saves them (<data>/Dyno/<id>.json: SavedDynoRun), so this folder can be copied into the desktop app's data folder.
  * Runs on the head unit's Node 8: plain ES2017.
  */
 const fs = require('fs');
@@ -77,7 +75,6 @@ const fromArrays = (a) => ({
     t: Float64Array.from(a.t), rpm: Float64Array.from(a.rpm), speedKmh: Float64Array.from(a.speedKmh),
     pedalPct: a.pedalPct ? Float64Array.from(a.pedalPct) : undefined, gear: a.gear ? Float64Array.from(a.gear) : undefined,
 });
-const num = (v) => (typeof v === 'number' && isFinite(v) ? v : undefined);
 
 /**
  * The road dyno, as Virtual Dyno: armed, the next pull in one gear (hard acceleration across at least
@@ -196,95 +193,4 @@ class DynoRuns {
     }
 }
 
-/**
- * The drag timer: armed, a standing mode waits for the car to stop, then times from the first
- * movement; a rolling mode starts when the start speed is crossed. Finished runs are saved; an
- * aborted one is shown, not saved (as on the desktop).
- */
-class DragRuns {
-    constructor(core, dir) {
-        this.core = core;
-        this.store = new RunStore(dir);
-        this.runs = this.store.list();
-        this.state = 'idle';
-        this.detector = null;
-        this.mode = null;
-        this.opts = {};
-        this.lastWall = 0;
-        this.current = this.runs[0] || null;
-    }
-
-    get armed() { return this.state === 'waiting-stop' || this.state === 'ready' || this.state === 'running'; }
-    get result() { return this.current ? this.current.result : null; }
-    /**
-     * The run in progress: { elapsed s, distanceM, speedKmh, maxKmh }, or null (not running). Between
-     * samples (a few a second over the head unit's link) the clock and the distance run on from the
-     * last one at its speed, so the numbers move smoothly; the next sample puts them right.
-     */
-    get live() {
-        const l = this.detector && this.state === 'running' ? this.detector.live : null;
-        if (!l) return null;
-        const dt = Math.min(1, Math.max(0, (Date.now() - this.lastWall) / 1000));
-        return { elapsed: l.elapsed + dt, distanceM: l.distanceM + (l.speedKmh / 3.6) * dt, speedKmh: l.speedKmh, maxKmh: l.maxKmh };
-    }
-
-    arm(mode, opts) {
-        this.mode = mode;
-        this.opts = opts || {};
-        this.detector = new this.core.DragDetector(mode, this.opts);
-        this.state = this.detector.state;
-    }
-
-    disarm() { this.detector = null; this.state = 'idle'; }
-
-    /** One sample of the stream; returns the run when this sample ended one (finished or aborted). */
-    push(t, speedKmh, gear, rpm, vin) {
-        if (!this.detector || !isFinite(speedKmh)) return null;
-        this.lastWall = Date.now();
-        const s = this.detector.push(t, speedKmh, num(gear), num(rpm));
-        this.state = s;
-        if (s !== 'finished' && s !== 'aborted') return null;
-        const result = this.core.analyzeDrag(this.detector.input(), this.mode, this.opts);
-        this.detector = null;
-        const run = {
-            id: uid(),
-            name: modeName(this.mode) + ' · ' + (result.finalTime !== null ? result.finalTime.toFixed(3) + ' s' : 'unfinished') + ' · ' + stamp(),
-            createdAt: new Date().toISOString(), vin: vin || undefined, result,
-        };
-        if (result.finished) {
-            this.store.save(run);
-            this.runs.unshift(run);
-            this.runs = this.runs.slice(0, LISTED);
-        }
-        this.current = run;
-        return run;
-    }
-
-    /** Shows a saved run (from the Files page). */
-    show(run) { this.current = run; }
-
-    /** Runs were deleted (Files page): list them again; the run shown stays if it's still saved. */
-    reload() {
-        const id = this.current && this.current.id;
-        this.runs = this.store.list();
-        const saved = this.current && fs.existsSync(path.join(this.store.dir, safeId(id) + '.json'));
-        // an unfinished run is shown, not saved: it stays
-        const unsaved = this.current && !this.current.result.finished;
-        this.current = this.runs.find((r) => r.id === id) || (saved || unsaved ? this.current : null) || this.runs[0] || null;
-    }
-
-    /** The best finished time saved for a mode, or null. */
-    best(mode) {
-        return this.runs.reduce((b, r) => (r.result.mode === mode && r.result.finished && (b === null || r.result.finalTime < b) ? r.result.finalTime : b), null);
-    }
-}
-
-/** Drag modes as the desktop app labels them. */
-const MODE_NAMES = {
-    '0-100': '0-100 km/h', '0-200': '0-200 km/h', '100-200': '100-200 km/h', '200-300': '200-300 km/h',
-    '40-100': '40-100 km/h', '60-160': '60-160 km/h', '70-120': '70-120 km/h', '80-120': '80-120 km/h',
-    '0-60mph': '0-60 mph', '60-130mph': '60-130 mph', '200m': '0-200 m', '400m': '0-400 m', '201m': '1/8 mile', '402m': '1/4 mile',
-};
-const modeName = (m) => MODE_NAMES[m] || m;
-
-module.exports = { DynoRuns, DragRuns, RunStore, modeName, MODE_NAMES, stamp };
+module.exports = { DynoRuns, RunStore, stamp };

@@ -1,34 +1,29 @@
 'use strict';
 /**
- * Boostline on the iDrive 7 head unit: live engine data, CSV logs, road dyno and drag timer from the
- * DME, read-only.
+ * Boostline on the iDrive 7 head unit: live engine data, CSV logs and road dyno from the DME, read-only.
+ * (Acceleration times: True Time, a separate app.)
  *
  * Boostline's own Session (boostline-core.js, bundled from vendor/boostline by tools/bundle.js)
  * talks UDS to the DME over the head unit's diagnostic transport (tasu-link.js): the same channel
  * set, batching, dynamically defined DIDs, OBD-II fallback and CSV format as the desktop app. The
- * dyno and the drag timer are Boostline's too (runs.js on its detectors and analysis).
+ * dyno is Virtual Dyno's, on the car's own signals (runs.js, vdyno.js).
  *
- * Fast mode: on Drag and Dyno only engine speed, vehicle speed, pedal and gear are read, so the
+ * Fast mode: on Dyno only engine speed, vehicle speed, pedal and gear are read, so the
  * samples come several times faster; the other pages get their channels back when shown (not while
  * a capture runs: a CSV keeps its columns).
  *
  * Pages (header tabs, Next page):
  *   Boost & fuel, Timing, Engine   value tiles; an actual / target pair shares a tile with a bar for
  *                                  how far apart they are; a trace of the last 12 s under the value
- *   Channels                       every channel streamed (and so captured) with its value, and Choose
- *                                  channels: the picker (picker.js) for what to stream, saved in
- *                                  <data>/boostline-app.json; by default what the tiles show
  *   Dyno                          Arm run, then a full-throttle pull in one gear: engine power, wheel
  *                                  power and torque against rpm, the peaks, the previous run dashed
- *   Drag                           Arm run, then a standing start (or through the start speed): the
- *                                  time, trap speed, splits and the speed trace with the shifts
  *   Status                         the connection (VIN, DME, its data), sample rate, the transport's
  *                                  numbers, the capture and Boostline's log
  * The first button is the page's action: Start / Stop capture on the live pages (every streamed
- * channel to <data>/Logs/Boostline_<date>.csv, as on the desktop), Arm run / Disarm on Dyno and Drag
- * (runs saved to <data>/Dyno and <data>/Drag in the desktop app's format). Setup page: the tiles of
+ * channel to <data>/Logs/Boostline_<date>.csv, as on the desktop), Arm run / Disarm on Dyno
+ * (runs saved to <data>/Dyno in the desktop app's format). Setup page: the tiles of
  * a live page (picker.js tileSheet, saved in <data>/boostline-app.json and streamed with the rest),
- * the run on Drag, the channels to stream on Channels.
+ * the baseline on Dyno.
  *
  * Runs on the head unit's Node 8: plain ES2017, no ?. / ?? / optional catch binding.
  */
@@ -39,7 +34,7 @@ const G = require('./kit/gauges');
 const { withAlpha } = require('./kit/canvas');
 const core = require('./boostline-core');
 const { TasuLink } = require('./tasu-link');
-const { DynoRuns, DragRuns, modeName } = require('./runs');
+const { DynoRuns } = require('./runs');
 const picker = require('./picker');
 const files = require('./files');
 const { BusValues } = require('./bus');
@@ -57,40 +52,45 @@ const { qrLogSheet } = require('./qrlog');
  * appear once a DDE's channels are known (see isDiesel), the petrol-only ones then go away.
  */
 const PAGES = [
-    // petrol (DME): the original Boostline pages
-    { name: 'Boost & fuel', engine: 'petrol', ids: ['engine.rpm', 'throttle.pedal', 'boost.actual', 'boost.target', 'fuel.lambda.actual', 'fuel.lambda.target',
-        'fuel.rail.actual', 'fuel.rail.target', 'boost.wg_actual', 'boost.wg_target', 'temp.intake', 'load.torque.actual'] },
-    // diesel (DDE)
-    { name: 'Boost & fuel', engine: 'diesel', ids: ['engine.rpm', 'throttle.pedal', 'boost.actual', 'boost.target', 'fuel.rail.actual', 'fuel.rail.target',
-        'fuel.lambda.actual', 'fuel.lambda.target', 'fuel.inj_qty', 'fuel.inj_qty_target', 'temp.intake', 'exhaust.egt_pre_cat'] },
-    // torque and power from the sport displays, with what goes with them
+    // Six tiles a page, the most telling first; an actual and its target share one tile (PAIRS). Any other
+    // channel can be put on a page with Setup page. Diesel (DDE) first: the app is made for them.
+    // the car's torque and power, and what makes them
     { name: 'Power', ids: ['engine.rpm', 'throttle.pedal', 'boost.actual', 'boost.target', 'bus.torque_sport', 'bus.power_sport', 'temp.intake'] },
-    { name: 'Turbo', engine: 'diesel', ids: ['engine.rpm', 'boost.actual', 'boost.target', 'turbo.hp_bypass.actual', 'turbo.hp_bypass.target',
-        'turbo.lp_vnt.actual', 'turbo.lp_vnt.target', 'exhaust.pre_turbine_abs', 'exhaust.egt_pre_cat', 'temp.intake', 'egr.hp.actual', 'egr.hp.target'] },
-    { name: 'DPF', engine: 'diesel', ids: ['dpf.soot_measured', 'dpf.soot_simulated', 'dpf.diff_pressure', 'dpf.dist_since_regen',
-        'exhaust.egt_pre_dpf', 'dpf.regen_request', 'dpf.regen_active', ['scr.adblue_range', 'scr.adblue_level']] },
-    { name: 'Timing', engine: 'petrol', ids: [['ign.avg', 'obd.timing_advance'], 'ign.cyl1', 'ign.cyl2', 'ign.cyl3', 'ign.cyl4', 'ign.cyl5', 'ign.cyl6', 'engine.rpm'] },
-    { name: 'Engine', engine: 'petrol', ids: ['vehicle.speed', 'vehicle.gear', 'temp.coolant', ['bus.oil', 'temp.oil'], 'throttle.position', 'throttle.target',
+    // diesel (DDE)
+    { name: 'Boost & fuel', engine: 'diesel', ids: ['engine.rpm', 'boost.actual', 'boost.target', 'fuel.rail.actual', 'fuel.rail.target',
+        'fuel.inj_qty', 'fuel.inj_qty_target', ['load.air_per_stroke', 'load.maf', 'obd.maf'], ['load.air_per_stroke_target', 'load.maf_target'],
+        'fuel.lambda.actual', 'fuel.lambda.target'] },
+    // the turbine (single VNT, or the two-stage's low-pressure VNT and high-pressure bypass) and the EGR
+    { name: 'Turbo & EGR', engine: 'diesel', ids: ['boost.actual', 'boost.target', ['turbo.lp_vnt.actual', 'turbo.vnt.actual'], ['turbo.lp_vnt.target', 'turbo.vnt.target'],
+        'turbo.hp_bypass.actual', 'turbo.hp_bypass.target', 'exhaust.pre_turbine_abs', 'egr.hp.actual', 'egr.hp.target', 'egr.lp.actual', 'egr.lp.target'] },
+    { name: 'DPF', engine: 'diesel', ids: ['dpf.soot_measured', 'dpf.soot_simulated', 'dpf.diff_pressure', 'exhaust.egt_pre_dpf', 'dpf.dist_since_regen', 'dpf.regen_active'] },
+    // temperatures and health
+    { name: 'Engine', engine: 'diesel', ids: ['temp.coolant', ['bus.oil', 'temp.oil'], 'engine.oil_pressure', ['bus.gearbox_oil', 'temp.trans'], 'temp.fuel', 'elec.battery'] },
+    // petrol (DME): to be reviewed
+    { name: 'Boost & fuel', engine: 'petrol', ids: ['engine.rpm', 'boost.actual', 'boost.target', 'fuel.lambda.actual', 'fuel.lambda.target',
+        'fuel.rail.actual', 'fuel.rail.target', 'boost.wg_actual', 'boost.wg_target', 'temp.intake'] },
+    { name: 'Timing', engine: 'petrol', ids: [['ign.cyl1', 'obd.timing_advance'], 'ign.cyl2', 'ign.cyl3', 'ign.cyl4', 'ign.cyl5', 'ign.cyl6'] },
+    { name: 'Engine', engine: 'petrol', ids: ['temp.coolant', ['bus.oil', 'temp.oil'], 'throttle.position', 'throttle.target',
         'vanos.intake.actual', 'vanos.intake.target', ['load.maf', 'obd.maf'], 'elec.battery'] },
-    { name: 'Engine', engine: 'diesel', ids: ['engine.rpm', 'vehicle.speed', 'vehicle.gear', 'temp.coolant', ['bus.oil', 'temp.oil'],
-        ['bus.gearbox_oil', 'temp.trans'], 'elec.battery'] },
-    { name: 'Channels', kind: 'channels', ids: [] },
     { name: 'Dyno', kind: 'dyno', ids: [] },
-    { name: 'Drag', kind: 'drag', ids: [] },
     { name: 'Files', kind: 'files', ids: [] },
     { name: 'Status', kind: 'status', ids: [] },
 ];
 /** The weather the dyno corrects for, read from the car when a run is armed. */
 const ENV_IDS = ['boost.ambient', 'temp.ambient'];
 /**
- * Unless the channel picker says otherwise, what the tiles show is streamed (and captured) at once:
- * switching pages doesn't restart the stream. (Session adds rpm, speed, pedal and gear, which the
- * dyno and drag timer need, by itself.)
+ * What the tiles show is streamed (and captured) at once: switching pages doesn't restart the stream. (Session adds rpm, speed, pedal and gear, which the
+ * dyno needs, by itself.)
  */
+/** Settings > Units: what each system shows. */
+const UNIT_SYSTEMS = {
+    metric: { speed: 'km/h', pressure: 'bar', temperature: 'C', power: 'PS', torque: 'Nm', massFlow: 'kg/h', lambda: 'lambda' },
+    imperial: { speed: 'mph', pressure: 'psi', temperature: 'F', power: 'hp', torque: 'lb-ft', massFlow: 'lb/min', lambda: 'lambda' },
+};
 /** The most tiles a page shows. */
-const TILES = 8;
+const TILES = 6;
 /** The pages that read only what they need (fast mode). */
-const FAST_KINDS = ['drag', 'dyno'];
+const FAST_KINDS = ['dyno'];
 /** Channels only a diesel ECU (DDE) has: their presence switches the pages to the diesel set. */
 const DIESEL_MARKERS = ['turbo.vnt.actual', 'fuel.inj_qty', 'dpf.soot_measured', 'egr.hp.actual'];
 const isDiesel = (channels) => DIESEL_MARKERS.some((id) => channels.has(id));
@@ -119,7 +119,7 @@ const PAIRS = {
     'load.air_per_stroke': { target: 'load.air_per_stroke_target', span: 50 },
 };
 
-const COLS = 4, ROWS = 2, GAP = 14, SIDE = 16;
+const COLS = 3, ROWS = 2, GAP = 14, SIDE = 16;
 const TRACE_S = 12, TRACE_STEP_S = 0.1;
 const RETRY_MS = 5000;
 const LOG_LINES = 200;
@@ -231,12 +231,10 @@ mgu.run({
         try { appState = JSON.parse(fs.readFileSync(stateFile, 'utf8')); } catch (e) { appState = {}; }
         const saveState = () => { try { fs.writeFileSync(stateFile, JSON.stringify(appState)); } catch (e) { log.warn('state: ' + e.message); } };
         let confirmUntil = 0;              // the closed-course notice is up, waiting for the second press
-        // the channels to stream: the user's list from the picker, or (null) what the pages show on this car
-        let logChoice = Array.isArray(appState.logChannels) ? appState.logChannels.map(String) : null;
         // the tiles chosen with Setup page: { page name: [ids] } (a page without one shows its own)
         if (!appState.pageTiles || typeof appState.pageTiles !== 'object') appState.pageTiles = {};
-        // 0.8.0 has new default tiles on every page: the earlier choices go, once
-        if (appState.tileDefaults !== 2) { appState.pageTiles = {}; appState.tileDefaults = 2; saveState(); }
+        // six tiles a page (1.3.0): the earlier choices (up to eight) go, once
+        if (appState.tileDefaults !== 3) { appState.pageTiles = {}; appState.tileDefaults = 3; saveState(); }
         const customTiles = (p) => (Array.isArray(appState.pageTiles[p.name]) ? appState.pageTiles[p.name].map(String) : null);
         /** an actual's target too, so that the pair shares its tile */
         const withTargets = (ids) => {
@@ -251,17 +249,10 @@ mgu.run({
         /** what a page shows: the tiles chosen for it, else its own entries */
         const pageEntries = (p) => { const c = customTiles(p); return c ? withTargets(c) : p.ids; };
         const allEntries = () => pages().reduce((all, p) => all.concat(pageEntries(p)), []).concat(ENV_IDS);
-        const chosenTiles = () => pages().reduce((all, p) => { const c = customTiles(p); return c ? all.concat(withTargets(c)) : all; }, []);
-        // the channels the user chose stream; with them, first, the tiles of the page shown (what's on screen is
-        // always read, chosen or not) and the tiles chosen with Setup page
-        const wanted = () => {
-            if (!logChoice) return picker.defaultIds(allEntries(), channels);
-            const out = curPage() ? picker.defaultIds(pageEntries(curPage()), channels) : [];
-            chosenTiles().concat(logChoice).forEach((id) => { if (out.indexOf(id) < 0) out.push(id); });
-            return out;
-        };
+        // what streams (and a capture logs): every page's tiles on this car, the dyno's weather with them
+        const wanted = () => picker.defaultIds(allEntries(), channels);
         let streamed = new Set();          // what Session streams now (the last batch's channels)
-        // Fast mode: on Drag and Dyno only what they time and measure is read (rpm, speed, pedal,
+        // Fast mode: on Dyno only what it times and measure is read (rpm, speed, pedal,
         // gear), so the samples come several times faster; the other pages get their channels back
         // when shown. A capture keeps its channels: no fast mode while one runs.
         const fastMode = () => FAST_KINDS.indexOf(kind()) >= 0 && !status.recording;
@@ -269,16 +260,12 @@ mgu.run({
         /** Session reads streamIds() (it switches only on a real change, after a capture when one runs) */
         const applyStream = () => { session.setStreamChannels(streamIds()).catch((e) => log.error('stream', e)); };
         let streamedFrom = null;
-        let listY = 0, listMax = 0;        // the Channels page's list: scrolled by, how far it can
         let captureView = null;            // the Files page's capture: { item, loading, summary, error }
 
-        const units = () => Object.assign({}, core.DEFAULT_UNITS, {
-            pressure: settings.get('pressure'), temperature: settings.get('temperature'), speed: settings.get('speed'),
-            lambda: settings.get('lambda'), power: settings.get('power'), torque: settings.get('torque'),
-        });
+        // one setting, Units: metric or imperial, and every unit follows it (mixture always as lambda)
+        const units = () => Object.assign({}, core.DEFAULT_UNITS, UNIT_SYSTEMS[settings.get('units')] || UNIT_SYSTEMS.metric);
 
         const dyno = new DynoRuns(core, path.join(ctx.dataDir, 'Dyno'));
-        const drag = new DragRuns(core, path.join(ctx.dataDir, 'Drag'));
         // the weather of the last dyno run (baro, outside temperature): read from the car at every arm
         let dynoEnv = dyno.current ? { baroHpa: dyno.current.result.setup.baroHpa, ambientTempC: dyno.current.result.setup.ambientTempC } : {};
         // the pinned baseline run, drawn behind the run shown (Setup page on Dyno)
@@ -290,14 +277,6 @@ mgu.run({
             baroHpa: isNum(dynoEnv.baroHpa) ? dynoEnv.baroHpa : 1013, ambientTempC: isNum(dynoEnv.ambientTempC) ? dynoEnv.ambientTempC : 20, humidityPct: 50,
         });
         dyno.setSetup(dynoSetup());
-        const dragOpts = () => {
-            const pct = Number(settings.get('dragSpeedo')) || 0, amb = latest.get('temp.ambient');
-            return {
-                // one point: the true speed is pct % above (below) the car's at every speed
-                calibration: pct ? [{ ecu: 100, gps: 100 * (1 + pct / 100) }] : [],
-                environment: { altitudeM: 0, ambientTempC: isNum(amb) ? Math.round(amb * 10) / 10 : 20, humidityPct: 50 },
-            };
-        };
 
         const link = new TasuLink(ctx.signals, log);
         await link.init();
@@ -307,7 +286,7 @@ mgu.run({
             settings: () => ({ units: units(), autoRecordWot: !!settings.get('autoRecordWot'), bmwDme: settings.get('bmwDme') }),
         });
         // torque and power from the car's own signals (no diagnostic requests), as channels of the session
-        const bus = new BusValues(ctx.signals, log, () => ({ nm: Number(settings.get('sportMaxTorque')), kw: Number(settings.get('sportMaxPower')) }));
+        const bus = new BusValues(ctx.signals, log, () => ({ nm: Number(settings.get('sportMaxTorque')), kw: Number(settings.get('sportMaxPowerPs')) * 0.73549875 }));   // the setting in PS (CV), the bus in kW
         bus.start();
         // the dyno runs on the car's own signals (as Virtual Dyno): engine speed, speed, the DSC's acceleration
         let busLost = null;
@@ -333,21 +312,14 @@ mgu.run({
             if (data) ecuKind = /^d\d/i.test(data) ? 'diesel' : ecuKind || 'petrol';
             if (was && !s.recording) {
                 addLine('Capture saved: ' + path.basename(was.file) + ' (' + was.samples + ' samples)');
-                if (fastMode()) applyStream();       // on Drag or Dyno: fast mode now
+                if (fastMode()) applyStream();       // on Dyno: fast mode now
             }
         });
         session.on('batch', (b) => {
             if (b.channelIds !== streamedFrom) { streamedFrom = b.channelIds; streamed = new Set(b.channelIds); }
-            const at = (id) => b.channelIds.indexOf(id);
-            const iRpm = at('engine.rpm'), iSpeed = at('vehicle.speed'), iGear = at('vehicle.gear');
-            const v = (row, i) => (i >= 0 ? row[i] : NaN);
             for (let r = 0; r < b.rows.length; r++) {
                 const row = b.rows[r], t = b.t[r];
                 for (let i = 0; i < b.channelIds.length; i++) if (isNum(row[i])) latest.set(b.channelIds[i], row[i]);
-                if (drag.armed) {
-                    const run = drag.push(t, v(row, iSpeed), v(row, iGear), v(row, iRpm), status.vin);
-                    if (run) dragDone(run);
-                }
                 if (t - traceT < TRACE_STEP_S) continue;
                 traceT = t;
                 for (let i = 0; i < b.channelIds.length; i++) {
@@ -362,14 +334,9 @@ mgu.run({
 
         function dynoDone(run) {
             const p = core.powerFromKw(run.result.peakEngine.kw, units().power);
-            addLine('Dyno: ' + run.name + ', ' + p.toFixed(0) + ' ' + units().power + ' at ' + Math.round(run.result.peakEngine.rpm) + ' rpm');
+            addLine('Dyno: ' + run.name + ', ' + p.toFixed(0) + ' ' + units().power + ' @ ' + Math.round(run.result.peakEngine.rpm) + ' rpm');
             say('Pull captured and saved');
             dyno.setSetup(dynoSetup());
-        }
-        function dragDone(run) {
-            const r = run.result;
-            addLine('Drag: ' + run.name + (r.warnings.length ? ' (' + r.warnings[0] + ')' : ''));
-            say(r.finished ? modeName(r.mode) + ': ' + r.finalTime.toFixed(2) + ' s, saved' : 'Run aborted: the speed dropped before the finish');
         }
 
         // connect, and again every few seconds while the DME doesn't answer (ignition off, transport down)
@@ -390,7 +357,7 @@ mgu.run({
             if (!reading()) { await session.disconnect(); return; }
             await session.setStreamChannels(streamIds());
         };
-        addLine('ECU Live Data on Boostline ' + core.BOOSTLINE_VERSION + ' core, ' + (logChoice ? logChoice.length + ' channels chosen' : 'the pages\' channels'));
+        addLine('ECU Live Data on Boostline ' + core.BOOSTLINE_VERSION + ' core');
         awake.onChange((on) => {
             if (!on) {
                 clearTimeout(retry); retry = null;
@@ -413,7 +380,6 @@ mgu.run({
                 connect().catch((e) => log.error('connect', e));
             } else {
                 clearTimeout(retry); retry = null;
-                if (drag.armed) drag.disarm();
                 addLine('Power off' + (why ? ' (' + why + ')' : '') + ': no requests to the ' + E());
                 session.disconnect().catch((e) => log.warn('disconnect: ' + e));
             }
@@ -428,11 +394,10 @@ mgu.run({
         awake.start();
         connect().catch((e) => log.error('connect', e));
 
-        /** The first button follows the page: capture on the live pages, Arm run on Dyno and Drag. */
+        /** The first button follows the page: capture on the live pages, Arm run on Dyno. */
         const kind = () => curPage().kind || 'live';
         function actionLabel() {
             if (kind() === 'dyno') return dyno.armed ? 'Disarm' : 'Arm run';
-            if (kind() === 'drag') return drag.armed ? 'Disarm' : 'Arm run';
             if (kind() === 'files') return 'Browse files';
             return status.recording ? 'Stop capture' : 'Start capture';
         }
@@ -456,51 +421,22 @@ mgu.run({
         function armOrDisarm(runs) {
             if (runs.armed) { runs.disarm(); say('Disarmed', 2500); return; }
             // (the dyno reads the car's own signals: it needs no DDE)
-            if (runs === drag && !powered) { setPower(true); say('Power on: connecting to the ' + E() + ' - press Arm run again once live', 6000); return; }
-            if (runs === drag && status.state !== 'live') { say('Not connected to the engine ECU (' + E() + ')'); return; }
-            // once: pulls and drag runs belong on a closed course (the desktop app asks the same)
+            // once: pulls belong on a closed course (the desktop app asks the same)
             if (!appState.closedCourseNotice) {
                 if (Date.now() > confirmUntil) { confirmUntil = Date.now() + CONFIRM_MS; return; }
                 appState.closedCourseNotice = true;
                 saveState();
             }
             confirmUntil = 0;
-            if (runs === dyno) {
-                // the weather for the correction: from the DDE when it's read, else the last run's
-                const baro = latest.get('boost.ambient'), amb = latest.get('temp.ambient');
-                if (isNum(baro)) dynoEnv.baroHpa = Math.round(baro * 1000);
-                if (isNum(amb)) dynoEnv.ambientTempC = Math.round(amb * 10) / 10;
-                dyno.arm(dynoSetup());
-            } else {
-                drag.arm(settings.get('dragMode'), dragOpts());
-            }
+            // the weather for the correction: from the DDE when it's read, else the last run's
+            const baro = latest.get('boost.ambient'), amb = latest.get('temp.ambient');
+            if (isNum(baro)) dynoEnv.baroHpa = Math.round(baro * 1000);
+            if (isNum(amb)) dynoEnv.ambientTempC = Math.round(amb * 10) / 10;
+            dyno.arm(dynoSetup());
         }
 
-        /** The channel picker, over the page (the kit draws it: GPU renderer, full-screen layout). */
-        function choose() {
-            if (!channels.size) { say(powered ? 'Not connected to the engine ECU (' + E() + '): its channels aren\'t known yet' : 'Press Power on first: the ' + E() + '\'s channels come with it', 6000); return; }
-            const sh = picker.channelSheet({
-                channels: () => channels,
-                groups: core.GROUP_ORDER,
-                wanted: wanted(),
-                isDefault: !logChoice,
-                defaults: () => picker.defaultIds(allEntries(), channels),
-                max: core.MAX_STREAMED,
-                unit: (def) => unitText(core.displayUnitFor(def, units()).label),
-                done: (c) => {
-                    logChoice = c.isDefault ? null : c.ids;
-                    if (logChoice) appState.logChannels = logChoice; else delete appState.logChannels;
-                    saveState();
-                    addLine('Channels: ' + (logChoice ? logChoice.length + ' chosen' : 'the pages\' channels'));
-                    // a capture keeps its columns: Session switches when it stops
-                    if (status.recording) say('The new channels apply when the capture stops', 8000);
-                    applyStream();
-                },
-            });
-            if (!ctx.sheet(sh)) say('The picker needs Screen layout: Full screen and Renderer: GPU (Settings)', 10000);
-        }
         /**
-         * Setup page > Results as QR (as Virtual Dyno / Drag Timer 1.6): the saved runs' figures as plain text in
+         * Setup page > Results as QR (as Virtual Dyno 1.6): the saved runs' figures as plain text in
          * QR codes (qrlog.js plainPages) a phone's own camera reads, no app needed. Opened once the choice sheet
          * has closed (its 'close' would shut a sheet opened from its done).
          */
@@ -508,7 +444,7 @@ mgu.run({
             const text = () => {
                 const u = units(), pw = (kw) => Math.round(core.powerFromKw(kw, u.power)) + ' ' + u.power;
                 const tq = (nm) => core.torqueFromNm(nm, u.torque).toFixed(u.torque === 'kgm' ? 1 : 0) + ' ' + u.torque;
-                const rs = which === 'dyno' ? dyno.runs : drag.runs, out = [which === 'dyno' ? 'Dyno runs' : 'Drag runs'];
+                const rs = dyno.runs, out = ['Dyno runs'];
                 if (!rs.length) out.push('none yet');
                 rs.forEach((r) => {
                     const x = r.result;
@@ -546,20 +482,9 @@ mgu.run({
             });
             if (!ctx.sheet(sh)) say('Setup needs Screen layout: Full screen and Renderer: GPU (Settings)', 10000);
         }
-        /** Setup page: the tiles of a live page, the run on Drag, the streamed channels on Channels. */
+        /** Setup page: the tiles of a live page, the baseline on Dyno. */
         function setupPage() {
             const p = curPage(), k = kind();
-            if (k === 'channels') { choose(); return; }
-            if (k === 'drag') {
-                if (drag.armed) { say('Disarm first to change the run'); return; }
-                const spec = (ctx.spec.settings || []).find((x) => x.key === 'dragMode');
-                const sh = picker.choiceSheet({
-                    title: 'Setup page', head: 'Setup page: Drag - the run to time', options: spec.options.concat([['qr', 'Results as QR (for a phone camera)']]), current: settings.get('dragMode'),
-                    done: (m) => { if (m === 'qr') { resultsQr('drag'); return; } settings.set('dragMode', m); say(modeName(m) + ': press Arm run', 4000); },
-                });
-                if (!ctx.sheet(sh)) say('Setup needs Screen layout: Full screen and Renderer: GPU (Settings)', 10000);
-                return;
-            }
             if (k === 'dyno') { dynoSheet(); return; }
             if (k === 'status') { say('Nothing to set up on this page', 3000); return; }
             if (k === 'files') { browseFiles(); return; }
@@ -588,24 +513,16 @@ mgu.run({
             });
             if (!ctx.sheet(sh)) say('Setup needs Screen layout: Full screen and Renderer: GPU (Settings)', 10000);
         }
-        ctx.onScroll((dy) => {
-            if (kind() !== 'channels') return false;
-            const y = Math.max(0, Math.min(listMax, listY + dy));
-            if (y === listY) return false;
-            listY = y;
-            return true;
-        });
 
         ui.onClick('BTN_POWER', () => { setPower(!powered); return render(); });
         ui.onClick('BTN_REC', async () => {
             if (kind() === 'dyno') armOrDisarm(dyno);
-            else if (kind() === 'drag') armOrDisarm(drag);
             else if (kind() === 'files') browseFiles();
             else await capture();
             return render();
         });
         ui.onClick('BTN_SETUP', () => { setupPage(); return render(); });
-        /** A page change: fast mode on Drag and Dyno, the full set elsewhere. */
+        /** A page change: fast mode on Dyno, the full set elsewhere. */
         function pageChanged() {
             confirmUntil = 0;
             if (FAST_KINDS.indexOf(kind()) >= 0 && status.recording) say('Capture running: all channels stay on. Stop it for fast mode', 6000);
@@ -628,8 +545,6 @@ mgu.run({
             const k = kind();
             if (k === 'status') statusPage(cv, t);
             else if (k === 'dyno') dynoPage(cv, t);
-            else if (k === 'drag') dragPage(cv, t);
-            else if (k === 'channels') channelsPage(cv, t);
             else if (k === 'files') filesPage(cv, t);
             else tilesPage(cv, t, pageEntries(curPage()));
             if (Date.now() < confirmUntil) closedCourse(cv, t);
@@ -640,7 +555,6 @@ mgu.run({
             const out = [];
             if (status.recording) out.push({ text: 'REC ' + clock(Date.now() - status.recording.startedAt), color: 'crit' });
             if (dyno.armed) out.push({ text: dyno.state === 'recording' ? 'PULL' : 'DYNO ARMED', color: dyno.state === 'recording' ? 'crit' : 'warn' });
-            if (drag.armed) out.push({ text: drag.state === 'running' ? 'RUN' : 'DRAG ARMED', color: drag.state === 'running' ? 'crit' : 'warn' });
             if (status.state === 'live' && fastMode()) out.push({ text: 'FAST ' + streamed.size + ' CH', color: 'dim' });
             if (status.state === 'live' && isNum(status.sampleRateHz)) out.push({ text: Math.round(status.sampleRateHz) + ' Hz', color: 'dim' });
             else if (!powered) out.push({ text: 'POWER OFF', color: 'dim' });
@@ -740,63 +654,7 @@ mgu.run({
             }
         }
 
-        /* ---------------- channels ---------------- */
-
-        /** Every channel streamed, by group, with its value; Choose channels opens the picker. */
-        function channelsPage(cv, t) {
-            const top = pageTop(), bottom = pageBottom(cv);
-            const bw = 300, bh = 50, bx = cv.w - SIDE - bw, by = top + 2;
-            pill(cv, t, bx, by, bw, bh, 'Choose channels', false);
-            cv.target(bx - 6, by - 6, bw + 12, bh + 12, choose, 'choose', bh / 2 + 6);
-            const n = streamed.size;
-            const head = status.state !== 'live' ? connectionLine()
-                : 'Logging ' + n + ' channel' + (n === 1 ? '' : 's') + (isNum(status.sampleRateHz) ? ' at ' + status.sampleRateHz.toFixed(0) + ' samples per second' : '')
-                    + (logChoice ? ' (your choice)' : ' (what the pages show)');
-            cv.text(fit(cv, head, 24, bx - SIDE - 30), SIDE + 4, by + 34, 24, t.text, { font: 'bold' });
-            noteLine(cv, t);
-            if (status.state !== 'live' || !n) return;
-
-            // one grid in Boostline's group order; a group's name over the cell it starts at
-            // (in the car's order, as the picker lists them; the DME's own values by name)
-            const byGroup = new Map();
-            channels.forEach((def) => {
-                if (!streamed.has(def.id)) return;
-                const g = def.group || 'Custom';
-                if (!byGroup.has(g)) byGroup.set(g, []);
-                byGroup.get(g).push(def);
-            });
-            if (byGroup.has('DME')) byGroup.get('DME').sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
-            const order = core.GROUP_ORDER.filter((g) => byGroup.has(g)).concat(Array.from(byGroup.keys()).filter((g) => core.GROUP_ORDER.indexOf(g) < 0));
-            const cells = [];
-            order.forEach((g) => byGroup.get(g).forEach((def, i) => cells.push({ def, head: i ? '' : g })));
-            const C = 5, HEAD = 26, CELL = 68, ROW = HEAD + CELL + 8, x0 = SIDE, w = cv.w - 2 * SIDE - 24, cw = (w - (C - 1) * 10) / C;
-            const y0 = top + 66, view = bottom - 4 - y0, total = Math.ceil(cells.length / C) * ROW;
-            listMax = Math.max(0, total - view);
-            listY = Math.min(listY, listMax);
-            const u = units();
-            cv.clip(x0, y0, w, view);
-            cells.forEach((c, i) => {
-                const cx = x0 + (i % C) * (cw + 10), ry = y0 - listY + Math.floor(i / C) * ROW, cy = ry + HEAD;
-                if (cy + CELL < y0 || ry > y0 + view) return;
-                if (c.head) cv.text(fit(cv, (c.head === 'DME' ? 'Other ' + E() + ' values' : c.head), 16, cw - 8, { font: 'bold', spacing: 0.3 }), cx + 4, ry + 18, 16, t.accent, { font: 'bold', spacing: 0.3 });
-                cv.roundRect(cx, cy, cw, CELL, 10, withAlpha('#ffffff', 0.05));
-                cv.text(fit(cv, c.def.name, 17, cw - 28), cx + 14, cy + 23, 17, t.dim);
-                const d = core.displayUnitFor(c.def, u), v = latest.get(c.def.id);
-                const vs = stateText(c.def, v) || G.fmt(isNum(v) ? d.toDisplay(v) : null, d.decimals(c.def.decimals));
-                const vw = cv.text(vs, cx + 14, cy + 58, 30, isNum(v) ? t.text : t.dim, { font: 'num' });
-                const unit = unitText(d.label);
-                if (unit) cv.text(fit(cv, unit, 18, cw - 40 - vw), cx + 22 + vw, cy + 58, 18, t.dim);
-            });
-            cv.noclip();
-            if (listMax > 0) {
-                // the list scrolls (a finger, or the controller on it): where it is
-                const barX = cv.w - SIDE - 8, barH = Math.max(40, view * view / total), barY = y0 + (view - barH) * (listY / listMax);
-                cv.roundRect(barX, barY, 6, barH, 3, withAlpha('#ffffff', 0.3));
-                cv.scroll = { y: y0, bar: { x: barX, y: barY, w: 6, h: barH } };
-            }
-        }
-
-        /* ---------------- dyno and drag ---------------- */
+        /* ---------------- dyno ---------------- */
 
         /** Left: the chart panel; right: the results column. */
         function runLayout(cv) {
@@ -902,7 +760,7 @@ mgu.run({
             if (dyno.state === 'recording') {
                 const d = bus.dynoSample();
                 y = figure(cv, t, x, y, w, 'Power now', isNum(now) ? core.powerFromKw(now, u.power).toFixed(0) : '--', u.power, 'keep it pinned...', ENGINE, 76);
-                cv.text(G.fmt(d.rpm, 0) + ' rpm  ·  ' + G.fmt(d.speed, 0) + ' km/h  ·  ' + G.fmt(d.gLong, 2) + ' g', x, y + 10, 22, t.text, { font: 'bold' });
+                cv.text(G.fmt(d.rpm, 0) + ' rpm  ·  ' + G.fmt(core.speedFromKmh(d.speed, u.speed), 0) + ' ' + u.speed + '  ·  ' + G.fmt(d.gLong, 2) + ' g', x, y + 10, 22, t.text, { font: 'bold' });
             } else {
                 const peak = (kw) => (r ? core.powerFromKw(kw, u.power).toFixed(0) : '--');
                 const dP = r && base ? core.powerFromKw(r.peakEngine.kw, u.power) - core.powerFromKw(base.peakEngine.kw, u.power) : null;
@@ -928,126 +786,12 @@ mgu.run({
             noteLine(cv, t);
         }
 
-        function dragPage(cv, t) {
-            const L = runLayout(cv), u = units(), r = drag.result, mode = drag.armed ? drag.mode : settings.get('dragMode');
-            const SPEED = t.warn;
-            const sp = (kmh) => core.speedFromKmh(kmh, u.speed);
-            G.panel(cv, t, SIDE, L.top, L.lw, L.h, drag.current ? drag.current.name : modeName(mode));
-            const spec = core.DRAG_MODES[mode];
-            if (!r || !r.curve.t.length) {
-                const cx = SIDE + L.lw / 2, cy = L.top + L.h / 2;
-                const how = spec.standing ? 'Arm the run and come to a stop. Timing starts at the first movement.'
-                    : 'Arm the run below ' + Math.round(sp(spec.fromKmh)) + ' ' + u.speed + ', then accelerate through it.';
-                cv.text(modeName(mode), cx, cy - 30, 36, t.text, { align: 'center', font: 'bold' });
-                cv.text(how, cx, cy + 16, 24, t.text, { align: 'center' });
-                cv.text('Closed course only.', cx, cy + 64, 20, t.dim, { align: 'center' });
-            } else {
-                const c = r.curve, xEnd = (r.finalTime !== null ? r.finalTime : c.t[c.t.length - 1]) + 0.4;
-                const cal = [], raw = [];
-                for (let i = 0; i < c.t.length; i++) {
-                    if (c.t[i] < -0.2 || c.t[i] > xEnd) continue;
-                    cal.push([c.t[i], sp(c.calibrated[i])]);
-                    raw.push([c.t[i], sp(c.raw[i])]);
-                }
-                const vMax = Math.max.apply(null, cal.map((p) => p[1]).concat([1])), N = 5, vStep = axisStep(vMax * 1.05, N);
-                const tStep = axisStep(xEnd, 6);
-                // the car's own speed too, when this run was corrected (the speedometer setting)
-                const calibrated = c.raw.some((v, i) => Math.abs(v - c.calibrated[i]) > 0.05);
-                const series = [];
-                if (calibrated) series.push({ pts: raw, color: withAlpha(t.dim, 0.9), width: 2 });
-                series.push({ pts: cal, color: SPEED, width: 3.5, fill: 0.1 });
-                const ch = G.chart(cv, t, SIDE + 14, L.top + 64, L.lw - 28, L.h - 78, {
-                    xMin: 0, xMax: Math.ceil(xEnd / tStep) * tStep, xStep: tStep, yMin: 0, yMax: vStep * N, yStep: vStep,
-                    padLeft: 56, padTop: 24, xUnit: 's', xFmt: (v) => G.fmt(v, tStep % 1 ? 1 : 0), series,
-                });
-                axisUnits(cv, t, ch, u.speed);
-                // the shifts: a thin line and the gear it went into
-                r.gearChanges.forEach((g) => {
-                    if (g.time < 0 || g.time > xEnd) return;
-                    const gx = ch.X(g.time);
-                    cv.fillRect(gx - 1, ch.py, 2, ch.ph, withAlpha(t.text, 0.25));
-                    cv.text(String(g.to), gx + 6, ch.py + 18, 16, t.dim, { font: 'bold' });
-                });
-                const items = [{ label: calibrated ? 'True speed' : 'Speed', color: SPEED }];
-                if (calibrated) items.unshift({ label: 'Car\'s speed', color: t.dim });
-                legend(cv, t, SIDE + L.lw - 20, L.top + 42, items);
-            }
-            // right: the time, then speed and distance - live while the run is on (the speed from the
-            // car as soon as the run is armed), the finished run's exit (trap) speed and distance after
-            const live = drag.live, armedIdle = drag.armed && !live;
-            G.panel(cv, t, L.rx, L.top, L.rw, L.h, live ? 'Running' : armedIdle ? 'Armed' : 'Time');
-            const x = L.rx + 20, w = L.rw - 40, half = (w - 20) / 2;
-            let y = L.top + 56;
-            const best = drag.best(live || armedIdle ? mode : r ? r.mode : mode);
-            const bestSub = best !== null ? 'best ' + best.toFixed(2) + ' s' : '';
-            const nowKmh = latest.get('vehicle.speed');
-            let time = '--', speed = '--', dist = '--', speedLabel = 'Exit speed';
-            if (live) {
-                time = Math.max(0, live.elapsed).toFixed(2);
-                speed = sp(live.speedKmh).toFixed(0);
-                dist = Math.max(0, live.distanceM).toFixed(0);
-                speedLabel = 'Speed';
-            } else if (armedIdle) {
-                time = '0.00';
-                speed = isNum(nowKmh) ? sp(nowKmh).toFixed(0) : '--';
-                dist = '0';
-                speedLabel = 'Speed';
-            } else if (r) {
-                if (r.finalTime !== null) time = r.finalTime.toFixed(2);
-                if (r.trapSpeedKmh !== null) speed = sp(r.trapSpeedKmh).toFixed(1);
-                if (r.finished || r.distanceM > 0) dist = r.distanceM.toFixed(0);
-            }
-            const title = live || armedIdle ? modeName(mode) : r ? modeName(r.mode) : modeName(mode);
-            y = figure(cv, t, x, y, w, title, time, 's', bestSub, live ? t.text : SPEED, 76);
-            figure(cv, t, x, y, half, speedLabel, speed, u.speed, '', null, 48);
-            y = figure(cv, t, x + half + 20, y, half, 'Distance', dist, 'm', '', null, 48);
-            if (live || armedIdle) {
-                // splits come with the result; until then the live numbers have the column
-                const st0 = drag.state === 'waiting-stop' ? (spec.standing ? 'Armed: come to a complete stop' : 'Armed: slow down below ' + Math.round(sp(spec.fromKmh)) + ' ' + u.speed)
-                    : drag.state === 'ready' ? (spec.standing ? 'Ready: launch when you are' : 'Ready: accelerate through ' + Math.round(sp(spec.fromKmh)) + ' ' + u.speed)
-                        : 'Running...';
-                stateLine(cv, t, x, L.bottom - 18, w, st0, drag.state === 'running');
-                noteLine(cv, t);
-                return;
-            }
-            if (r && r.splits.length) {
-                // the splits: every one if they fit, else evenly spaced ones and the last. A speed run
-                // (0-100, 60-160 ...) puts them in two columns when one doesn't hold them all.
-                const step = /mph/.test(r.mode) ? 'mph' : 'km/h';
-                const bySpeed = core.DRAG_MODES[r.mode].distanceM === undefined;
-                const rowH = bySpeed ? 26 : 30, size = bySpeed ? 19 : 20;
-                y += bySpeed ? 10 : 16;
-                // (down to the bottom when no warning and no state line sits there)
-                const busy = (r.warnings.length && !drag.armed) || drag.state === 'waiting-stop' || drag.state === 'ready' || drag.state === 'running';
-                const rows = Math.max(1, Math.floor((L.bottom - (busy ? 44 : 4) - y) / rowH));
-                const cols = bySpeed && r.splits.length > rows ? 2 : 1, room = rows * cols;
-                let splits = r.splits;
-                if (splits.length > room) {
-                    const every = Math.ceil(splits.length / room);
-                    splits = splits.filter((s, i) => (i + 1) % every === 0 || i === splits.length - 1).slice(-room);
-                }
-                const from = Math.round(core.speedFromKmh(core.DRAG_MODES[r.mode].fromKmh, step));
-                const per = Math.ceil(splits.length / cols), colW = (w - (cols - 1) * 24) / cols;
-                splits.forEach((s, i) => {
-                    const cx = x + Math.floor(i / per) * (colW + 24), yy = y + 8 + (i % per) * rowH;
-                    cv.text(from + '-' + Math.round(core.speedFromKmh(s.speedKmh, step)) + (cols > 1 ? '' : ' ' + step), cx, yy, size, t.dim);
-                    cv.text(s.time.toFixed(2) + ' s', cx + colW, yy, size, t.text, { align: 'right', font: 'bold' });
-                });
-            }
-            if (r && r.warnings.length && !drag.armed) cv.text(fit(cv, r.warnings[0], 18, w), x, L.bottom - 46, 18, t.warn);
-            const st = drag.state === 'waiting-stop' ? (spec.standing ? 'Armed: come to a complete stop' : 'Armed: slow down below ' + Math.round(sp(spec.fromKmh)) + ' ' + u.speed)
-                : drag.state === 'ready' ? (spec.standing ? 'Ready: launch when you are' : 'Ready: accelerate through ' + Math.round(sp(spec.fromKmh)) + ' ' + u.speed)
-                    : drag.state === 'running' ? 'Running...' : '';
-            stateLine(cv, t, x, L.bottom - 18, w, st, drag.state === 'running');
-            noteLine(cv, t);
-        }
-
         /** The first Arm run asks once: full-throttle runs belong on a closed course. */
         function closedCourse(cv, t) {
             const w = 900, h = 250, x = (cv.w - w) / 2, y = pageTop() + 90;
             cv.roundRect(x - 6, y - 6, w + 12, h + 12, 10, withAlpha(t.bg, 0.92));
             G.panel(cv, t, x, y, w, h, 'Closed courses only');
-            cv.text('Full-throttle pulls and drag runs belong on a closed course or a track,', x + 24, y + 90, 24, t.text);
+            cv.text('Full-throttle pulls belong on a closed course or a track,', x + 24, y + 90, 24, t.text);
             cv.text('never on public roads. Power and times are estimates from the car\'s data.', x + 24, y + 124, 24, t.text);
             cv.text('Press Arm run again to confirm.', x + 24, y + 190, 26, t.warn, { font: 'bold' });
         }
@@ -1057,7 +801,7 @@ mgu.run({
         /* ---------------- files ---------------- */
 
         const recordingFile = () => (status.recording ? status.recording.file : null);
-        /** Opens a page by its kind (a run from Files shows on Dyno / Drag). */
+        /** Opens a page by its kind (a run from Files shows on Dyno). */
         function goTo(k) {
             const i = pages().findIndex((p) => p.kind === k);
             if (i >= 0 && i !== page) { page = i; pageChanged(); }
@@ -1074,12 +818,11 @@ mgu.run({
                 viewLabel: (key) => (key === 'Logs' ? 'View: summary and chart' : 'Show on the ' + key + ' page'),
                 view: (key, it) => {
                     if (key === 'Logs') { viewCapture(it); return; }
-                    const runs = key === 'Dyno' ? dyno : drag;
-                    if (runs.armed) { say('Disarm first to look at a saved run'); return; }
-                    const run = runs.store.load(it.file);
+                    if (dyno.armed) { say('Disarm first to look at a saved run'); return; }
+                    const run = dyno.store.load(it.file);
                     if (!run) { say('That run can\'t be read'); return; }
-                    runs.show(run);
-                    goTo(key === 'Dyno' ? 'dyno' : 'drag');
+                    dyno.show(run);
+                    goTo('dyno');
                 },
                 remove: (key, it) => {
                     const ok = files.remove(it.file);
@@ -1099,10 +842,9 @@ mgu.run({
             });
             if (!ctx.sheet(sh)) say('Files needs Screen layout: Full screen and Renderer: GPU (Settings)', 10000);
         }
-        /** After a delete: the runs on Dyno / Drag, the capture shown here. */
+        /** After a delete: the runs on Dyno, the capture shown here. */
         function afterDelete(key, file) {
             if (key === 'Dyno') dyno.reload();
-            if (key === 'Drag') drag.reload();
             if (key === 'Logs' && captureView && (!file || captureView.item.file === file)) captureView = null;
         }
         /** Reads a capture in the background (it can be large), then shows it on the Files page. */
@@ -1194,7 +936,7 @@ mgu.run({
             const bx = rx + 20, bw2 = rw - 40, by = top + 70, bh = 56;
             pill(cv, t, bx, by, bw2, bh, 'Browse files', false);
             cv.target(bx - 6, by - 6, bw2 + 12, bh + 12, browseFiles, 'browse', bh / 2 + 6);
-            const help = ['Look at a capture: a summary and its', 'rpm and speed over time.', 'Show a saved dyno or drag run on its page.',
+            const help = ['Look at a capture: a summary and its', 'rpm and speed over time.', 'Show a saved dyno run on its page.',
                 'Delete one file or a whole folder', '(press Delete twice).'];
             help.forEach((l, i) => cv.text(l, bx, by + bh + 50 + i * 30, 20, t.dim));
             noteLine(cv, t);
@@ -1226,7 +968,7 @@ mgu.run({
                 [E() + ' software', ecu.softwareVersion || '--'],
                 ['Diagnostic index', ecu.sgbdIndex || '--'],
                 ['BMW ' + E() + ' data', (ecu.dmeData || 'none (OBD-II channels)') + (ecuKind ? ' (' + ecuKind + ')' : '')],
-                ['Channels', channels.size ? channels.size + ' offered, ' + streamed.size + ' streamed' + (logChoice ? ' (your choice)' : '') : '--'],
+                ['Channels', channels.size ? channels.size + ' offered, ' + streamed.size + ' streamed' : '--'],
                 ['Sample rate', isNum(status.sampleRateHz) ? status.sampleRateHz.toFixed(1) + ' per second' : '--'],
                 ['Requests', link.stats.sent + ' sent, ' + link.stats.missed + ' unanswered, busy ' + link.busy],
                 ['Capture', status.recording ? path.basename(status.recording.file) + ', ' + status.recording.samples + ' samples' : 'off'],

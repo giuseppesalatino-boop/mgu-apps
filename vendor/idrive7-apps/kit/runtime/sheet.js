@@ -101,13 +101,23 @@ function list(r, t, key, rows, focus, y0, controller) {
 list.scroll = {};
 
 /* ---------------- settings ---------------- */
+/** A number setting's values: its steps, or min..max by step ("slider": true settings give a range). */
+function numberSteps(s) {
+    if (s.steps && s.steps.length) return s.steps;
+    if (!isFinite(s.min) || !isFinite(s.max) || !(s.step > 0)) return [];
+    const out = [], n = Math.round((s.max - s.min) / s.step);
+    for (let i = 0; i <= n; i++) out.push(Math.round((s.min + i * s.step) * 1e6) / 1e6);
+    return out;
+}
+/** A number's text with its unit as the drawn text writes it (t() matches short units only whole: PS -> CV). */
+function unitText(s, txt) { return s.type === 'number' && s.unit ? String(txt).replace(' ' + s.unit, ' ' + translate(s.unit)) : txt; }
 function values(s, settings) {
     if (s.type === 'choice') return (s.options || []).map((o) => [o[0], o[1]]);
     if (s.type === 'number') {
         // a value's text in the unit chosen (mgu.js Settings.numberText: "labels", "unitBy")
         const text = (v) => (settings && settings.numberText ? settings.numberText(s, v)
             : s.labels && s.labels[String(v)] !== undefined ? s.labels[String(v)] : String(v) + (s.unit ? ' ' + s.unit : ''));
-        return (s.steps || []).map((v) => [v, text(v) + (s.markDefault && v === s.default ? ' (default)' : '')]);
+        return numberSteps(s).map((v) => [v, unitText(s, text(v)) + (s.markDefault && v === s.default ? ' (default)' : '')]);
     }
     return null;
 }
@@ -149,7 +159,7 @@ function listSheet(settings, title, opts) {
             return entries(this.group).map((s) => (s.extra ? { label: s.extra.label, value: valueOf(s.extra), kind: s.extra.color ? null : 'more', color: s.extra.color }
                 : s.group && !s.key ? { label: s.group, kind: 'more' }
                 : s.type === 'bool' ? { label: s.label, kind: 'toggle', on: !!settings.get(s.key) }
-                    : { label: s.label, value: settings.display(s.key), kind: values(s) ? 'more' : null }));
+                    : { label: s.label, value: unitText(s, settings.display(s.key)), kind: values(s) ? 'more' : null }));
         },
         draw(r, t) {
             // (its taps through fromChild too, so its Back / 'close' comes back here)
@@ -159,6 +169,7 @@ function listSheet(settings, title, opts) {
                 try { return (this.child.draw(r, t) || []).map((q) => Object.assign({}, q, { act: () => this.fromChild(q.act && q.act()) })); } catch (e) { this.child = null; throw e; }
             }
             r.clear(t.bg);
+            if (this.open && this.open.slider) return this.drawSlider(r, t);
             const rows = this.rows();
             // a switch that hid settings below the focus ("when"): the focus stays on the list
             if (!this.open) this.focus = Math.min(this.focus, rows.length - 1);
@@ -175,6 +186,44 @@ function listSheet(settings, title, opts) {
             rects.forEach((q) => targets.push(Object.assign(q, { act: () => { if (this.open) this.sub = q.i; else this.focus = q.i; return this.choose(); } })));
             return targets;
         },
+        /** A "slider": true number setting: a bar to slide (finger) or turn (controller) through its values. */
+        drawSlider(r, t) {
+            const s = this.open, S = t.sel || t.accent, steps = numberSteps(s);
+            const targets = [];
+            r.text(s.label, 44, TOP + 40, 32, t.text, { font: 'bold' });
+            const bw = 150, bx = W - 40 - bw, by = TOP + 8;
+            pill(r, t, bx, by, bw, 46, 'Back', false);
+            targets.push({ x: bx - 10, y: by - 6, w: bw + 20, h: 58, act: () => this.back() });
+            const v = this.slideVal, unit = s.unit ? ' ' + translate(s.unit) : '';
+            r.text(String(v) + unit, W / 2, TOP + 190, 84, t.text, { align: 'center', font: 'num' });
+            if (v === s.default) r.text('default', W / 2, TOP + 230, 22, t.dim, { align: 'center' });
+            // the bar
+            const x0 = 140, x1 = W - 140, y = TOP + 320, h = 14;
+            const lo = steps[0], hi = steps[steps.length - 1];
+            const f = hi > lo ? (v - lo) / (hi - lo) : 0, tx = x0 + f * (x1 - x0);
+            r.roundRect(x0, y - h / 2, x1 - x0, h, h / 2, withAlpha('#ffffff', 0.14));
+            r.roundRect(x0, y - h / 2, Math.max(h, tx - x0), h, h / 2, S);
+            r.circle(tx, y, 26, '#ffffff');
+            r.circle(tx, y, 10, S);
+            r.text(String(lo) + unit, x0, y + 58, 22, t.dim);
+            r.text(String(hi) + unit, x1, y + 58, 22, t.dim, { align: 'right' });
+            r.text('Slide the bar or turn the controller', W / 2, y + 110, 22, t.dim, { align: 'center' });
+            this.track = { x0, x1, y };
+            return targets;
+        },
+        /** touch on a slider: down on the bar (or held after it) sets the value under the finger */
+        slide(x, y, held) {
+            if (!this.open || !this.open.slider || !this.track) return false;
+            const tr = this.track;
+            if (!held && (Math.abs(y - tr.y) > 60 || x < tr.x0 - 40 || x > tr.x1 + 40)) return false;
+            const steps = numberSteps(this.open), f = Math.max(0, Math.min(1, (x - tr.x0) / (tr.x1 - tr.x0)));
+            const want = steps[0] + f * (steps[steps.length - 1] - steps[0]);
+            this.slideVal = steps.reduce((b, v) => (Math.abs(v - want) < Math.abs(b - want) ? v : b), steps[0]);
+            return true;
+        },
+        commitSlide() {
+            if (this.open && this.open.slider && this.slideVal !== settings.get(this.open.key)) settings.set(this.open.key, this.slideVal, 'user');
+        },
         key() { return this.open ? 'v_' + this.open.key : this.group ? 'g_' + this.group : 'settings'; },
         /** the controller is on Done / Back: pushed up from here it goes to the header's tabs */
         top() { if (this.child) return this.child.top ? this.child.top() : false; return (this.open ? this.sub : this.focus) === -1; },
@@ -184,12 +233,18 @@ function listSheet(settings, title, opts) {
             const st = list.scroll[this.key()];
             if (st) { st.y += dy; st.drag = true; }
         },
-        release() { if (this.child) { if (this.child.release) this.child.release(); return; } const st = list.scroll[this.key()]; if (st) st.drag = false; },
+        release() { if (this.child) { if (this.child.release) this.child.release(); return; } const st = list.scroll[this.key()]; if (st) st.drag = false; this.commitSlide(); },
         /** what the child sheet's press / back / tap returned: its 'close' brings the settings back */
         fromChild(res) { return Promise.resolve(res).then((v) => { if (v === 'close') this.child = null; return null; }); },
         move(d) {
             if (this.child) { this.child.move(d); return; }
             this.controller = true;
+            if (this.open && this.open.slider) {
+                const steps = numberSteps(this.open), i = Math.max(0, steps.indexOf(this.slideVal));
+                this.slideVal = steps[Math.max(0, Math.min(steps.length - 1, i + d))];
+                this.commitSlide();
+                return;
+            }
             const n = this.rows().length;
             if (this.open) this.sub = Math.max(-1, Math.min(n - 1, this.sub + d));
             else this.focus = Math.max(-1, Math.min(n - 1, this.focus + d));
@@ -197,6 +252,7 @@ function listSheet(settings, title, opts) {
         press() {
             if (this.child) return this.fromChild(this.child.press());
             this.controller = true;
+            if (this.open && this.open.slider) return this.back();
             if ((this.open ? this.sub : this.focus) === -1) { const r = this.back(); if (this.open === null) this.focus = Math.max(0, this.focus); return r; }
             return this.choose();
         },
@@ -213,7 +269,11 @@ function listSheet(settings, title, opts) {
             if (s.extra) { const c = s.extra.open && s.extra.open(); if (c) this.child = c; return null; }
             if (s.group && !s.key) { this.group = s.group; this.gfocus = this.focus; this.focus = 0; return null; }
             if (s.type === 'bool') settings.set(s.key, !settings.get(s.key), 'user');
-            else if (values(s)) {
+            else if (s.slider && values(s) && values(s).length) {
+                this.open = s;
+                const steps = numberSteps(s), cur = Number(settings.get(s.key));
+                this.slideVal = steps.reduce((b, v) => (Math.abs(v - cur) < Math.abs(b - cur) ? v : b), steps[0]);
+            } else if (values(s)) {
                 this.open = s;
                 this.sub = Math.max(0, values(s).findIndex((v) => v[0] === settings.get(s.key)));
             } else settings.cycle(s.key, 'user');
@@ -221,7 +281,7 @@ function listSheet(settings, title, opts) {
         },
         back() {
             if (this.child) return this.fromChild(this.child.back());
-            if (this.open) { this.open = null; return null; }
+            if (this.open) { this.commitSlide(); this.open = null; return null; }
             if (this.group) { this.group = null; this.focus = this.gfocus; return null; }
             return 'close';
         },

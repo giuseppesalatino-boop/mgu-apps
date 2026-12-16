@@ -56,8 +56,6 @@ __export(index_exports, {
   DEFAULT_DYNO_SETUP: () => DEFAULT_DYNO_SETUP,
   DEFAULT_LIVE_CHANNELS: () => DEFAULT_LIVE_CHANNELS,
   DEFAULT_UNITS: () => DEFAULT_UNITS,
-  DRAG_MODES: () => DRAG_MODES,
-  DragDetector: () => DragDetector,
   DynoDetector: () => DynoDetector,
   GROUP_ORDER: () => GROUP_ORDER,
   HEAD_UNIT_CONNECTION: () => HEAD_UNIT_CONNECTION,
@@ -65,7 +63,6 @@ __export(index_exports, {
   Session: () => Session,
   TasuRefusedError: () => TasuRefusedError,
   airDensity: () => airDensity,
-  analyzeDrag: () => analyzeDrag,
   analyzeDyno: () => analyzeDyno,
   correctionFactor: () => correctionFactor,
   createHeadUnitSession: () => createHeadUnitSession,
@@ -2694,26 +2691,6 @@ function displayUnitFor(ch, prefs) {
 
 // ../vendor/boostline/src/shared/analysis/smoothing.ts
 var EDGE_EPS = 1e-9;
-function lowerBound(t, tq) {
-  let lo = 0;
-  let hi = t.length;
-  while (lo < hi) {
-    const mid = lo + hi >>> 1;
-    if (t[mid] < tq) lo = mid + 1;
-    else hi = mid;
-  }
-  return lo;
-}
-function upperBound(t, tq) {
-  let lo = 0;
-  let hi = t.length;
-  while (lo < hi) {
-    const mid = lo + hi >>> 1;
-    if (t[mid] <= tq) lo = mid + 1;
-    else hi = mid;
-  }
-  return lo;
-}
 function movingAverage(t, y, windowSec) {
   const n = Math.min(t.length, y.length);
   const out = new Float64Array(n);
@@ -2774,28 +2751,6 @@ function derivative(t, y, windowSec) {
     if (sw >= 2 && den > 0) out[i] = (sw * sxy - sx * sy) / den;
   }
   return out;
-}
-function interpolateAt(t, y, tq) {
-  const n = Math.min(t.length, y.length);
-  if (n === 0 || !(tq >= t[0]) || !(tq <= t[n - 1])) return NaN;
-  const hi = lowerBound(t, tq);
-  if (t[hi] === tq) return y[hi];
-  const lo = hi - 1;
-  return y[lo] + (y[hi] - y[lo]) * (tq - t[lo]) / (t[hi] - t[lo]);
-}
-function findCrossing(t, y, threshold, fromIdx = 0) {
-  const n = Math.min(t.length, y.length);
-  let prev = -1;
-  for (let i = Math.max(0, fromIdx); i < n; i++) {
-    const v = y[i];
-    if (!Number.isFinite(v)) continue;
-    if (prev >= 0 && y[prev] < threshold && v >= threshold) {
-      const time = t[prev] + (threshold - y[prev]) / (v - y[prev]) * (t[i] - t[prev]);
-      return { index: i, time };
-    }
-    prev = i;
-  }
-  return null;
 }
 
 // ../vendor/boostline/src/shared/analysis/csv.ts
@@ -3692,7 +3647,6 @@ var DENSITY_BAND = 0.02;
 var EXCLUSION_BAND = 0.08;
 var MATCH_BAND = 0.06;
 var MIN_CLUSTER_POINTS = 8;
-var DEFAULT_MIN_HOLD_SEC = 0.3;
 function isGearChannelUsable(gear) {
   return gear !== void 0 && gear.some((g2) => g2 >= 0.5);
 }
@@ -3764,33 +3718,6 @@ function gearSeries(rpm, speedKmh, gearChannel) {
     out[i] = bestGear;
   }
   return out;
-}
-function detectGearChanges(t, gear, speedKmh, minHoldSec = DEFAULT_MIN_HOLD_SEC) {
-  const n = Math.min(t.length, gear.length);
-  const changes = [];
-  let confirmed = NaN;
-  let candidate = NaN;
-  let candidateIdx = -1;
-  for (let i = 0; i < n; i++) {
-    const g2 = gear[i];
-    if (!Number.isFinite(g2)) continue;
-    if (g2 === confirmed) {
-      candidate = NaN;
-      continue;
-    }
-    if (g2 !== candidate) {
-      candidate = g2;
-      candidateIdx = i;
-    }
-    if (t[i] - t[candidateIdx] >= minHoldSec) {
-      if (Number.isFinite(confirmed)) {
-        changes.push({ from: confirmed, to: candidate, time: t[candidateIdx], speedKmh: speedKmh[candidateIdx] });
-      }
-      confirmed = candidate;
-      candidate = NaN;
-    }
-  }
-  return changes;
 }
 
 // ../vendor/boostline/src/shared/analysis/wot.ts
@@ -4314,366 +4241,6 @@ var package_default = {
   }
 };
 
-// ../vendor/boostline/src/shared/analysis/drag.ts
-var KMH_PER_MPH = 1.609344;
-var DRAG_MODES = {
-  "0-100": { standing: true, fromKmh: 0, toKmh: 100, stepKmh: 10 },
-  "0-200": { standing: true, fromKmh: 0, toKmh: 200, stepKmh: 10 },
-  "0-60mph": { standing: true, fromKmh: 0, toKmh: 60 * KMH_PER_MPH, stepKmh: 10 * KMH_PER_MPH },
-  "100-200": { standing: false, fromKmh: 100, toKmh: 200, stepKmh: 10 },
-  "200-300": { standing: false, fromKmh: 200, toKmh: 300, stepKmh: 10 },
-  "40-100": { standing: false, fromKmh: 40, toKmh: 100, stepKmh: 10 },
-  "60-160": { standing: false, fromKmh: 60, toKmh: 160, stepKmh: 10 },
-  "70-120": { standing: false, fromKmh: 70, toKmh: 120, stepKmh: 10 },
-  "80-120": { standing: false, fromKmh: 80, toKmh: 120, stepKmh: 10 },
-  "60-130mph": { standing: false, fromKmh: 60 * KMH_PER_MPH, toKmh: 130 * KMH_PER_MPH, stepKmh: 10 * KMH_PER_MPH },
-  "200m": { standing: true, fromKmh: 0, distanceM: 200, stepKmh: 10 },
-  "400m": { standing: true, fromKmh: 0, distanceM: 400, stepKmh: 10 },
-  "201m": { standing: true, fromKmh: 0, distanceM: 201.168, stepKmh: 10 },
-  "402m": { standing: true, fromKmh: 0, distanceM: 402.336, stepKmh: 10 }
-};
-var DEFAULT_LAUNCH_THRESHOLD_KMH = 1;
-var DROP_TOLERANCE_KMH = 3;
-var STANDSTILL_KMH = 0.1;
-var LAUNCH_FIT_SEC = 0.5;
-var LAUNCH_FIT_KMH = 15;
-var MAX_LAUNCH_BACKTRACK_SEC = 1;
-var MAX_SPLIT_KMH = 500;
-function speedCalibrator(points) {
-  const pts = points.filter((p) => p.ecu > 0 && p.gps > 0 && Number.isFinite(p.ecu) && Number.isFinite(p.gps)).sort((a, b) => a.ecu - b.ecu);
-  if (pts.length === 0) return (kmh) => kmh;
-  const xs = pts.map((p) => p.ecu);
-  const ratios = pts.map((p) => p.gps / p.ecu);
-  const last = pts.length - 1;
-  return (kmh) => {
-    if (kmh <= xs[0]) return kmh * ratios[0];
-    if (kmh >= xs[last]) return kmh * ratios[last];
-    let k = 0;
-    while (xs[k + 1] < kmh) k++;
-    const span = xs[k + 1] - xs[k];
-    const ratio2 = span > 0 ? ratios[k] + (ratios[k + 1] - ratios[k]) * (kmh - xs[k]) / span : ratios[k + 1];
-    return kmh * ratio2;
-  };
-}
-function calibrateSpeed(rawKmh, points) {
-  return rawKmh.map(speedCalibrator(points));
-}
-function splitSpeeds(spec) {
-  if (spec.toKmh === void 0) {
-    const count2 = Math.floor((MAX_SPLIT_KMH - spec.fromKmh) / spec.stepKmh);
-    return Array.from({ length: count2 }, (_, k) => spec.fromKmh + (k + 1) * spec.stepKmh);
-  }
-  const count = Math.max(1, Math.round((spec.toKmh - spec.fromKmh) / spec.stepKmh));
-  const speeds = Array.from({ length: count }, (_, k) => spec.fromKmh + (k + 1) * spec.stepKmh);
-  speeds[count - 1] = spec.toKmh;
-  return speeds;
-}
-function measureRun(t, cal, spec, start, splitAt, launchThresholdKmh) {
-  var _a;
-  const { startT, startKmh } = start;
-  const n = Math.min(t.length, cal.length);
-  const splits = [];
-  let prevT = startT;
-  let prevV = startKmh;
-  let distanceM = 0;
-  let maxKmh = startKmh;
-  let endIdx = start.firstIdx;
-  let status = "ended";
-  let finishT = null;
-  let trapKmh = null;
-  for (let i = start.firstIdx; i < n; i++) {
-    const v = cal[i];
-    if (!Number.isFinite(v)) continue;
-    const dt = t[i] - prevT;
-    const stepM = (prevV + v) / 2 * dt / 3.6;
-    endIdx = i;
-    if (spec.toKmh !== void 0 && v >= spec.toKmh) {
-      finishT = prevV < spec.toKmh ? prevT + (spec.toKmh - prevV) / (v - prevV) * dt : prevT;
-      distanceM += (prevV + spec.toKmh) / 2 * (finishT - prevT) / 3.6;
-      trapKmh = spec.toKmh;
-      status = "finished";
-    } else if (spec.distanceM !== void 0 && distanceM + stepM >= spec.distanceM) {
-      const tau = timeToCover(spec.distanceM - distanceM, prevV / 3.6, v / 3.6, dt);
-      finishT = prevT + tau;
-      trapKmh = dt > 0 ? prevV + (v - prevV) * tau / dt : v;
-      distanceM = spec.distanceM;
-      status = "finished";
-    }
-    while (splits.length < splitAt.length && v >= splitAt[splits.length]) {
-      const s = splitAt[splits.length];
-      const ts = prevV < s ? prevT + (s - prevV) / (v - prevV) * dt : prevT;
-      if (finishT !== null && ts > finishT + 1e-9) break;
-      splits.push({ speedKmh: s, time: ts - startT });
-    }
-    if (status === "finished") break;
-    distanceM += stepM;
-    if (v < maxKmh - DROP_TOLERANCE_KMH) {
-      status = "dropped";
-      break;
-    }
-    if (spec.standing && maxKmh > launchThresholdKmh && v <= launchThresholdKmh) {
-      status = "stopped";
-      break;
-    }
-    if (v > maxKmh) maxKmh = v;
-    prevT = t[i];
-    prevV = v;
-  }
-  let progress = 1;
-  if (status !== "finished") {
-    progress = spec.toKmh !== void 0 ? (maxKmh - spec.fromKmh) / (spec.toKmh - spec.fromKmh) : distanceM / ((_a = spec.distanceM) != null ? _a : 1);
-  }
-  return { status, finishT, trapKmh, distanceM, maxKmh, endIdx, splits, progress };
-}
-function timeToCover(remaining, v0, v1, dt) {
-  if (!(dt > 0)) return 0;
-  const k = (v1 - v0) / dt;
-  if (Math.abs(k) < 1e-9) return v0 > 0 ? Math.min(dt, remaining / v0) : dt;
-  const disc = v0 * v0 + 2 * k * remaining;
-  const tau = (-v0 + Math.sqrt(Math.max(0, disc))) / k;
-  return Math.min(Math.max(tau, 0), dt);
-}
-function launchTime(t, cal, s, j, threshold) {
-  const tc = t[s] + (threshold - cal[s]) / (cal[j] - cal[s]) * (t[j] - t[s]);
-  let sw = 1;
-  let sx = 0;
-  let sy = threshold;
-  let sxx = 0;
-  let sxy = 0;
-  const n = Math.min(t.length, cal.length);
-  for (let i = j; i < n; i++) {
-    const v = cal[i];
-    if (!Number.isFinite(v)) continue;
-    const x = t[i] - tc;
-    if (i > j && (x > LAUNCH_FIT_SEC || v > threshold + LAUNCH_FIT_KMH)) break;
-    sw++;
-    sx += x;
-    sy += v;
-    sxx += x * x;
-    sxy += x * v;
-  }
-  const den = sw * sxx - sx * sx;
-  const slope = den > 0 ? (sw * sxy - sx * sy) / den : NaN;
-  let t0 = slope > 0 ? tc - threshold / slope : tc;
-  t0 = Math.max(t0, tc - MAX_LAUNCH_BACKTRACK_SEC);
-  for (let k = s; k >= 0 && t[k] >= tc - MAX_LAUNCH_BACKTRACK_SEC; k--) {
-    if (cal[k] <= STANDSTILL_KMH) {
-      t0 = Math.max(t0, t[k]);
-      break;
-    }
-  }
-  return Math.min(t0, tc);
-}
-function nextFinite(y, from, n) {
-  for (let i = from; i < n; i++) if (Number.isFinite(y[i])) return i;
-  return -1;
-}
-function runStarts(t, cal, spec, threshold) {
-  const n = Math.min(t.length, cal.length);
-  const starts = [];
-  if (spec.standing) {
-    for (let s = 0; s < n; s++) {
-      if (!(cal[s] <= threshold)) continue;
-      const j = nextFinite(cal, s + 1, n);
-      if (j < 0) break;
-      if (cal[j] <= threshold) continue;
-      const startT = launchTime(t, cal, s, j, threshold);
-      starts.push({ startT, startKmh: 0, firstIdx: upperBound(t, startT) });
-    }
-  } else {
-    for (let c2 = findCrossing(t, cal, spec.fromKmh, 0); c2; c2 = findCrossing(t, cal, spec.fromKmh, c2.index)) {
-      starts.push({ startT: c2.time, startKmh: spec.fromKmh, firstIdx: c2.index });
-    }
-  }
-  return starts;
-}
-var fmt1 = (v) => (Math.round(v * 10) / 10).toString();
-function analyzeDrag(input, mode, opts = {}) {
-  var _a, _b, _c, _d, _e;
-  const spec = DRAG_MODES[mode];
-  const threshold = (_a = opts.launchThresholdKmh) != null ? _a : DEFAULT_LAUNCH_THRESHOLD_KMH;
-  const n = Math.min(input.t.length, input.speedKmh.length);
-  const t = input.t.subarray(0, n);
-  const raw = input.speedKmh.subarray(0, n);
-  const cal = calibrateSpeed(raw, (_b = opts.calibration) != null ? _b : []);
-  const warnings = [];
-  const base = __spreadProps(__spreadValues({
-    mode
-  }, opts.environment ? { environment: opts.environment } : {}), {
-    warnings
-  });
-  const unfinished = (message) => {
-    warnings.push(message);
-    return __spreadProps(__spreadValues({}, base), {
-      finished: false,
-      finalTime: null,
-      distanceM: 0,
-      trapSpeedKmh: null,
-      startT: n > 0 ? t[0] : 0,
-      splits: [],
-      gearChanges: [],
-      curve: { t: [], raw: [], calibrated: [] }
-    });
-  };
-  if (n < 2) return unfinished("Not enough samples");
-  const splitAt = splitSpeeds(spec);
-  let chosen;
-  for (const start2 of runStarts(t, cal, spec, threshold)) {
-    const run2 = measureRun(t, cal, spec, start2, splitAt, threshold);
-    if (!chosen || run2.status === "finished" || run2.progress > chosen.run.progress) chosen = { start: start2, run: run2 };
-    if (run2.status === "finished") break;
-  }
-  if (!chosen) {
-    return unfinished(
-      spec.standing ? "No standing start found (speed never at or below ".concat(fmt1(threshold), " km/h before accelerating)") : "Speed never rose through ".concat(fmt1(spec.fromKmh), " km/h")
-    );
-  }
-  const { start, run } = chosen;
-  if (run.status !== "finished") {
-    if (run.status === "dropped") warnings.push("Speed dropped during the run after reaching ".concat(fmt1(run.maxKmh), " km/h"));
-    else if (run.status === "stopped") warnings.push("The vehicle came to a stop again before finishing");
-    else if (spec.toKmh !== void 0) {
-      warnings.push("Target speed ".concat(fmt1(spec.toKmh), " km/h not reached (max ").concat(fmt1(run.maxKmh), " km/h)"));
-    } else {
-      warnings.push("Finish distance ".concat(fmt1((_c = spec.distanceM) != null ? _c : 0), " m not reached (").concat(fmt1(run.distanceM), " m covered)"));
-    }
-  }
-  const curve = {
-    t: [0],
-    raw: [spec.standing ? 0 : interpolateAt(t, raw, start.startT)],
-    calibrated: [start.startKmh]
-  };
-  for (let i = start.firstIdx; i <= run.endIdx; i++) {
-    if (!Number.isFinite(cal[i])) continue;
-    curve.t.push(t[i] - start.startT);
-    curve.raw.push(raw[i]);
-    curve.calibrated.push(cal[i]);
-  }
-  const endT = (_d = run.finishT) != null ? _d : t[run.endIdx];
-  let gearChanges = [];
-  if (input.gear || input.rpm) {
-    const rpm = input.rpm ? input.rpm.subarray(0, n) : new Float64Array(n).fill(NaN);
-    const gear = gearSeries(rpm, raw, (_e = input.gear) == null ? void 0 : _e.subarray(0, n));
-    gearChanges = detectGearChanges(t, gear, cal).filter((c2) => c2.time >= start.startT && c2.time <= endT).map((c2) => __spreadProps(__spreadValues({}, c2), { time: c2.time - start.startT }));
-  }
-  return __spreadProps(__spreadValues({}, base), {
-    finished: run.status === "finished",
-    finalTime: run.finishT !== null ? run.finishT - start.startT : null,
-    distanceM: run.distanceM,
-    trapSpeedKmh: run.trapKmh,
-    startT: start.startT,
-    splits: run.splits,
-    gearChanges,
-    curve
-  });
-}
-var STOP_KMH = 0.5;
-var PRE_ROLL_SEC2 = 2;
-var RUN_TIMEOUT_SEC = 120;
-var DragDetector = class {
-  constructor(mode, opts = {}) {
-    __publicField(this, "mode");
-    __publicField(this, "spec");
-    __publicField(this, "calibrate");
-    __publicField(this, "threshold");
-    __publicField(this, "status", "waiting-stop");
-    __publicField(this, "t", []);
-    __publicField(this, "speed", []);
-    __publicField(this, "gear", []);
-    __publicField(this, "rpm", []);
-    __publicField(this, "hasGear", false);
-    __publicField(this, "hasRpm", false);
-    __publicField(this, "runStartT", NaN);
-    __publicField(this, "maxKmh", 0);
-    __publicField(this, "distanceM", 0);
-    __publicField(this, "prevT", NaN);
-    __publicField(this, "prevKmh", NaN);
-    var _a, _b;
-    this.mode = mode;
-    this.spec = DRAG_MODES[mode];
-    this.calibrate = speedCalibrator((_a = opts.calibration) != null ? _a : []);
-    this.threshold = (_b = opts.launchThresholdKmh) != null ? _b : DEFAULT_LAUNCH_THRESHOLD_KMH;
-  }
-  get state() {
-    return this.status;
-  }
-  /**
-   * The run so far, for a live display: seconds since the start (at the last sample), metres
-   * covered and the last (calibrated) speed. Null before the start.
-   */
-  get live() {
-    if (this.status !== "running" && this.status !== "finished" && this.status !== "aborted") return null;
-    if (!Number.isFinite(this.runStartT)) return null;
-    return { elapsed: this.prevT - this.runStartT, distanceM: this.distanceM, speedKmh: this.prevKmh, maxKmh: this.maxKmh };
-  }
-  push(t, speedKmh, gear, rpm) {
-    if (this.status === "finished" || this.status === "aborted") return this.status;
-    this.t.push(t);
-    this.speed.push(speedKmh);
-    this.gear.push(gear != null ? gear : NaN);
-    this.rpm.push(rpm != null ? rpm : NaN);
-    if (gear !== void 0 && Number.isFinite(gear)) this.hasGear = true;
-    if (rpm !== void 0 && Number.isFinite(rpm)) this.hasRpm = true;
-    const v = this.calibrate(speedKmh);
-    if (!Number.isFinite(v)) return this.status;
-    const { standing, fromKmh, toKmh, distanceM } = this.spec;
-    switch (this.status) {
-      case "waiting-stop":
-        this.trimPreRoll(t);
-        if (standing ? v <= STOP_KMH : v < fromKmh) this.status = "ready";
-        break;
-      case "ready":
-        this.trimPreRoll(t);
-        if (standing ? v > this.threshold : v >= fromKmh) {
-          this.status = "running";
-          this.runStartT = t;
-          this.maxKmh = v;
-          this.distanceM = 0;
-          this.prevT = t;
-          this.prevKmh = v;
-        }
-        break;
-      case "running":
-        this.distanceM += (this.prevKmh + v) / 2 * (t - this.prevT) / 3.6;
-        this.prevT = t;
-        this.prevKmh = v;
-        if (toKmh !== void 0 && v >= toKmh || distanceM !== void 0 && this.distanceM >= distanceM) {
-          this.status = "finished";
-        } else if (v < this.maxKmh - DROP_TOLERANCE_KMH || t - this.runStartT > RUN_TIMEOUT_SEC) {
-          this.status = "aborted";
-        } else if (standing && v <= this.threshold) {
-          this.status = v <= STOP_KMH ? "ready" : "waiting-stop";
-        }
-        if (v > this.maxKmh) this.maxKmh = v;
-        break;
-    }
-    return this.status;
-  }
-  /** Buffered samples (raw ECU speed) for analyzeDrag. */
-  input() {
-    const out = { t: Float64Array.from(this.t), speedKmh: Float64Array.from(this.speed) };
-    if (this.hasGear) out.gear = Float64Array.from(this.gear);
-    if (this.hasRpm) out.rpm = Float64Array.from(this.rpm);
-    return out;
-  }
-  /** Discards everything and starts waiting again. */
-  reset() {
-    this.status = "waiting-stop";
-    this.t = [];
-    this.speed = [];
-    this.gear = [];
-    this.rpm = [];
-    this.hasGear = false;
-    this.hasRpm = false;
-  }
-  trimPreRoll(now) {
-    let k = 0;
-    while (k < this.t.length && this.t[k] < now - PRE_ROLL_SEC2) k++;
-    if (k === 0) return;
-    for (const buf of [this.t, this.speed, this.gear, this.rpm]) buf.splice(0, k);
-  }
-};
-
 // core/index.ts
 var BOOSTLINE_VERSION = package_default.version;
 var MAX_STREAMED = MAX_LIVE_CHANNELS + 30;
@@ -4726,8 +4293,6 @@ function folderBytes(dir) {
   DEFAULT_DYNO_SETUP,
   DEFAULT_LIVE_CHANNELS,
   DEFAULT_UNITS,
-  DRAG_MODES,
-  DragDetector,
   DynoDetector,
   GROUP_ORDER,
   HEAD_UNIT_CONNECTION,
@@ -4735,7 +4300,6 @@ function folderBytes(dir) {
   Session,
   TasuRefusedError,
   airDensity,
-  analyzeDrag,
   analyzeDyno,
   correctionFactor,
   createHeadUnitSession,

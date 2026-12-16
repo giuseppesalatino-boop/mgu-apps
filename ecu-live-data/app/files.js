@@ -1,12 +1,12 @@
 'use strict';
 /**
  * files.js - the Files page's data: what the app saved under its data folder (CSV captures in
- * Logs, dyno runs in Dyno, drag runs in Drag), to list, look at and delete on the head unit.
+ * Logs, dyno runs in Dyno), to list, look at and delete on the head unit.
  *
  *   const files = require('./files');
- *   files.FOLDERS                          [{ key: 'Logs' | 'Dyno' | 'Drag', label }]
+ *   files.FOLDERS                          [{ key: 'Logs' | 'Dyno', label }]
  *   files.list(dataDir, key)               [{ name, file, bytes, mtime, title, sub, runId }], newest first
- *   files.usage(dataDir)                   { Logs: { count, bytes }, Dyno: ..., Drag: ..., bytes }
+ *   files.usage(dataDir)                   { Logs: { count, bytes }, Dyno: ..., bytes }
  *   files.remove(file)                     deletes one file (true when it went)
  *   files.removeAll(dataDir, key, keep)    deletes a folder's files but `keep` (a path); returns how many
  *   files.csvSummary(file, ids, done)      reads a capture as a stream (they can be tens of MB: the
@@ -20,7 +20,6 @@ const path = require('path');
 const FOLDERS = [
     { key: 'Logs', label: 'Captures (CSV logs)', ext: '.csv' },
     { key: 'Dyno', label: 'Dyno runs', ext: '.json' },
-    { key: 'Drag', label: 'Drag runs', ext: '.json' },
 ];
 /** Series kept for the capture's chart: at most this many points (every k-th sample, k doubling). */
 const SERIES_POINTS = 1200;

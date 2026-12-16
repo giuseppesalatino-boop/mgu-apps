@@ -1,12 +1,12 @@
 # ECU Live Data for iDrive 7
 
-**Live engine data, CSV logs, a road dyno and a drag timer on the BMW iDrive 7 (MGU) head unit itself, for diesel (DDE) and petrol (DME) engines.** No laptop, phone, ENET cable or WiFi adapter: the head unit reads the engine computer over its own diagnostic link and shows live values, power curves and times on the centre display.
+**Live engine data, CSV logs and a road dyno on the BMW iDrive 7 (MGU) head unit itself, for diesel (DDE) and petrol (DME) engines.** No laptop, phone, ENET cable or WiFi adapter: the head unit reads the engine computer over its own diagnostic link and shows live values, power curves and times on the centre display.
 
 ECU Live Data is a fork of [boostline-idrive](https://github.com/clucraft/boostline-idrive) (MIT), adapted and optimised for BMW diesels (DDE) by [giuseppesalatino-boop](https://github.com/giuseppesalatino-boop). It is not affiliated with Boostline, its authors, or BMW.
 
 It is built on [boostline-idrive](https://github.com/clucraft/boostline-idrive), which runs [Boostline](https://github.com/clucraft/Boostline)'s ECU logger on the head unit. It adds the diesel DDE (pages for turbo, DPF, EGR and injection, the DDE's own values as *Advanced PIDs*), torque and power from the car's own bus, a road dyno worked out as Virtual Dyno does, Power on / off, a Files page, and the app staying quiet while the car is switched off.
 
-> **Status (1.0.0):** run on a car: a G31 520d (B47, DDE 8.32 `d83bx7c0`), iDrive 7. The petrol (DME) side is Boostline's and hasn't been tried on a car with this app. Values, dyno and drag figures are estimates from the car's data: check them against a proper tool before trusting them. 1.1.0 adds Virtual Dyno 1.6's additions (results as QR, 3500 kg, kgm, graph up to) and the collection's new look (labels in normal case, the chosen tab and buttons lit from below), not yet tried on the car. 1.2.0 speaks Italian, German, Spanish, Russian, Korean and Chinese (Simplified and Traditional) besides English, the curated channel names included (the DDE/DME's own value names stay as BMW's data has them): it follows the iDrive's language, or Settings > Language (see the collection's README, *Languages*); not yet tried on the car.
+> **Status (1.0.0):** run on a car: a G31 520d (B47, DDE 8.32 `d83bx7c0`), iDrive 7. The petrol (DME) side is Boostline's and hasn't been tried on a car with this app. Values and dyno figures are estimates from the car's data: check them against a proper tool before trusting them. 1.1.0 adds Virtual Dyno 1.6's additions (results as QR, kgm, graph up to) and the collection's new look. 1.2.0 speaks Italian, German, Spanish, Russian, Korean and Chinese (Simplified and Traditional) besides English: it follows the iDrive's language, or Settings > Language (see the collection's README, *Languages*). 1.3.0 is simpler, diesel first: six tiles a page (measured and target together), no Drag (True Time does it) and no Channels page, one Units setting, sliders for the sport display and the dyno; not yet tried on the car.
 
 > **BMW's data isn't included.** The full channel set needs the BMW DME data you import yourself in Boostline's desktop app (see [On a car](#on-a-car)); without it the app reads the standard OBD-II channels. The car package contains BMW's SDK from your own head unit: build it yourself and never publish it.
 
@@ -22,51 +22,41 @@ Boostline is an independent community project. It is not affiliated with or endo
 
 ### Live data
 
-- **Live tiles** on three pages (*Boost & fuel*, *Timing*, *Engine*); on a diesel (DDE) the *Timing* page gives way to *Turbo* and *DPF* (see [Diesel engines](#diesel-engines-dde)):
+- **Live tiles**, six to a page so they read at a glance. On a diesel (DDE): *Power*, *Boost & fuel*, *Turbo & EGR*, *DPF*, *Engine*; on a petrol engine (DME) *Timing* takes the place of *Turbo & EGR* and *DPF* (see [Default pages](#default-pages)):
   - Each tile shows the current value and a 12-second trace.
-  - Actual/target pairs share a tile with a deviation bar: boost, lambda, rail pressure, wastegate, throttle and VANOS.
-  - Values are shown in the units you pick (see [Units](#units)).
-  - **Setup page** (the button in the bar) chooses a page's tiles from everything your car offers: up to 8, in the order you tick them. A target goes into its actual's tile by itself. *Defaults* puts the page's own tiles back. Each page keeps its choice between drives, and the tiles' channels are logged whatever else you chose.
-- **Channels page:** every channel being logged, with its live value. **Choose channels** picks what is logged, from everything your car offers (see [Choosing what to log](#choosing-what-to-log)).
-- **Start capture** writes a Boostline CSV log of every logged channel to the app's data folder. The desktop app's log viewer, dyno and drag tools open it. Optionally, every full-throttle pull is captured automatically.
+  - Actual/target pairs share a tile with a deviation bar: boost, rail pressure, injection quantity, air mass, lambda, turbine actuators, EGR, wastegate, throttle and VANOS.
+  - Values are shown in metric or imperial units (see [Units](#units)).
+  - **Setup page** (the button in the bar) chooses a page's tiles from everything your car offers: up to 6, in the order you tick them. A target goes into its actual's tile by itself. *Defaults* puts the page's own tiles back. Each page keeps its choice between drives, and the tiles' channels are logged whatever else you chose.
+- **Start capture** writes a Boostline CSV log of every logged channel to the app's data folder. The desktop app's log viewer and dyno tools open it. Optionally, every full-throttle pull is captured automatically.
 - **Status page:** VIN, DME software, diagnostic index, which BMW DME data is in use, sample rate, the diagnostic link's request counts, and Boostline's log.
 
 ### Units
 
-Speed, power and torque default to **mph, hp and lb-ft**, and the default drag run is 0–60 mph. You can change each of them in the app's **Settings** (the Settings tab, or the Settings button):
+One setting, **Units** in the app's **Settings** (the Settings tab, or the Settings button), picks every unit at once:
+
+| Units | Speed | Pressure | Temperature | Power | Torque | Air mass |
+|---|---|---|---|---|---|---|
+| **Metric** (default) | km/h | bar | °C | PS | Nm | kg/h |
+| **Imperial** | mph | psi | °F | hp | lb-ft | lb/min |
+
+Mixture is always shown as lambda. The other settings:
 
 | Setting | Choices (default first) |
 |---|---|
-| Speed unit | mph, km/h |
-| Power unit | hp, PS, kW |
-| Torque unit | lb-ft, Nm, kgm |
-| Pressure unit | bar, psi, kPa |
-| Temperature unit | Celsius, Fahrenheit |
-| Mixture as | lambda, AFR (petrol) |
-| Drag: run | 0–100 km/h, 0–200 km/h, 0–200 m, 0–400 m, the roll-ons 40–100 / 70–120 / 80–120 / 60–160 km/h, 100–200 / 200–300 km/h, 0–60 mph, 60–130 mph, 1/8 mile, 1/4 mile (Setup page on the Drag page picks it too) |
-| Sport display: 100% torque / power | 300-760 Nm / 100-300 kW (what 100 % on the sport displays is) |
-| Dyno: graph up to | Auto (6000 rpm on a DDE, 8000 on a DME), 4000–9000 rpm; always wide enough for the run |
+| Language | Automatic (the iDrive's), or English, Italiano, Deutsch, Español, Русский, 한국어, 简体中文, 繁體中文 (added by the build) |
+| Sport display: 100% torque / power | a slider: 300-1000 Nm / 100-800 PS (what 100 % on the sport displays is) |
+| Dyno: weight with driver + fuel | a slider: 1300-2500 kg in 10 kg steps (1950) |
+| Dyno: drivetrain loss | a slider: 0-25 % (15) |
 
-A change applies at once: the live tiles, the dyno curves and peaks, and the drag times and trace are redrawn in the new unit. Saved runs and logs aren't changed; they keep Boostline's native units, as on the desktop. The dyno's weight setting is in kg.
+A change applies at once: the live tiles, and the dyno curves and peaks are redrawn in the new units. Saved runs and logs aren't changed; they keep Boostline's native units, as on the desktop. The dyno's weight setting is in kg.
 
-### Choosing what to log
+### What is logged
 
-![The Channels page: every logged channel with its live value, grouped, during a full-throttle pull](docs/emulator-channels.png)
+ECU Live Data reads the channels of every page's tiles (your *Setup page* choices included) plus the barometric pressure and outside temperature the dyno needs; a capture logs the same set.
 
-Boostline reads the same set of channels for the tiles, the Channels page and a capture. By default that is what the three tile pages show plus the barometric pressure and outside temperature the dyno needs (31 channels in the emulator). To change it:
-
-1. Open the **Channels** page and press **Choose channels**.
-2. Pick a group, then tick or untick its channels. The touchscreen and the iDrive controller both work.
-3. Press **Done**. Boostline switches to the new set at once (during a capture, when the capture stops, so a CSV never changes columns).
-
-![The channel picker: BMW's own DME values with toggles, 43 of at most 70 channels logged](docs/emulator-picker.png)
-
-- **The limit is 70 channels,** Boostline's own maximum. The more you log, the fewer samples per second each one gets. The Channels page and the Status page show the current rate.
-- **Always logged:** engine speed, vehicle speed, accelerator pedal and gear. The dyno and the drag timer need them.
-- **Defaults** at the top of the picker goes back to the pages' set.
-- **The tiles follow the choice:** untick a channel and its tile goes too.
-- **Your choice is kept** between drives, in `boostline-app.json` in the app's data folder.
-- **The picker needs the default display settings,** *Screen layout: Full screen* and *Renderer: GPU*, because the kit draws it over the page.
+- **Always logged:** engine speed, vehicle speed, accelerator pedal and gear. Boostline's Session and the dyno need them.
+- **The limit is 70 channels,** Boostline's own maximum. The more you log, the fewer samples per second each one gets; the Status page shows the current rate.
+- The Channels page and its channel picker were taken out: they cost reading time and were hard to follow live. To log a channel, put it on a page with *Setup page*.
 
 ### Parameters you can log
 
@@ -209,40 +199,16 @@ Which of these exist depends on the DDE (a single-turbo B47 has no HP bypass, an
 
 The dyno works as *Virtual Dyno* (the kit's apps/dyno) does, from the car's own signals rather than the DDE: engine speed, speed and the DSC's longitudinal acceleration, many times a second. Wheel power = mass × acceleration × speed + air drag + rolling resistance; crank power = wheel power / (1 − drivetrain loss); torque = power / engine speed; binned by 100 rpm and smoothed over 5 bins (a straight line through them, so the ends keep the curve's slope); the curves are drawn with a light shape-keeping smoothing, over vertical grid lines at the rpm marks. A pull is hard acceleration (over 0.12 g, above 15 km/h and 1200 rpm) in one gear across at least 1500 rpm. It ends when the acceleration falls sharply (0.1 g within half a second: off the pedal, the limiter, a shift starting), kept up to where the fall starts, so that the car's slightly late acceleration signal doesn't make a last high-power point; or at a gear change (the gear before is the run). A shorter one says so and the dyno stays armed. It needs no DDE, so it also works with *Power off*.
 
-- **Settings:** weight with driver and fuel (1950 kg by default, up to 3500 kg), body shape (sedan, Touring, SUV: the air drag), drivetrain loss, the ECU torque overlay, the graph's rpm axis (*Dyno: graph up to*: on Auto it follows the engine type, as Virtual Dyno 1.5), and Boostline's SAE J1349 / DIN 70020 weather correction (air pressure and outside temperature from the DDE when you arm, while it's read).
+- **Settings:** weight with driver and fuel (1950 kg by default, 1300–2500 kg in 10 kg steps), body shape (sedan, Touring, SUV: the air drag), drivetrain loss, the ECU torque overlay, the graph's rpm axis (*Dyno: graph up to*: on Auto it follows the engine type, as Virtual Dyno 1.5), and Boostline's SAE J1349 / DIN 70020 weather correction (air pressure and outside temperature from the DDE when you arm, while it's read).
 - **Baseline:** *Setup page* on Dyno pins the run shown as the baseline, drawn dashed behind every other run with the difference in the peaks.
-- **Results as QR:** *Setup page* on Dyno or Drag > *Results as QR* shows the saved runs' figures (peaks, rpm, weight and loss; the drag times) as QR codes of plain text: a phone's own camera reads them, no app needed. Taken from Virtual Dyno / Drag Timer 1.6 (the kit's qr.js and qrlog.js).
+- **Results as QR:** *Setup page* on Dyno > *Results as QR* shows the saved runs' figures (peaks, rpm, weight and loss) as QR codes of plain text: a phone's own camera reads them, no app needed. Taken from Virtual Dyno 1.6 (the kit's qr.js and qrlog.js).
 - **Re-analysis:** changing weight, loss, body shape or correction works the run shown out again. Runs saved by older versions (from the DDE's speed) keep their own way.
 
-### Drag
+### Acceleration times
 
-![The Drag page: a 0-60 mph run with the speed trace, the shifts, the time, trap speed and splits](docs/emulator-drag.png)
+The drag timer was taken out: acceleration and braking times are **True Time**'s job (`true-time/` in this collection).
 
-The run types (Settings, or **Setup page** on the Drag page):
-
-- 0–100 and 0–200 km/h, 0–60 mph (the default)
-- 0–200 m and 0–400 m, 1/8 and 1/4 mile
-- in-gear roll-ons 40–100, 70–120, 80–120 and 60–160 km/h
-- 100–200 and 200–300 km/h, 60–130 mph
-
-How a run is timed:
-
-- **Standing starts:** after Arm run, wait for the car to stop, then time from the first movement.
-- **Rolling runs:** start when the car crosses the start speed.
-
-**Fast mode:** on the Drag and Dyno pages ECU Live Data reads only engine speed, vehicle speed, accelerator pedal and gear (the header shows *FAST 4 CH* and the rate), so the samples come several times faster than with the tiles' channels. The other pages get their channels back as soon as you open them. While a capture is running all channels stay on, since a CSV can't change columns: stop it for fast mode.
-
-While a run is armed and running, the right column shows it live: the time since the start, the distance covered in metres and the speed (between samples the time and distance run on at the last speed). After the run the page shows:
-
-- the time and the exit (trap) speed, for every run type
-- the distance in metres
-- the best time for that run type
-- a split every 10 mph (every 10 km/h for the km/h runs)
-- the speed trace with each shift and the gear it went into
-
-**Splits:** a speed run (0-100, 60-160 ...) shows every 10 km/h split, in two columns when one doesn't hold them.
-
-**Speedometer correction:** *True speed vs. the car's* corrects the car's speed by a fixed percentage. Measure the percentage once against GPS.
+**Fast mode:** on the Dyno page ECU Live Data reads only engine speed, vehicle speed, accelerator pedal and gear (the header shows *FAST 4 CH* and the rate), so the samples come several times faster than with the tiles' channels. The other pages get their channels back as soon as you open them. While a capture is running all channels stay on, since a CSV can't change columns: stop it for fast mode.
 
 ### Power
 
@@ -256,7 +222,7 @@ The *Power* page shows by default engine speed, the pedal, boost, torque and pow
 | Power (car bus) | Torque (car bus) × engine speed / 9549 |
 | Engine torque | the DDE's diagnostic value (*Motormoment aktuell*) |
 | Power (DDE torque) | Engine torque × engine speed / 9549 |
-| Torque / Power (sport display) | the sport displays' % of the car's maximum, in Nm / kW with *Sport display: 100% torque / power* from Settings (400 Nm / 140 kW: a 520d's rating) |
+| Torque / Power (sport display) | the sport displays' % of the car's maximum, in Nm / kW with *Sport display: 100% torque / power* from Settings (400 Nm / 190 PS: a 520d's rating) |
 
 The *Engine* page's oil temperature comes from the car's bus too (*Oil temp (car bus)*, the value the car shows, as in M Vitals). The DDE's own *Oil temp* is its filtered oil temperature (STAT_SWSABMW_FILDOILT): the older STAT_MOTOROEL_TEMPERATUR stays at 0 on a B47.
 
@@ -272,17 +238,19 @@ A diesel (DDE) shows, until *Setup page* changes a page:
 
 | Page | Tiles |
 |---|---|
-| Boost & fuel | engine speed, pedal, boost (vs target), rail pressure, lambda, injection quantity, intake air temp, EGT before catalyst |
-| Power | engine speed, pedal, boost, torque and power (sport display), intake air temp |
-| Turbo | engine speed, boost (vs target), HP turbine bypass, LP turbine actuator, exhaust pressure before turbine, EGT before catalyst, intake air temp, EGR valve (HP) |
-| DPF | soot measured and calculated, differential pressure, distance since regen, EGT before DPF, regen request, regen active, AdBlue range |
-| Engine | engine speed, vehicle speed, gear, coolant, oil temp, gearbox oil temp, battery voltage |
+| Page | Tiles (an actual and its target share one) |
+|---|---|
+| Power | engine speed, pedal, boost (vs target), torque and power (sport display), intake air temp |
+| Boost & fuel | engine speed, boost, rail pressure, injection quantity, air mass, lambda (each vs target) |
+| Turbo & EGR | boost, VNT (single turbo) or LP turbine actuator (two-stage), HP turbine bypass (each vs target), exhaust pressure before turbine, EGR valve HP and LP (vs target) |
+| DPF | soot measured and calculated, differential pressure, EGT before DPF, distance since regen, regen active |
+| Engine | coolant, oil temp, oil pressure, gearbox oil temp, fuel temp, battery voltage |
 
-A petrol engine (DME) keeps Boostline's own pages (Boost & fuel, Timing, Engine) and the Power page. The app says DDE or DME after the engine's ECU (Status: *BMW DDE data … (diesel)*). 0.8.0 resets the tiles chosen earlier once, for these defaults.
+A petrol engine (DME) gets Power, Boost & fuel (engine speed, boost, lambda, rail pressure, wastegate, intake air), Timing (cylinders 1-6) and Engine (coolant, oil, throttle, intake VANOS, air mass, battery): these pages are still to be reviewed. A tile the car doesn't offer is left out. The app says DDE or DME after the engine's ECU (Status: *BMW DDE data … (diesel)*). 1.3.0 resets the tiles chosen earlier once, for these defaults.
 
 ### Power on
 
-ECU Live Data opens switched off: it asks the DDE nothing until **Power on** (the bar's first button) is pressed, and it switches off by itself a few seconds after you leave the app (its screen and its settings both hidden). *Start capture* and *Arm run* on Drag switch it on when pressed while off. The dyno and the car-bus values need no DDE.
+ECU Live Data opens switched off: it asks the DDE nothing until **Power on** (the bar's first button) is pressed, and it switches off by itself a few seconds after you leave the app (its screen and its settings both hidden). *Start capture* switches it on when pressed while off. The dyno and the car-bus values need no DDE.
 
 ### A DDE that stays silent
 
@@ -290,7 +258,7 @@ A B47's DDE answers nothing when three dynamic DIDs are read in one request (the
 
 ### Advanced PIDs
 
-*Setup page* and *Choose channels* list the named channels first; the DDE's own values (about 3,900 on a B47) are under **Advanced PIDs**, in alphabetical parts. The lists are worked out once when the sheet opens: sorting thousands of values at every frame made the head unit slow.
+*Setup page* lists the named channels first; the DDE's own values (about 3,900 on a B47) are under **Advanced PIDs**, in alphabetical parts. The lists are worked out once when the sheet opens: sorting thousands of values at every frame made the head unit slow.
 
 ### Switched off
 
@@ -300,18 +268,18 @@ ECU Live Data asks the DDE nothing while the car is switched off. After the igni
 
 ![The Files page: a capture's engine speed and speed over time, with the maximum of its main channels](docs/emulator-files.png)
 
-The *Files* page shows what ECU Live Data saved on the head unit: the captures (CSV logs), the dyno runs and the drag runs, with how many files and how much room each takes, and how full the captures' quota is. **Browse files** (or the bottom bar's buttons) opens the browser:
+The *Files* page shows what ECU Live Data saved on the head unit: the captures (CSV logs), and the dyno runs, with how many files and how much room each takes, and how full the captures' quota is. **Browse files** (or the bottom bar's buttons) opens the browser:
 
 - a folder lists its files, newest first
 - a capture: **View** shows it on the Files page, engine speed and speed over time and the maximum of its main channels (duration, samples, channels); **Close** goes back
-- a dyno or drag run: **Show** opens it on the Dyno or Drag page, as just measured
+- a dyno run: **Show** opens it on the Dyno page, as just measured
 - **Delete** deletes the file, **Delete all** the whole folder; both need a second press within 4 seconds. The capture being written can't be deleted (Delete all leaves it)
 
 There's no export from the head unit yet: copy the files over SSH as before.
 
 ### Runs and safety
 
-- **Saved runs:** finished dyno pulls and drag runs are saved in the desktop app's format (`Dyno/<id>.json`, `Drag/<id>.json`). Copy those folders into Boostline's desktop data folder to see the runs there.
+- **Saved runs:** finished dyno pulls are saved in the desktop app's format (`Dyno/<id>.json`). Copy that folder into Boostline's desktop data folder to see the runs there.
 - **Closed courses only:** the first Arm run shows a one-time notice that has to be confirmed with a second press.
 
 Like the desktop, the figures are estimates from the car's own data, not a calibrated dynamometer or timing gear.
@@ -326,7 +294,7 @@ It uses **Boostline's own engine code**, not a copy. The [Boostline repository](
 - the OBD-II fallback
 - BMW DME data
 - the CSV format
-- the dyno's and drag timer's detectors and analysis
+- the dyno's detector and analysis
 
 ## Read-only
 
@@ -345,7 +313,7 @@ Nothing codes, flashes or clears. The tests check that no other service ever rea
 
 ```
  app/main.js            the screens (the idrive7-apps kit: GPU renderer, tabs, settings)
- app/runs.js            dyno and drag runs: arming, Boostline's detectors, saved runs
+ app/runs.js            dyno runs: arming, the detector, saved runs
      │
  app/boostline-core.js  Boostline's Session, EnetAdapter, UDS client, channels, CSV recorder
      │                  (bundled from vendor/boostline for the head unit's Node 8 by tools/bundle.js)
@@ -380,16 +348,14 @@ npm run emu
 
 Then open http://localhost:8077.
 
-**Diesel:** `npm run emu:diesel -- <path to your bmw-dme-data.json>` instead makes the emulated engine computer answer as a G-series DDE (d83bx7c0, B47 / B57), from the BMW DME data you imported in Boostline's desktop app (BMW's data: it isn't in this repository; `BOOSTLINE_DME_DATA` or a `bmw-dme-data.json` in this folder work too): the diesel pages (Turbo, DPF), the DDE's channel names and its thousands of values under *Advanced PIDs*, as on the car. Press **Power on** first. The values are made up from the simulator (only the named channels move; the others read 0).
+**Diesel:** `npm run emu:diesel -- <path to your bmw-dme-data.json>` instead makes the emulated engine computer answer as a G-series DDE (d83bx7c0, B47 / B57), from the BMW DME data you imported in Boostline's desktop app (BMW's data: it isn't in this repository; `BOOSTLINE_DME_DATA` or a `bmw-dme-data.json` in this folder work too): the diesel pages (Turbo & EGR, DPF), the DDE's channel names and its thousands of values under *Advanced PIDs*, as on the car. Press **Power on** first. The values are made up from the simulator (only the named channels move; the others read 0).
 
 - **Controls:** the mouse is the touchscreen. The mouse wheel and `[` `]` turn the iDrive knob, `Enter` presses it, and the arrow keys push it.
 - **Side panel:** settings, the app's buttons and its log.
-- **Trying Dyno and Drag:** the simulated car repeats one drive cycle of about a minute: a stop, a launch to 190 km/h, a slow-down, cruising in 4th, then a 4th-gear pull to the limiter.
-  - Arm *Drag* at any time: it times the next launch.
+- **Trying Dyno:** the simulated car repeats one drive cycle of about a minute: a stop, a launch to 190 km/h, a slow-down, cruising in 4th, then a 4th-gear pull to the limiter.
   - Arm *Dyno* after the launch, while the car slows down or cruises, and it captures the 4th-gear pull. Armed at a stop, it takes the 1st-gear launch as the pull, as the desktop app would.
 - **Live reload:** saving a file in `app/`, `core/` or `vendor/boostline` rebuilds and restarts the app in about a second.
 - **OBD-II only:** `npm run emu -- --obd-only` starts without the emulator's DME data, to see the standard OBD-II channels on their own.
-- **The channel picker:** the emulator's DME offers 72 channels, its knock signals and a few of BMW's own values among them, so *Choose channels* has a DME's worth to pick from. Your choice is kept in `vendor/idrive7-apps/preview/emu/boostline/boostline-app.json`; delete that file to start over.
 
 `npm run setup` (also run by `emu`) does the following:
 
@@ -415,15 +381,13 @@ Both run the app's diagnostic path end to end: Boostline's Session → `tasu-lin
 - block reads over `2C 01`
 - the read-only check
 - CSV capture
-- the channel picker: groups, ticking, the four always-logged channels, the 70-channel limit, Defaults
 - picked channels reaching the CSV, and Boostline's 70-channel limit
 - OBD-II only
 - no answer from the DME
 - the transport refusing requests
-- the dyno and drag timer on Boostline's simulated drive cycle, run faster than real time:
+- the dyno on Boostline's simulated drive cycle, run faster than real time:
   - the 4th-gear pull and its peaks
   - re-analysis with another weight
-  - 0–100 km/h and 1/8-mile times, splits and shifts
   - the speedometer correction
   - runs saved in the desktop format
 
@@ -494,7 +458,7 @@ Boostline isn't affiliated with the rooting tool or its authors, and can't help 
 
    Without it, the app reads the standard OBD-II channels.
 5. **Logs** go to `/var/opt/public/oap/oap_<uid>/data/Logs/`. Copy them off with `scp` and open them in Boostline's desktop app. The app stops starting new captures once that folder holds about 96 MB. Its disk quota is 128 MB (`maxDiskUsage` in [`app/app.json`](app/app.json)).
-6. **Dyno and drag runs** go to `Dyno/` and `Drag/` in the same data folder. Copy them into the desktop app's data folder (by default `Documents/Boostline`) to see them in its run lists.
+6. **Dyno runs** go to `Dyno/` in the same data folder. Copy them into the desktop app's data folder (by default `Documents/Boostline`) to see them in its run lists.
 7. **Before the first dyno run,** set your car's weight with driver and fuel, its body shape and the drivetrain loss in the app's settings.
 
 ## What still needs a car
@@ -503,7 +467,7 @@ Tried on a G31 520d (B47 DDE 8.32, iDrive 7): the head unit passes the block rea
 
 - **Petrol (DME):** this app's DME side is Boostline's and hasn't been tried on a car.
 - **Other diesels:** a B57 or another DDE 8.x answers the same requests, but untried.
-- **Dyno and drag precision:** estimates from the car's acceleration and speed signals: compare with a proper dyno before trusting them.
+- **Dyno precision:** estimates from the car's acceleration and speed signals: compare with a proper dyno before trusting them.
 
 ## Known gaps
 
@@ -513,8 +477,8 @@ Tried on a G31 520d (B47 DDE 8.32, iDrive 7): the head unit passes the block rea
 ## Repository layout
 
 ```
-app/                  the head-unit app: app.json, main.js (screens), runs.js (dyno and drag),
-                      picker.js (the channel picker), qr.js and qrlog.js (Results as QR, from the kit), tasu-link.js, boostline-core.js (generated by
+app/                  the head-unit app: app.json, main.js (screens), runs.js (dyno), locales/ (from tools/i18n/strings.tsv),
+                      picker.js (the Setup page and Files sheets), qr.js and qrlog.js (Results as QR, from the kit), tasu-link.js, boostline-core.js (generated by
                       tools/bundle.js and committed: the Store builds on the car without npm)
 core/                 the bundle's entry and the head-unit glue: index.ts, hsfzOverTasu.ts,
                       headUnitRuntime.ts, polyfills.ts (Node 8)

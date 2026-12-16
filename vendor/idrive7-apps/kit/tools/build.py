@@ -171,6 +171,10 @@ def setting_options(s):
         values, labels = [o[0] for o in s['options']], [o[1] for o in s['options']]
     else:
         steps = s.get('steps') or []
+        if not steps and s.get('step'):
+            # a "slider" setting: min..max by step
+            n = round((s['max'] - s['min']) / s['step'])
+            steps = [round(s['min'] + i * s['step'], 6) for i in range(n + 1)]
         unit = (' ' + s['unit']) if s.get('unit') else ''
         named = s.get('labels') or {}
         # "unitBy" + "units" (kit/runtime/sheet.js numberText): the HMI's rows are fixed here, so they name

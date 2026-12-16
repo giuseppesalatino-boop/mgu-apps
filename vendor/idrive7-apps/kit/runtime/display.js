@@ -518,7 +518,18 @@ class Display {
                 return;
             }
             // a finger moved on a sheet: its list follows (no tap then)
-            if (phase === 1) { this.ownDown = key; this.downAt = { x, y }; this.lastY = y; this.dragging = false; } else if (phase === 2) {
+            if (phase === 1) {
+                this.ownDown = key; this.downAt = { x, y }; this.lastY = y; this.dragging = false;
+                // a sheet's slider (settings with "slider": true): the value follows the finger sideways
+                this.sliding = !!(this.sheet && this.sheet.slide && !bar && !tab && this.sheet.slide(x, y, false));
+                if (this.sliding) this._paintSheet();
+            } else if (phase === 2 && this.sliding) {
+                if (this.sheet && this.sheet.slide) { this.sheet.slide(x, y, true); this._paintSheet(); }
+            } else if (phase === 3 && this.sliding) {
+                this.sliding = false; this.ownDown = null;
+                if (this.sheet && this.sheet.release) this.sheet.release();
+                this._paintSheet();
+            } else if (phase === 2) {
                 if (!this.sheet && this.pageScroll && this.onScroll && !bar && !tab && this.downAt) {
                     if (!this.dragging && Math.abs(y - this.downAt.y) > 14) this.dragging = true;
                     if (this.dragging) this._scrollBy(this.lastY - y);

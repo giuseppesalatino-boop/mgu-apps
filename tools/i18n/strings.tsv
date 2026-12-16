@@ -716,3 +716,9 @@ AdBlue tank	Serbatoio AdBlue	AdBlue-Tank	Depósito de AdBlue	Бак AdBlue
 Auto (most seen so far)	Auto (massimo visto finora)	Auto (höchster bisher gesehener Wert)	Auto (máximo visto hasta ahora)	Авто (максимум за всё время)				
 Tank	Serbatoio	Tank	Depósito	Бак				
 (most seen so far)	(massimo visto finora)	(höchster bisher gesehener Wert)	(máximo visto hasta ahora)	(максимум за всё время)				
+Metric (km/h, bar, °C, PS, Nm)	Metriche (km/h, bar, °C, CV, Nm)	Metrisch (km/h, bar, °C, PS, Nm)	Métricas (km/h, bar, °C, CV, Nm)	Метрические (км/ч, бар, °C, л.с., Нм)	미터법 (km/h, bar, °C, PS, Nm)	公制 (km/h, bar, °C, PS, Nm)	公制 (km/h, bar, °C, PS, Nm)	
+Imperial (mph, psi, °F, hp, lb-ft)	Imperiali (mph, psi, °F, hp, lb-ft)	Imperial (mph, psi, °F, hp, lb-ft)	Imperiales (mph, psi, °F, hp, lb-ft)	Имперские (mph, psi, °F, hp, lb-ft)	야드파운드법 (mph, psi, °F, hp, lb-ft)	英制 (mph, psi, °F, hp, lb-ft)	英制 (mph, psi, °F, hp, lb-ft)	
+PS	CV	PS	CV	л.с.	PS	PS	PS	
+Full-throttle pulls belong on a closed course or a track,	Le tirate a pieno gas vanno fatte su circuito chiuso o in pista,	Vollgaszüge gehören auf eine abgesperrte Strecke oder Rennstrecke,	Los tirones a fondo son para circuitos cerrados o pistas,	Разгоны в пол - только на закрытой трассе или треке,	풀 스로틀 가속은 폐쇄 코스나 서킷에서만 하세요.	全油门加速只能在封闭场地或赛道进行，	全油門加速只能在封閉場地或賽道進行，	
+Show a saved dyno run on its page.	Mostra una prova banco salvata nella sua pagina.	Einen gespeicherten Prüfstandslauf auf seiner Seite zeigen.	Muestra una pasada de banco guardada en su página.	Показать сохранённый замер на стенде на его странице.	저장된 다이노 주행을 해당 페이지에 표시합니다.	在对应页面显示已保存的测功测试。	在對應頁面顯示已儲存的測功測試。	
+Turbo & EGR	Turbo e EGR	Turbo & AGR	Turbo y EGR	Турбо и EGR	터보 & EGR	涡轮与 EGR	渦輪與 EGR	

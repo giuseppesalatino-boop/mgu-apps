@@ -152,6 +152,12 @@ class Settings {
         this.values = {};
         this.listeners = [];
         for (const s of this.schema) this.values[s.key] = s.default;
+        // a "slider" number setting gives min, max and step: its values are the steps between them
+        for (const s of this.schema) {
+            if (s.type !== 'number' || (s.steps && s.steps.length) || !isFinite(s.min) || !isFinite(s.max) || !(s.step > 0)) continue;
+            s.steps = [];
+            for (let i = 0, n = Math.round((s.max - s.min) / s.step); i <= n; i++) s.steps.push(Math.round((s.min + i * s.step) * 1e6) / 1e6);
+        }
         if (this.memoryOnly) return;
         try { Object.assign(this.values, JSON.parse(fs.readFileSync(this.file, 'utf8'))); } catch (e) {}
         // "aliases": { old value: new value } - a value saved before the setting's values were renamed

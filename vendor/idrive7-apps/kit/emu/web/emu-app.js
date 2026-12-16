@@ -322,6 +322,7 @@ function buildSettings() {
     const id = 'set-' + s.key;
     let c;
     if (s.type === 'bool') c = el('input', { type: 'checkbox', id });
+    else if (s.type === 'number' && s.slider && isFinite(s.min)) c = el('input', { type: 'range', id, min: s.min, max: s.max, step: s.step });
     else if (s.type === 'choice' || (s.type === 'number' && s.steps)) {
       const opts = s.type === 'choice' ? s.options : s.steps.map((v) => [v, v + (s.unit ? ' ' + s.unit : '')]);
       c = el('select', { id }, ...opts.map((o, i) => el('option', { value: String(i), textContent: o[1] })));

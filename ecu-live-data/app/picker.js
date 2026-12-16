@@ -5,16 +5,10 @@
  *   defaultIds(entries, offered)   the pages' channels on this car: an entry is an id, or a list of
  *                                  alternatives of which the first the car offers counts (the DME's
  *                                  value, else the standard OBD-II one)
- *   loggedIds(wanted, offered)     what Session actually streams: the dyno's and drag timer's channels
- *                                  first, then the wanted ones the car offers, at most MAX of them
- *   channelSheet(opts)             the picker: a sheet (kit/sheet.js) the kit draws over the page,
- *                                  driven by touch and the iDrive controller. The car's channel
- *                                  groups, then a group's channels to tick; Defaults puts the pages'
- *                                  set back. What changed is handed over when the sheet closes.
  *   tileSheet(opts)                Setup page: the same groups, to choose the tiles of one page
  *                                  (at most opts.max, in the order ticked); Defaults puts the page's
  *                                  own tiles back
- *   choiceSheet(opts)              one value from a list (the drag timer's run)
+ *   choiceSheet(opts)              one value from a list (the dyno's baseline)
  *   fileSheet(opts)                the Files page's browser: folders, their files, a file's View /
  *                                  Delete, a folder's Delete all (deleting takes a second press)
  *   channelGroups(all, order)      the groups both list: the DME's long list of its own values cut
@@ -24,7 +18,7 @@
  */
 const { list, pill, TOP } = require('./kit/sheet');
 
-/** Session streams these whatever is chosen (the dyno and the drag timer need them). */
+/** Session streams these whatever is chosen (Session and the dyno need them). */
 const REQUIRED = ['engine.rpm', 'vehicle.speed', 'throttle.pedal', 'vehicle.gear'];
 const W = 1600;
 /** Group names that need saying what they are. */
@@ -103,146 +97,6 @@ function defaultIds(entries, offered) {
         if (out.indexOf(id) < 0) out.push(id);
     });
     return out;
-}
-
-/** As Session's resolveIds: the required ones, then the wanted, those offered, the first max. */
-function loggedIds(wanted, offered, max) {
-    const out = [];
-    REQUIRED.concat(wanted).forEach((id) => { if (has(offered, id) && out.indexOf(id) < 0) out.push(id); });
-    return out.slice(0, max);
-}
-
-/**
- * opts: {
- *   channels()      the car's channels: Map id -> ChannelDef (registry order)
- *   groups          group order (Boostline's GROUP_ORDER)
- *   wanted          the ids streamed now (a custom list keeps ids this car doesn't offer)
- *   isDefault       wanted is the pages' set (not the user's own)
- *   defaults()      the pages' set on this car
- *   max             the most Session streams
- *   unit(def)       the unit shown beside a channel (display units)
- *   done({ ids, isDefault })   on close, when the choice changed
- * }
- */
-function channelSheet(opts) {
-    const chosen = new Set(opts.wanted);
-    let isDefault = !!opts.isDefault, changed = false;
-    let note = '', noteUntil = 0;
-    const say = (s) => { note = s; noteUntil = Date.now() + 4000; };
-    const all = () => opts.channels();
-    const logged = () => loggedIds(Array.from(chosen), all(), Infinity);
-
-    const menu = () => menuOf(all(), opts.groups);
-    const isOn = (id) => REQUIRED.indexOf(id) >= 0 || chosen.has(id);
-
-    function toggle(def) {
-        if (REQUIRED.indexOf(def.id) >= 0) { say('Always logged: the dyno and the drag timer need it'); return; }
-        if (chosen.has(def.id)) chosen.delete(def.id);
-        else if (logged().length >= opts.max) { say('At most ' + opts.max + ' channels: untick one first'); return; }
-        else chosen.add(def.id);
-        isDefault = false;
-        changed = true;
-    }
-    function reset() {
-        chosen.clear();
-        opts.defaults().forEach((id) => chosen.add(id));
-        isDefault = true;
-        changed = true;
-        say('Back to the channels the pages show');
-    }
-
-    const sh = {
-        title: 'Channels',
-        focus: 0, open: null, sub: 0,       // open: the group whose channels are listed
-        parent: null, parentSub: 0,         // open came from Advanced PIDs (its parts list)
-        controller: false,                  // the controller was used: show where it is
-        rows() {
-            if (this.open && this.open.parts) {
-                return this.open.parts.map((g) => ({ label: g.label, kind: 'more', value: countOn(g.defs, isOn) + ' of ' + g.defs.length }));
-            }
-            if (this.open) {
-                return this.open.defs.map((d) => ({
-                    label: d.name, kind: 'toggle', on: isOn(d.id),
-                    value: REQUIRED.indexOf(d.id) >= 0 ? 'always' : opts.unit(d) || null,
-                }));
-            }
-            const head = { label: 'Defaults: the channels the pages show', value: opts.defaults().filter((id) => all().has(id)).length + ' channels' };
-            const m = menu();
-            const rows = [head].concat(m.main.map((g) => ({ label: g.label, kind: 'more', value: countOn(g.defs, isOn) + ' of ' + g.defs.length })));
-            if (m.adv.length) rows.push({ label: 'Advanced PIDs (' + m.advCount + ' ' + ECU.name() + ' values)', kind: 'more', value: m.adv.reduce((n, g) => n + countOn(g.defs, isOn), 0) + ' chosen' });
-            return rows;
-        },
-        draw(r, t) {
-            r.clear(t.bg);
-            const rows = this.rows(), n = logged().length;
-            const msg = Date.now() < noteUntil ? note : '';
-            if (this.open) {
-                r.text(this.open.label, 44, TOP + 40, 32, t.text, { font: 'bold' });
-                const tw = r.textWidth(this.open.label, 32, { font: 'bold' });
-                r.text(msg || n + ' of at most ' + opts.max + ' logged', 44 + tw + 24, TOP + 38, 22, msg ? t.warn : t.dim);
-            } else {
-                r.text(msg || 'Logging ' + n + ' of at most ' + opts.max + ' channels. Fewer channels, more samples per second.', 44, TOP + 38, 24, msg ? t.warn : t.dim);
-            }
-            const targets = [];
-            // Back (a group) / Done: top right; the controller reaches it turning up from the first row
-            const bw = 150, bx = W - 40 - bw, by = TOP + 8;
-            pill(r, t, bx, by, bw, 46, this.open ? 'Back' : 'Done', this.controller && (this.open ? this.sub : this.focus) === -1);
-            targets.push({ x: bx - 10, y: by - 6, w: bw + 20, h: 58, act: () => this.back() });
-            const rects = list(r, t, this.key(), rows, this.open ? this.sub : this.focus, TOP + 74, this.controller);
-            rects.forEach((q) => targets.push(Object.assign(q, { act: () => { if (this.open) this.sub = q.i; else this.focus = q.i; return this.choose(); } })));
-            return targets;
-        },
-        key() { return this.open ? 'ch_' + this.open.key : 'ch_groups'; },
-        /** (tests) the list open: 'groups', 'adv' or a group's key */
-        level() { return this.open ? this.open.key : 'groups'; },
-        top() { return (this.open ? this.sub : this.focus) === -1; },
-        scroll(dy) {
-            const st = list.scroll[this.key()];
-            if (st) { st.y += dy; st.drag = true; }
-        },
-        release() { const st = list.scroll[this.key()]; if (st) st.drag = false; },
-        move(d) {
-            this.controller = true;
-            const n = this.rows().length;
-            if (this.open) this.sub = Math.max(-1, Math.min(n - 1, this.sub + d));
-            else this.focus = Math.max(-1, Math.min(n - 1, this.focus + d));
-        },
-        press() {
-            this.controller = true;
-            if ((this.open ? this.sub : this.focus) === -1) {
-                const res = this.back();
-                if (this.open === null) this.focus = Math.max(0, this.focus);
-                return res;
-            }
-            return this.choose();
-        },
-        choose() {
-            if (this.open && this.open.parts) {
-                const g = this.open.parts[this.sub];
-                if (g) { this.parent = this.open; this.parentSub = this.sub; this.open = g; this.sub = 0; }
-                return null;
-            }
-            if (this.open) {
-                const d = this.open.defs[this.sub];
-                if (d) toggle(d);
-                return null;
-            }
-            if (this.focus === 0) { reset(); return null; }
-            const m = menu(), g = m.main[this.focus - 1];
-            if (g) { this.open = g; this.sub = 0; }
-            else if (this.focus - 1 === m.main.length && m.adv.length) { this.open = advGroup(m); this.sub = 0; }
-            return null;
-        },
-        back() {
-            if (this.open && this.parent) { this.open = this.parent; this.sub = this.parentSub; this.parent = null; return null; }
-            if (this.open) { this.open = null; return null; }
-            return 'close';
-        },
-        onClose() { if (changed) opts.done({ ids: Array.from(chosen), isDefault }); },
-        /** (tests) what is chosen now */
-        chosen() { return Array.from(chosen); },
-    };
-    return sh;
 }
 
 /**
@@ -543,4 +397,4 @@ function fileSheet(opts) {
     return sh;
 }
 
-module.exports = { ECU, REQUIRED, defaultIds, loggedIds, channelSheet, tileSheet, choiceSheet, fileSheet, channelGroups };
+module.exports = { ECU, REQUIRED, defaultIds, tileSheet, choiceSheet, fileSheet, channelGroups };

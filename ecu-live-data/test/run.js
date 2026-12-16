@@ -162,82 +162,6 @@ test('captures to a Boostline CSV in the app\'s Logs folder', async () => {
     assert(core.folderBytes(path.join(dir, 'Logs')) > 0);
 });
 
-test('the channel picker: groups, ticks, the four the dyno needs, the limit, Defaults', async () => {
-    const picker = require(path.join(stage, 'picker.js'));
-    const { Recorder } = require(path.join(stage, 'kit', 'record.js'));
-    const theme = require(path.join(stage, 'kit', 'themes.js')).theme('m_tricolour');
-    const h = await headUnit(fakeDme(quiet));
-    await h.session.connect(core.HEAD_UNIT_CONNECTION);
-    const channels = new Map(h.got.channels.map((c) => [c.id, c]));
-    await h.session.disconnect();
-    // the pages' alternatives: the DME's value when there is one, else OBD-II's
-    const entries = [['ign.avg', 'obd.timing_advance'], ['load.maf', 'obd.maf'], 'engine.rpm'];
-    assert.deepStrictEqual(picker.defaultIds(entries, channels), ['ign.avg', 'load.maf', 'engine.rpm']);
-    assert.deepStrictEqual(picker.defaultIds(entries, new Set(['obd.timing_advance', 'obd.maf', 'engine.rpm'])), ['obd.timing_advance', 'obd.maf', 'engine.rpm']);
-    // required first, then the wanted the car offers
-    assert.deepStrictEqual(picker.loggedIds(['boost.actual', 'nope'], channels, 70).slice(0, 5), ['engine.rpm', 'vehicle.speed', 'throttle.pedal', 'vehicle.gear', 'boost.actual']);
-
-    let done = null;
-    const sheetFor = (wanted, max) => picker.channelSheet({
-        channels: () => channels, groups: core.GROUP_ORDER, wanted, isDefault: true, max,
-        defaults: () => ['boost.actual', 'boost.target'], unit: (d) => d.unit, done: (c) => { done = c; },
-    });
-    const sh = sheetFor(['boost.actual'], 70);
-    const r = new Recorder(1600, 520);
-    assert(sh.draw(r, theme).length > 3, 'targets');
-    const rows = sh.rows();
-    assert(/Defaults/.test(rows[0].label));
-    const knock = rows.findIndex((x) => x.label === 'Knock');
-    assert(knock > 0 && rows[knock].value === '0 of 6', 'Knock group: ' + JSON.stringify(rows[knock]));
-    // the DME's own values are under Advanced PIDs: opening it lists them (in parts when many), Back returns
-    const adv = rows.findIndex((x) => /^Advanced PIDs \(\d+ (DDE|DME|DDE\/DME) values\)$/.test(x.label));
-    assert(adv === rows.length - 1, 'Advanced PIDs last: ' + rows.map((x) => x.label).join(', '));
-    assert(!rows.some((x) => /BMW data|Other DDE/.test(x.label)), 'no DDE values at the top');
-    sh.focus = adv; sh.press();
-    assert.strictEqual(sh.level(), 'adv');
-    assert(sh.rows().length >= 1 && sh.rows().every((x) => x.kind === 'more'));
-    sh.sub = 0; sh.press();
-    assert(sh.open.defs && sh.open.group === 'DME', 'a part of the DDE values');
-    sh.back();
-    assert.strictEqual(sh.level(), 'adv', 'back to the parts');
-    sh.back();
-    assert.strictEqual(sh.level(), 'groups');
-    // open Knock, tick cylinder 1
-    sh.focus = knock; sh.press();
-    assert(sh.open && sh.open.group === 'Knock');
-    r.reset(); sh.draw(r, theme);
-    sh.sub = 0; sh.press();
-    assert(sh.rows()[0].on, 'knock cyl 1 ticked');
-    assert(sh.chosen().indexOf('knock.signal.cyl1') >= 0);
-    sh.press(); sh.press();
-    assert(sh.chosen().indexOf('knock.signal.cyl1') >= 0, 'ticked twice more: on');
-    // engine speed can't be unticked
-    sh.back();
-    sh.focus = sh.rows().findIndex((x) => x.label === 'Engine'); sh.press();
-    sh.sub = sh.open.defs.findIndex((d) => d.id === 'engine.rpm'); sh.press();
-    assert(sh.rows()[sh.sub].on && sh.rows()[sh.sub].value === 'always');
-    sh.back();
-    assert.strictEqual(sh.back(), 'close');
-    sh.onClose();
-    assert(done && !done.isDefault && done.ids.indexOf('knock.signal.cyl1') >= 0 && done.ids.indexOf('boost.actual') >= 0);
-    // at the limit nothing more goes on; Defaults puts the pages' set back
-    done = null;
-    const full = sheetFor(['boost.actual'], 5);
-    full.focus = full.rows().findIndex((x) => x.label === 'Boost'); full.press();
-    full.sub = full.open.defs.findIndex((d) => d.id === 'boost.target'); full.press();
-    assert(full.chosen().indexOf('boost.target') < 0, 'over the limit');
-    full.back();
-    full.focus = 0; full.press();
-    assert.deepStrictEqual(full.chosen(), ['boost.actual', 'boost.target']);
-    full.onClose();
-    assert(done && done.isDefault);
-    // nothing changed: nothing handed over
-    done = null;
-    const same = sheetFor(['boost.actual'], 70);
-    same.onClose();
-    assert.strictEqual(done, null);
-});
-
 test('Setup page: a page\'s tiles - take off, add, the limit, a target goes with its actual, Defaults', async () => {
     const picker = require(path.join(stage, 'picker.js'));
     const { Recorder } = require(path.join(stage, 'kit', 'record.js'));
@@ -307,20 +231,6 @@ test('Setup page: a page\'s tiles - take off, add, the limit, a target goes with
     assert(sh2.rows().length >= 3);
 });
 
-test('Setup page on Drag: the run to time, from the settings\' list', () => {
-    const picker = require(path.join(stage, 'picker.js'));
-    const spec = JSON.parse(fs.readFileSync(path.join(ROOT, 'app', 'app.json'), 'utf8')).settings.find((s) => s.key === 'dragMode');
-    // every run in the settings is one the timer knows
-    spec.options.forEach((o) => assert(core.DRAG_MODES[o[0]], 'unknown run ' + o[0]));
-    ['200m', '400m', '40-100', '60-160', '70-120', '80-120', '0-200'].forEach((m) => assert(spec.options.some((o) => o[0] === m), m));
-    let picked = null;
-    const sh = picker.choiceSheet({ title: 'Setup page', options: spec.options, current: '0-100', done: (m) => { picked = m; } });
-    assert(sh.rows()[sh.focus].on, 'the current run is where the sheet opens');
-    sh.focus = spec.options.findIndex((o) => o[0] === '400m');
-    assert.strictEqual(sh.press(), 'close');
-    assert.strictEqual(picked, '400m');
-});
-
 test('Files: a capture summed up, a run shown again, delete one (twice), delete all but the one being written', async () => {
     const picker = require(path.join(stage, 'picker.js'));
     const files = require(path.join(stage, 'files.js'));
@@ -357,7 +267,6 @@ test('Files: a capture summed up, a run shown again, delete one (twice), delete 
     const use = files.usage(dir);
     assert.strictEqual(use.Logs.count, 3);
     assert.strictEqual(use.Dyno.count, 2);
-    assert.strictEqual(use.Drag.count, 0);
     const dyno = new DynoRuns(core, path.join(dir, 'Dyno'));
     // the browser
     let viewed = null;
@@ -371,7 +280,7 @@ test('Files: a capture summed up, a run shown again, delete one (twice), delete 
         removeAll: (key) => files.removeAll(dir, key, live),
         size: files.size,
     });
-    assert.strictEqual(sh.rows().length, 3, 'Logs, Dyno, Drag');
+    assert.strictEqual(sh.rows().length, 2, 'Logs, Dyno');
     // Dyno: open the newest run, show it
     sh.focus = 1; sh.press();
     assert.strictEqual(sh.rows().length, 3, 'Delete all + two runs');
@@ -489,14 +398,20 @@ test('Dyno settings: Virtual Dyno\'s (weight 1950 kg, body shape, losses, graph,
     const settings = JSON.parse(fs.readFileSync(path.join(ROOT, 'app', 'app.json'), 'utf8')).settings;
     const get = (k) => settings.find((s) => s.key === k);
     assert.strictEqual(get('dynoMass').default, 1950);
-    assert(get('dynoMass').steps.indexOf(1950) >= 0);
+    // sliders: the default sits on a step of their range
+    ['dynoMass', 'dynoLoss', 'sportMaxTorque', 'sportMaxPowerPs'].forEach((k) => {
+        const s = get(k);
+        assert(s.slider && s.min <= s.default && s.default <= s.max && Number.isInteger((s.default - s.min) / s.step), k);
+    });
+    assert.deepStrictEqual([get('dynoMass').min, get('dynoMass').max, get('dynoMass').step], [1300, 2500, 10]);
+    assert.deepStrictEqual([get('dynoLoss').min, get('dynoLoss').max], [0, 25]);
     assert.deepStrictEqual(get('dynoBody').options.map((o) => o[0]), ['coupe', 'wagon', 'suv']);
     assert.strictEqual(get('dynoBody').default, 'wagon');
     assert(get('dynoLoss') && get('dynoEcuTorque') && get('dynoCorrection'));
-    // as Virtual Dyno 1.6: weight up to 3,500 kg, the graph's rpm axis on Auto (engine type) or chosen, torque in kgm too
-    assert.strictEqual(Math.max.apply(null, get('dynoMass').steps), 3500);
+    // as Virtual Dyno 1.6: the graph's rpm axis on Auto (engine type) or chosen; one Units setting (1.3.0)
     assert.strictEqual(get('dynoMaxRpm').default, '0');
-    assert(get('torque').options.some((o) => o[0] === 'kgm'));
+    assert.deepStrictEqual(get('units').options.map((o) => o[0]), ['metric', 'imperial']);
+    assert(!get('torque') && !get('pressure') && !get('dragMode'));
     assert(!get('dynoStartRpm') && !get('dynoEndRpm') && !get('dynoCdA'), 'the old pull range is gone');
 });
 
@@ -694,71 +609,30 @@ test('DPF regeneration active: asked for and the exhaust before the DPF at burni
     assert(isNaN(regenActive(NaN, 600)));
 });
 
-test('the drag timer times the drive cycle\'s launch: 0-100 km/h and the 1/8 mile', () => {
-    const { DragRuns } = require(path.join(stage, 'runs.js'));
-    const dir = path.join(dataDir(false), 'Drag');
-    ['0-100', '201m'].forEach((mode) => {
-        const drag = new DragRuns(core, dir);
-        drag.arm(mode, { calibration: [], environment: { altitudeM: 0, ambientTempC: 20, humidityPct: 50 } });
-        let run = null;
-        driveCycle(30, 120, (t, s) => { run = drag.push(t, s['vehicle.speed'], s['vehicle.gear'], s['engine.rpm']); return !!run; });
-        assert(run, mode + ': no run');
-        assert(run.result.finished, mode + ': ' + run.result.warnings.join('; '));
-        const time = run.result.finalTime;
-        if (mode === '0-100') {
-            assert(time > 3 && time < 7, '0-100 in ' + time);
-            assert(run.result.splits.length >= 8, 'splits');
-            assert(run.result.gearChanges.some((g) => g.from === 1 && g.to === 2), 'no 1-2 shift');
-        } else assert(time > 6 && time < 14, '1/8 mile in ' + time);
-        assert(fs.existsSync(path.join(dir, run.id + '.json')), 'not saved');
+test('the pages: at most six tiles each (a target shares its actual\'s tile), diesel first', () => {
+    const src = fs.readFileSync(path.join(ROOT, 'app', 'main.js'), 'utf8');
+    const PAGES = new Function(src.match(/const PAGES = \[[\s\S]*?\n\];/)[0] + '\nreturn PAGES;')();
+    const PAIRS = new Function(src.match(/const PAIRS = \{[\s\S]*?\n\};/)[0] + '\nreturn PAIRS;')();
+    const targets = new Set(Object.keys(PAIRS).map((k) => PAIRS[k].target));
+    const first = (e) => (Array.isArray(e) ? e[0] : e);
+    PAGES.filter((p) => !p.kind).forEach((p) => {
+        const tiles = p.ids.filter((e) => !targets.has(first(e)) && !(Array.isArray(e) && e.some((x) => targets.has(x))));
+        assert(tiles.length <= 6, p.name + ' (' + (p.engine || 'both') + '): ' + tiles.length + ' tiles');
     });
-    const drag = new DragRuns(core, dir);
-    assert.strictEqual(drag.runs.length, 2);
-    assert(drag.best('0-100') > 3);
+    assert.deepStrictEqual(PAGES.filter((p) => p.engine !== 'petrol').map((p) => p.name),
+        ['Power', 'Boost & fuel', 'Turbo & EGR', 'DPF', 'Engine', 'Dyno', 'Files', 'Status']);
 });
 
-test('the drag timer: 0-400 m and a 70-120 km/h roll-on, with the run shown live', () => {
-    const { DragRuns } = require(path.join(stage, 'runs.js'));
-    const dir = path.join(dataDir(false), 'Drag');
-    ['400m', '70-120'].forEach((mode) => {
-        const drag = new DragRuns(core, dir);
-        drag.arm(mode, { calibration: [] });
-        let run = null, lastLive = null, liveSeen = 0;
-        driveCycle(30, 180, (t, s) => {
-            run = drag.push(t, s['vehicle.speed'], s['vehicle.gear'], s['engine.rpm']);
-            const l = drag.live;
-            if (l) {
-                liveSeen++;
-                if (lastLive) assert(l.distanceM >= lastLive.distanceM - 1e-6 && l.elapsed >= lastLive.elapsed - 1e-6, 'live numbers go forward');
-                lastLive = l;
-            }
-            return !!run;
-        });
-        assert(run && run.result.finished, mode + ': ' + (run ? run.result.warnings.join('; ') : 'no run'));
-        assert(liveSeen > 10, mode + ': live ' + liveSeen);
-        assert.strictEqual(drag.live, null, 'not live after the run');
-        if (mode === '400m') {
-            assert(Math.abs(run.result.distanceM - 400) < 1e-6);
-            assert(run.result.trapSpeedKmh > 120 && run.result.trapSpeedKmh < 260, 'exit ' + run.result.trapSpeedKmh);
-            assert(lastLive.distanceM > 350 && lastLive.distanceM <= 410, 'live distance ' + lastLive.distanceM);
-        } else {
-            assert.strictEqual(run.result.trapSpeedKmh, 120);
-            assert(run.result.finalTime > 1 && run.result.finalTime < 15, '70-120 in ' + run.result.finalTime);
-        }
+test('the languages (app/locales, from tools/i18n/strings.tsv): the pages and the Units choice in all seven', () => {
+    const spec = JSON.parse(fs.readFileSync(path.join(ROOT, 'app', 'app.json'), 'utf8'));
+    assert.strictEqual(spec.i18n, true);
+    const units = spec.settings.find((s) => s.key === 'units').options.map((o) => o[1]);
+    ['it', 'de', 'es', 'ru', 'ko', 'zh-CN', 'zh-TW'].forEach((l) => {
+        const d = JSON.parse(fs.readFileSync(path.join(ROOT, 'app', 'locales', l + '.json'), 'utf8'));
+        units.concat(['Boost & fuel', 'Turbo & EGR']).forEach((k) => assert(d[k], l + ': no "' + k + '"'));
     });
-});
-
-test('a drag run with a speedometer correction times on the corrected speed', () => {
-    const { DragRuns } = require(path.join(stage, 'runs.js'));
-    const times = [0, 5].map((pct) => {
-        const drag = new DragRuns(core, path.join(dataDir(false), 'Drag'));
-        drag.arm('0-100', { calibration: pct ? [{ ecu: 100, gps: 100 * (1 + pct / 100) }] : [] });
-        let run = null;
-        driveCycle(30, 120, (t, s) => { run = drag.push(t, s['vehicle.speed']); return !!run; });
-        return run.result.finalTime;
-    });
-    // 5 % faster than the car says: 100 km/h true comes before the car shows 100
-    assert(times[1] < times[0], times.join(' vs '));
+    const it = JSON.parse(fs.readFileSync(path.join(ROOT, 'app', 'locales', 'it.json'), 'utf8'));
+    assert.strictEqual(it.PS, 'CV');
 });
 
 test('the app\'s own code compiles on this Node', () => {
