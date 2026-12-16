@@ -2,7 +2,7 @@
   "id": "dpf_id7",
   "title": "DPF Monitoring",
   "description": "Diesel particulate filter in the iDrive 7 look: soot and ash load, regenerations (live, interrupted, history), differential pressure and exhaust temperatures, AdBlue, EGR, rail, boost and injectors from the diesel engine unit (DDE); an optional regeneration request (experimental, off by default)",
-  "version": "1.6.0",
+  "version": "1.6.1",
   "i18n": true,
   "vendor": "custom",
   "loggingId": "OAB2",
@@ -116,8 +116,8 @@
       "adRange":     [{"did": "4692", "bytes": 2, "factor": 0.15259022, "min": 0, "max": 10000}],
       "adQual":      [{"did": "469C", "bytes": 1, "factor": 0.2, "min": 0, "max": 50.9, "dde": ["d83"]}],
       "adMass":      [{"did": "4693", "bytes": 2, "factor": 0.5, "min": 0, "max": 30000}],
-      "adLevel":     [{"ecu": 11, "did": "E439", "bytes": 2, "factor": 0.00097656, "min": 0, "max": 40},
-                      {"ecu": 11, "did": "D4D1", "bytes": 2, "factor": 0.00097656, "min": 0, "max": 40}],
+      "adLevel":     [{"ecu": 11, "did": "E439", "bytes": 2, "factor": 0.00097656, "min": 0, "max": 40, "scr": ["scr04"]},
+                      {"ecu": 11, "did": "D4D1", "bytes": 2, "factor": 0.00097656, "min": 0, "max": 40, "scr": ["scr03"]}],
       "noxIn":       [{"did": "450A", "bytes": 2, "factor": 0.03204395, "offset": -100, "min": -50, "max": 2000}],
       "noxOut":      [{"did": "4508", "bytes": 2, "factor": 0.03204395, "offset": -100, "min": -50, "max": 2000}],
       "scrT":        [{"did": "532E", "bytes": 2, "factor": 0.03128099, "offset": -50, "min": -45, "max": 900}],
@@ -149,6 +149,11 @@
         "d83": ["0F1FE8", "0F1FF0", "0F1FF4", "0F1FF8", "0F2670", "0F2674", "0F2678", "0F267C"],
         "d7x": ["0F1F70", "0F1F80", "0F1F90", "0F1FA0"],
         "d94": ["0F2C80"]
+      },
+      "scrFamilies": {
+        "comment": "The AdBlue unit's SGBD index (22 F1 50 at 0x0B) -> its layout: the identifiers marked 'scr' are read only on that unit (adLevel: E439 on SCR04, D4D1 on SCR03). Another index: the level isn't read, the engine unit's estimate shows. As in Hubert Rybak's Diesel app (hr_diesel dde.js).",
+        "scr04": ["0F2940"],
+        "scr03": ["0F22B0"]
       }
     }
   }

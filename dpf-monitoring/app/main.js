@@ -180,12 +180,38 @@ mgu.run({
             family = Object.keys(FAM).find((f) => Array.isArray(FAM[f]) && FAM[f].indexOf(ddeIndex) >= 0) || 'unknown';
             log.info('engine unit: SGBD index ' + ddeIndex + ' -> ' + family + (verified() ? '' : ' (read as DDE 8.3, unverified)'));
         }
-        /** A value's candidates for this engine unit (those marked "dde" only for their family). */
-        const cands = (k) => (cfg[k] || []).filter((c) => !c.dde || c.dde.indexOf(layout()) >= 0);
+        /* The AdBlue unit (0x0B) tells which SGBD it has by its own index (22 F1 50, in config.dpf.scrFamilies): its tank
+         * level is E439 on SCR04 and D4D1 on SCR03, another identifier on each. So the level is read only once the unit is
+         * known, from its own identifier: a unit whose index isn't there has no level read (the engine unit's estimate
+         * shows instead). Method of Hubert Rybak's Diesel app (github.com/Hubert-Rybak/bmw-apps, hr_diesel). */
+        const SCR_ECU = 11, SCR_RETRY_MS = 300000;
+        const SCR_FAM = cfg.scrFamilies || {};
+        let scrIndex = null, scrFamily, scrAt = 0;     // scrFamily: undefined = not asked yet, null = no unit / not known
+        /** The values read from the AdBlue unit (their candidates are marked "scr"). */
+        const onScr = (k) => Array.isArray(cfg[k]) && cfg[k].some((c) => !!(c && c.scr));
+        async function identifyScr() {
+            scrAt = mono();
+            let u = null;
+            try { u = await link.physical(SCR_ECU, 0x22, [0xF1, 0x50], 1500, (x) => x[0] === 0x62 && x[1] === 0xF1 && x[2] === 0x50); } catch (e) { u = null; }
+            const index = u && u.length >= 6 ? [u[3], u[4], u[5]].map((b) => (b < 16 ? '0' : '') + b.toString(16).toUpperCase()).join('') : null;
+            const fam = index ? Object.keys(SCR_FAM).find((f) => Array.isArray(SCR_FAM[f]) && SCR_FAM[f].indexOf(index) >= 0) || null : null;
+            const first = scrFamily === undefined || index !== scrIndex;
+            scrIndex = index; scrFamily = fam;
+            if (fam) {
+                // a level hidden by the earlier reads (both identifiers tried blind, both refused) is asked again
+                Object.keys(cfg).filter(onScr).forEach((k) => { if (naKeys()[k]) markNa(k, false); delete surveyed[k]; delete rd.pick[k]; fail[k] = 0; });
+            }
+            if (first) log.info(index ? 'AdBlue unit: SGBD index ' + index + (fam ? ' -> ' + fam.toUpperCase() : ' (no known layout, its tank level not read)') : 'AdBlue unit: no answer at 0x0B');
+        }
+        const scrDue = () => scrFamily === undefined || (!scrIndex && mono() - scrAt > SCR_RETRY_MS);
+
+        /** A value's candidates for this engine unit (those marked "dde" only for their family, "scr" only for the AdBlue unit's). */
+        const cands = (k) => (cfg[k] || []).filter((c) => (!c.dde || c.dde.indexOf(layout()) >= 0) && (!c.scr || (!!scrFamily && c.scr.indexOf(scrFamily) >= 0)));
 
         /* Values this engine unit doesn't have: every candidate refused with NRC 31 / 11 / 12, NA_TIMES times in a row.
          * Kept in dpf.json for this engine unit (its SGBD index and the setting "Engine unit"), so they are hidden and
-         * not read from the start; a value that answers again comes back. */
+         * not read every round; they are asked again at the start and every NA_RECHECK_MS (keysNow), and one that
+         * answers comes back. The AdBlue unit's values are never hidden here: whether it has them is its identification's. */
         const naId = () => (forced() || 'auto') + ':' + (ddeIndex || '');
         const naCount = {};
         // the survey: with the app on screen, every value not known yet is asked for, a few each round, until it either
@@ -199,6 +225,7 @@ mgu.run({
         };
         function markNa(k, on) {
             if (!ddeIndex && !forced()) return;                // (not before the engine unit is known)
+            if (on && onScr(k)) return;                        // the AdBlue unit's values: not the engine unit's to hide (its identification decides)
             if (!store.na || store.na.id !== naId()) store.na = { id: naId(), keys: {} };
             if (!!store.na.keys[k] === on) return;
             if (on) store.na.keys[k] = true; else delete store.na.keys[k];
@@ -218,7 +245,8 @@ mgu.run({
 
         async function readKey(k) {
             const list = cands(k);
-            if (!list.length || !canRead()) return;
+            if (!list.length) { surveyed[k] = true; return; }      // (an AdBlue unit value before the unit is known, or without a known one)
+            if (!canRead()) return;
             // a value the engine unit refused three times in a row is only asked again once a minute
             if ((fail[k] || 0) >= 3 && mono() - (tryAt[k] || 0) < 60000) return;
             tryAt[k] = mono();
@@ -259,10 +287,18 @@ mgu.run({
                 const f = PAGE_FAST[viewPage], sl = PAGE_SLOW[viewPage];
                 out = f === null ? ALL : out.concat(f || [], slow ? sl || [] : []);
             }
-            const na = hideOn() ? naKeys() : {};
+            const na = Object.assign({}, hideOn() ? naKeys() : {});
+            // the values hidden as not there are asked again at the start and every NA_RECHECK_MS: one refused only for a
+            // while (the unit busy or waking) comes back as soon as it answers
+            if (hideOn() && (family || forced()) && Object.keys(na).length && (!naCheckAt || mono() - naCheckAt > NA_RECHECK_MS)) {
+                naCheckAt = mono();
+                Object.keys(na).forEach((k) => { if (cfg[k] && out.indexOf(k) < 0) out.push(k); delete na[k]; });
+            }
             if (foreground && hideOn() && (family || forced())) out = out.concat(ALL.filter((k) => cfg[k] && !surveyed[k] && !na[k] && out.indexOf(k) < 0).slice(0, SURVEY_N));
             return out.filter((k, i) => out.indexOf(k) === i && cfg[k] && !na[k]);
         }
+        const NA_RECHECK_MS = 600000;
+        let naCheckAt = 0;
         let round = 0, pollTimer = null, wantHistory = true, wantSlow = false;
         let polling = false, offline = 0, paused = !enabled();
         function schedule(ms) {
@@ -284,6 +320,8 @@ mgu.run({
                         await readKey('regenReq');
                     } else if (!family && mono() - identAt > (identAt ? 30000 : 0)) {
                         await identify();
+                    } else if (scrDue()) {
+                        await identifyScr();
                     } else {
                         round++;
                         const keys = keysNow(round % 5 === 1 || wantSlow);
@@ -544,6 +582,7 @@ mgu.run({
             if (snap.demo) return '';
             if (!link.ready) return link.error ? 'No diagnostic link' : 'Connecting...';
             if (!link.available) return 'Diagnostic link down';
+            if (onScr(k) && !scrFamily) return scrFamily === undefined ? 'Reading...' : scrIndex ? 'AdBlue unit not known' : 'No AdBlue unit';
             const r = cands(k).map((c) => rd.raws[rd.key(c)]).filter(Boolean);
             if (!r.length) return 'Reading...';
             if (r.every((x) => /NRC (31|11|12)/.test(x.why))) return 'Not available on this vehicle';
@@ -802,7 +841,8 @@ mgu.run({
         function drawDetails(cv, P, d) {
             const s = link.stats;
             const fam = d.demo ? 'demo' : family ? family + (verified() ? '' : ' (read as DDE 8.3, unverified)') : 'identifying...';
-            cv.text('Engine unit 0x12' + (ddeIndex ? '  index ' + ddeIndex : '') + '  -  ' + fam, 56, 66, 20, P.dim);
+            const scr = d.demo || scrFamily === undefined ? '' : '   AdBlue unit 0x0B' + (scrIndex ? '  index ' + scrIndex + (scrFamily ? ' (' + scrFamily.toUpperCase() + ')' : ' (not known)') : '  -  no answer');
+            cv.text('Engine unit 0x12' + (ddeIndex ? '  index ' + ddeIndex : '') + '  -  ' + fam + scr, 56, 66, 20, P.dim);
             cv.text((link.ready ? link.available ? 'Link up' : 'Link down' : link.error || 'Connecting') + '   Requests ' + s.sent + '   Replies ' + s.replies + '   No answer ' + s.missed,
                 1544, 66, 20, P.dim, { align: 'right' });
             const LIST = ALL.filter((k) => !hidden(k)), PER = 28, pages = Math.max(1, Math.ceil(LIST.length / PER));

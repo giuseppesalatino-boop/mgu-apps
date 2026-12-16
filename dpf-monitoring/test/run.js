@@ -67,6 +67,15 @@ test('scalings: load %, exhaust, EGR, injectors, AdBlue', () => {
     assert.strictEqual(cfg.adLevel[0].ecu, 11);
     assert.strictEqual(value(cfg.adQual[0], [0xFF]), null);              // FF = no value
 });
+test('the AdBlue unit: its level from its own identifier only (SCR04 E439, SCR03 D4D1)', () => {
+    const scrOf = (k, fam) => cfg[k].filter((c) => !c.scr || (!!fam && c.scr.indexOf(fam) >= 0));
+    assert.strictEqual(cfg.scrFamilies.scr04[0], '0F2940');
+    assert.strictEqual(cfg.scrFamilies.scr03[0], '0F22B0');
+    assert.deepStrictEqual(scrOf('adLevel', 'scr04').map((c) => c.did), ['E439']);
+    assert.deepStrictEqual(scrOf('adLevel', 'scr03').map((c) => c.did), ['D4D1']);
+    assert.strictEqual(scrOf('adLevel', null).length, 0);              // unit not known: no blind read
+    assert.ok(cfg.adLevel.every((c) => c.ecu === 11 && Array.isArray(c.scr)));
+});
 
 console.log('regeneration request');
 test('DDE 8.3: 5F B4 + 95 bytes, QFL 4E 20 at 43-44', () => {
