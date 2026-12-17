@@ -1,0 +1,43 @@
+{
+  "id": "xdrive_live_data",
+  "title": "xDrive Live Data",
+  "description": "The xDrive torque split between the front and rear axle, live, on a see-through 5 Series Touring",
+  "version": "0.1.0",
+  "i18n": true,
+  "vendor": "giuseppesalatino-boop",
+  "loggingId": "OAB9",
+  "iconGlyph": "XD",
+  "signals": {
+    "de.bmw.infotainment.vehicle.Vehicle2": {
+      "statusCarSpeed2": "rs"
+    },
+    "de.bmw.infrastructure.VehicleInformation": {
+      "_optional": "the gear: without it the axle torques are not worked out",
+      "statusGearboxDrive": "s",
+      "DataPowerTrain2": "s"
+    },
+    "de.bmw.infotainment.drivingexcitement.FES": {
+      "_optional": "engine torque (without it the axle torques are not worked out) and the DSC mode",
+      "statusActualValueTorque2": "rs",
+      "statusDSCSwitchHMI": "rs"
+    }
+  },
+  "screens": [
+    {
+      "name": "MAIN",
+      "kind": "canvas",
+      "title": "xDrive Live Data",
+      "buttons": [
+        ["BTN_SETTINGS", "Settings"]
+      ]
+    }
+  ],
+  "settings": [
+    {"key": "units", "label": "Units", "type": "choice", "default": "metric",
+     "options": [["metric", "Metric (km/h, Nm)"], ["imperial", "Imperial (mph, lb-ft)"]]},
+    {"key": "theme", "label": "Colour theme", "type": "choice", "default": "m_tricolour",
+     "options": [["m_red", "Racing Red"], ["m_tricolour", "Tricolour"], ["ice", "Ice White"], ["amber", "Night Amber"]]},
+    {"key": "demo", "label": "Demo data", "type": "choice", "default": "auto",
+     "options": [["auto", "Auto"], ["on", "Always"], ["off", "Never"]]}
+  ]
+}

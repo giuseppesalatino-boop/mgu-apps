@@ -1,0 +1,83 @@
+diff --git a/kit/emu/web/emu-app.js b/kit/emu/web/emu-app.js
+index c7bec04..05a7a23 100644
+--- a/kit/emu/web/emu-app.js
++++ b/kit/emu/web/emu-app.js
+@@ -351,9 +351,11 @@ function syncSettings() {
+ const SIG = [
+   ['rpm', 'Engine', 0, 9000, 50, 'rpm'], ['speed', 'Speed', 0, 320, 1, 'km/h'], ['coolant', 'Coolant', -20, 130, 1, '°C'], ['oil', 'Oil', -20, 150, 1, '°C'],
+   ['torque', 'Torque', 0, 900, 5, 'Nm'], ['gLong', 'g long', -1.5, 1.5, 0.01, 'g'], ['gLat', 'g lat', -1.5, 1.5, 0.01, 'g'],
++  ['xdFront', 'xDrive front', 0, 50, 1, '%'],
+ ];
+ const GEARS = ['P', 'R', 'N', 'D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7', 'D8'];
+-const sig = { mode: 'demo', v: { rpm: 900, speed: 0, coolant: 90, oil: 95, gear: 'P', gLong: 0, gLat: 0, torque: 40 } };
++const DSC_MODES = ['ON', 'TRACTION', 'OFF'];
++const sig = { mode: 'demo', v: { rpm: 900, speed: 0, coolant: 90, oil: 95, gear: 'P', gLong: 0, gLat: 0, torque: 40, xdFront: 0, dsc: 'ON' } };
+ function buildSignals() {
+   const box = $('#sliders');
+   SIG.forEach(([k, label, min, max, step, unit]) => {
+@@ -368,6 +370,10 @@ function buildSignals() {
+   g.value = sig.v.gear;
+   g.onchange = () => { sig.v.gear = g.value; manual(); };
+   box.append(el('div', { className: 'slider' }, el('label', { htmlFor: 'sig-gear', textContent: 'Gear' }), g, el('span')));
++  const dsc = el('select', { id: 'sig-dsc' }, ...DSC_MODES.map((x) => el('option', { value: x, textContent: x })));
++  dsc.value = sig.v.dsc;
++  dsc.onchange = () => { sig.v.dsc = dsc.value; manual(); };
++  box.append(el('div', { className: 'slider' }, el('label', { htmlFor: 'sig-dsc', textContent: 'DSC' }), dsc, el('span')));
+   document.querySelectorAll('input[name=sigmode]').forEach((r) => { r.onchange = () => { sig.mode = r.value; send({ t: 'sig', mode: sig.mode, v: sig.v }); syncSignals(); }; });
+ }
+ let sigT = 0, sigTimer = null;
+@@ -378,7 +384,7 @@ function manual() {
+   if (!sigTimer) sigTimer = setTimeout(go, Math.max(0, sigT + 33 - performance.now()));
+ }
+ function syncSignals() {
+-  if (S.sig) { Object.assign(sig.v, S.sig.v); sig.mode = S.sig.mode; S.sig = null; SIG.forEach(([k]) => { const r = $('#sig-' + k); r.value = sig.v[k]; r._show(); }); $('#sig-gear').value = sig.v.gear; }
++  if (S.sig) { Object.assign(sig.v, S.sig.v); sig.mode = S.sig.mode; S.sig = null; SIG.forEach(([k]) => { const r = $('#sig-' + k); r.value = sig.v[k]; r._show(); }); $('#sig-gear').value = sig.v.gear; $('#sig-dsc').value = sig.v.dsc; }
+   document.querySelectorAll('input[name=sigmode]').forEach((r) => { r.checked = r.value === sig.mode; });
+   $('#sliders').classList.toggle('off', sig.mode !== 'manual');
+ }
+diff --git a/kit/tools/emu.js b/kit/tools/emu.js
+index 81cdb31..8b5645a 100644
+--- a/kit/tools/emu.js
++++ b/kit/tools/emu.js
+@@ -521,8 +521,8 @@ setInterval(() => {
+ }, 1000).unref();
+ 
+ /* ---------------- the page's messages ---------------- */
+-const Sig = { mode: 'demo', v: { rpm: 900, speed: 0, coolant: 90, oil: 95, gear: 'P', gLong: 0, gLat: 0, torque: 40 } };
+-const SIG_KEYS = ['rpm', 'speed', 'coolant', 'oil', 'gLong', 'gLat', 'torque'];
++const Sig = { mode: 'demo', v: { rpm: 900, speed: 0, coolant: 90, oil: 95, gear: 'P', gLong: 0, gLat: 0, torque: 40, xdFront: 0, dsc: 'ON' } };
++const SIG_KEYS = ['rpm', 'speed', 'coolant', 'oil', 'gLong', 'gLat', 'torque', 'xdFront'];
+ function onPage(ws, m) {
+     switch (m.t) {
+     case 'tick': {
+@@ -553,6 +553,7 @@ function onPage(ws, m) {
+         if (m.v && typeof m.v === 'object') {
+             SIG_KEYS.forEach((k) => { if (isFinite(Number(m.v[k]))) Sig.v[k] = Number(m.v[k]); });
+             if (/^(P|R|N|D[1-9])$/.test(m.v.gear)) Sig.v.gear = m.v.gear;
++            if (/^(ON|TRACTION|OFF)$/.test(m.v.dsc)) Sig.v.dsc = m.v.dsc;
+         }
+         toChild({ t: 'sig', mode: Sig.mode, v: Sig.v });
+         pages.forEach((w) => { if (w !== ws) w.send({ t: 'sigmode', mode: Sig.mode, v: Sig.v }); });
+diff --git a/kit/tools/hu-stub.js b/kit/tools/hu-stub.js
+index 9e615f7..ac7b084 100644
+--- a/kit/tools/hu-stub.js
++++ b/kit/tools/hu-stub.js
+@@ -436,12 +436,18 @@ function runLive(stage, dataDir) {
+         hu.feed('de.bmw.infotainment.vehicle.CDS', 'statusEngineTemperature', { temperatureEngineDrive: raw('temp', v.coolant), temperatureEngineOilDrive: raw('temp', v.oil) });
+         hu.feed('de.bmw.infrastructure.VehicleInformation', 'statusGearboxDrive', { statusActualGearDrive: gear, statusActualStageDrive: /^D/.test(v.gear) ? 'D' : v.gear });
+         hu.feed('de.bmw.infotainment.drivingexcitement.FES', 'statusActualValueTorque2', { actualValueTorqueCrankshaft: raw('torque', v.torque) });
++        // DSC mode as the DSC button's display reports it (FES DisplayStatusDSC2, enum by name)
++        const DSC = { ON: 'DSC_EIN', TRACTION: 'TRAKTIONSMODUS_EIN', OFF: 'DSC_AUS' };
++        if (DSC[v.dsc]) hu.feed('de.bmw.infotainment.drivingexcitement.FES', 'statusDSCSwitchHMI', { displayStatusDSC2: DSC[v.dsc], counterControlDisplayStatusDSC: 'INIT__S__TAFEL_NICHT_ANZEIGEN' });
+     }, 50);
+ 
+     process.on('message', (m) => {
+         if (m.t === 'set') settings.set(m.k, m.v);
+         else if (m.t === 'sig') {
+             manual = m.mode === 'manual' ? m.v : null;
++            // values with no car signal behind them (xdFront: the xDrive split), for an app to read in the
++            // emulator only: global.EMU_SIGNALS is never set on the car
++            global.EMU_SIGNALS = manual;
+             const want = m.mode === 'manual' ? 'auto' : 'on';
+             if (settings.get('demo') !== want) settings.set('demo', want);
+         } else if (m.t === 'ccu') {

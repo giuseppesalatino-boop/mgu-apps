@@ -729,3 +729,20 @@ Injector correction 3	Correzione iniettore 3	Injektorkorrektur 3	Corrección iny
 Injector correction 4	Correzione iniettore 4	Injektorkorrektur 4	Corrección inyector 4	Коррекция форсунки 4	인젝터 보정 4	喷油器修正 4	噴油器修正 4	
 Injector correction 5	Correzione iniettore 5	Injektorkorrektur 5	Corrección inyector 5	Коррекция форсунки 5	인젝터 보정 5	喷油器修正 5	噴油器修正 5	
 Injector correction 6	Correzione iniettore 6	Injektorkorrektur 6	Corrección inyector 6	Коррекция форсунки 6	인젝터 보정 6	喷油器修正 6	噴油器修正 6	
+xDrive Live Data	xDrive Live Data	xDrive Live Data	xDrive Live Data	xDrive Live Data	xDrive Live Data	xDrive Live Data	xDrive Live Data	kit
+TORQUE SPLIT	RIPARTO COPPIA	KRAFTVERTEILUNG	REPARTO DE PAR	МОМЕНТ ПО ОСЯМ	토크 배분	扭矩分配	扭力分配	
+FRONT	ANTERIORE	VORNE	DELANTERO	ПЕРЕД	전륜	前轴	前軸	
+REAR	POSTERIORE	HINTEN	TRASERO	ЗАД	후륜	后轴	後軸	
+Front axle	Asse anteriore	Vorderachse	Eje delantero	Передняя ось	전차축	前轴	前軸	
+Rear axle	Asse posteriore	Hinterachse	Eje trasero	Задняя ось	후차축	后轴	後軸	
+Cruising	Andatura costante	Konstantfahrt	Crucero	Равномерное движение	정속 주행	匀速巡航	定速巡航	
+Easy acceleration	Accelerazione dolce	Sanftes Beschleunigen	Aceleración suave	Плавный разгон	부드러운 가속	平缓加速	平緩加速	
+Coasting	Rilascio	Ausrollen	Inercia	Накат	타력 주행	滑行	滑行	
+Stopping	Arresto	Anhalten	Detención	Остановка	정차	停车	停車	
+Launch	Partenza da fermo	Start aus dem Stand	Salida	Старт с места	발진	起步	起步	
+Corner exit	Uscita di curva	Kurvenausgang	Salida de curva	Выход из поворота	코너 탈출	出弯	出彎	
+Slippery road	Fondo scivoloso	Glatte Fahrbahn	Firme deslizante	Скользкая дорога	미끄러운 노면	湿滑路面	濕滑路面	
+Motorway	Autostrada	Autobahn	Autopista	Автомагистраль	고속도로	高速公路	高速公路	
+Transfer case not read yet: no split	Ripartitore non ancora letto: nessuna ripartizione	Verteilergetriebe noch nicht gelesen: keine Verteilung	Caja de transferencia aún no leída: sin reparto	Раздаточная коробка ещё не считана: нет распределения	트랜스퍼 케이스 미확인: 배분 없음	分动器尚未读取：无分配	分動箱尚未讀取：無分配	
+Metric (km/h, Nm)	Metriche (km/h, Nm)	Metrisch (km/h, Nm)	Métricas (km/h, Nm)	Метрические (км/ч, Нм)	미터법 (km/h, Nm)	公制 (km/h, Nm)	公制 (km/h, Nm)	
+Imperial (mph, lb-ft)	Imperiali (mph, lb-ft)	Imperial (mph, lb-ft)	Imperiales (mph, lb-ft)	Имперские (mph, lb-ft)	야드파운드법 (mph, lb-ft)	英制 (mph, lb-ft)	英制 (mph, lb-ft)	

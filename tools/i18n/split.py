@@ -18,7 +18,8 @@ import re
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 KIT_OUT = os.path.join(ROOT, 'vendor', 'idrive7-apps', 'kit', 'localization', 'i18n')
-APPS = {'true-time/app': 'True Time', 'ecu-live-data/app': 'ECU Live Data', 'dpf-monitoring/app': 'DPF Monitoring'}
+APPS = {'true-time/app': 'True Time', 'ecu-live-data/app': 'ECU Live Data', 'dpf-monitoring/app': 'DPF Monitoring',
+        'xdrive-live-data/app': 'xDrive Live Data'}
 
 
 def source(app):

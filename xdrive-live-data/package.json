@@ -1,0 +1,13 @@
+{
+  "name": "xdrive-live-data",
+  "version": "0.1.0",
+  "description": "xDrive Live Data: the xDrive torque split between the axles on a see-through 5 Series Touring, on the BMW iDrive 7 (MGU) head unit, read-only",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "setup": "node tools/setup.js",
+    "emu": "node tools/emu.js",
+    "build:car": "node tools/build-car.js",
+    "image": "python tools/make_car_image.py"
+  }
+}
