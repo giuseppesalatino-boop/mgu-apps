@@ -2,7 +2,7 @@
   "id": "boostline",
   "title": "ECU Live Data",
   "description": "Live engine data from the DDE (diesel) or DME (petrol), CSV logs and road dyno, read-only",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "i18n": true,
   "vendor": "boostline",
   "loggingId": "OAB1",

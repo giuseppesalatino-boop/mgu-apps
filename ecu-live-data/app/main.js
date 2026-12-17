@@ -52,21 +52,21 @@ const { qrLogSheet } = require('./qrlog');
  * appear once a DDE's channels are known (see isDiesel), the petrol-only ones then go away.
  */
 const PAGES = [
-    // Six tiles a page, the most telling first; an actual and its target share one tile (PAIRS). Any other
+    // Eight tiles a page, the most telling first; an actual and its target share one tile (PAIRS). Any other
     // channel can be put on a page with Setup page. Diesel (DDE) first: the app is made for them.
-    // the car's torque and power, and what makes them
-    { name: 'Power', ids: ['engine.rpm', 'throttle.pedal', 'boost.actual', 'boost.target', 'bus.torque_sport', 'bus.power_sport', 'temp.intake'] },
-    // diesel (DDE)
-    { name: 'Boost & fuel', engine: 'diesel', ids: ['engine.rpm', 'boost.actual', 'boost.target', 'fuel.rail.actual', 'fuel.rail.target',
-        'fuel.inj_qty', 'fuel.inj_qty_target', ['load.air_per_stroke', 'load.maf', 'obd.maf'], ['load.air_per_stroke_target', 'load.maf_target'],
-        'fuel.lambda.actual', 'fuel.lambda.target'] },
-    // the turbine (single VNT, or the two-stage's low-pressure VNT and high-pressure bypass) and the EGR
-    { name: 'Turbo & EGR', engine: 'diesel', ids: ['boost.actual', 'boost.target', ['turbo.lp_vnt.actual', 'turbo.vnt.actual'], ['turbo.lp_vnt.target', 'turbo.vnt.target'],
-        'turbo.hp_bypass.actual', 'turbo.hp_bypass.target', 'exhaust.pre_turbine_abs', 'egr.hp.actual', 'egr.hp.target', 'egr.lp.actual', 'egr.lp.target'] },
-    { name: 'DPF', engine: 'diesel', ids: ['dpf.soot_measured', 'dpf.soot_simulated', 'dpf.diff_pressure', 'exhaust.egt_pre_dpf', 'dpf.dist_since_regen', 'dpf.regen_active'] },
-    // temperatures and health
-    { name: 'Engine', engine: 'diesel', ids: ['temp.coolant', ['bus.oil', 'temp.oil'], 'engine.oil_pressure', ['bus.gearbox_oil', 'temp.trans'], 'temp.fuel', 'elec.battery'] },
+    // diesel (DDE). Engine: every tile holds its peak for PEAK_MS (peak: true); the charge air after the
+    // intercooler (temp.charge) tells how well it cools, the intake air before it when the DDE has no such value
+    { name: 'Engine', engine: 'diesel', peak: true, ids: ['bus.torque_sport', 'bus.power_sport', 'engine.rpm', 'boost.actual', 'fuel.rail.actual',
+        'fuel.inj_qty', 'exhaust.egt_pre_dpf', ['temp.charge', 'temp.intake']] },
+    { name: 'Boost & fuel', engine: 'diesel', ids: ['engine.rpm', ['throttle.diesel.actual', 'throttle.position'], 'boost.actual', 'boost.target',
+        'fuel.rail.actual', 'fuel.rail.target', 'fuel.inj_qty', 'fuel.inj_qty_target', 'fuel.lambda.actual', 'fuel.lambda.target'] },
+    // the injectors' learned quantity corrections (INJ_DEFS, a definition file the app writes), by cylinder
+    { name: 'Injection', engine: 'diesel', ids: ['inj.corr1', 'inj.corr2', 'inj.corr3', 'inj.corr4', 'inj.corr5', 'inj.corr6', 'fuel.lambda.actual'] },
+    { name: 'DPF', engine: 'diesel', ids: ['dpf.soot_measured', 'dpf.soot_simulated', 'dpf.diff_pressure', 'exhaust.egt_pre_dpf', 'dpf.dist_since_regen', 'dpf.regen_active',
+        'scr.adblue_level', 'scr.adblue_range'] },
+    { name: 'Vehicle', engine: 'diesel', ids: ['engine.rpm', 'vehicle.speed', ['bus.oil', 'temp.oil'], 'temp.coolant', ['bus.gearbox_oil', 'temp.trans'], 'elec.battery'] },
     // petrol (DME): to be reviewed
+    { name: 'Power', engine: 'petrol', ids: ['engine.rpm', 'throttle.pedal', 'boost.actual', 'boost.target', 'bus.torque_sport', 'bus.power_sport', 'temp.intake'] },
     { name: 'Boost & fuel', engine: 'petrol', ids: ['engine.rpm', 'boost.actual', 'boost.target', 'fuel.lambda.actual', 'fuel.lambda.target',
         'fuel.rail.actual', 'fuel.rail.target', 'boost.wg_actual', 'boost.wg_target', 'temp.intake'] },
     { name: 'Timing', engine: 'petrol', ids: [['ign.cyl1', 'obd.timing_advance'], 'ign.cyl2', 'ign.cyl3', 'ign.cyl4', 'ign.cyl5', 'ign.cyl6'] },
@@ -88,7 +88,20 @@ const UNIT_SYSTEMS = {
     imperial: { speed: 'mph', pressure: 'psi', temperature: 'F', power: 'hp', torque: 'lb-ft', massFlow: 'lb/min', lambda: 'lambda' },
 };
 /** The most tiles a page shows. */
-const TILES = 6;
+const TILES = 8;
+/** How long a peak stays shown on a page with peak: true. */
+const PEAK_MS = 15000;
+/**
+ * The injectors' learned quantity corrections (DDE 8.3, FBC I parts 5591-5596, by cylinder number; as DPF
+ * Monitoring reads them), written as a definition file in <data>/Definitions: Boostline reads it on Power on.
+ */
+const INJ_DEFS = {
+    name: 'ECU Live Data: injector corrections (DDE 8.3)',
+    channels: [1, 2, 3, 4, 5, 6].map((n) => ({
+        id: 'inj.corr' + n, name: 'Injector correction ' + n, group: 'Fuel', unit: 'mg', quantity: 'none', decimals: 2, min: -5, max: 5,
+        source: { type: 'did', did: '0x' + (0x5590 + n).toString(16), offset: 0, length: 2, scale: 0.01, add: -327.67 },
+    })),
+};
 /** The pages that read only what they need (fast mode). */
 const FAST_KINDS = ['dyno'];
 /** Channels only a diesel ECU (DDE) has: their presence switches the pages to the diesel set. */
@@ -119,7 +132,7 @@ const PAIRS = {
     'load.air_per_stroke': { target: 'load.air_per_stroke_target', span: 50 },
 };
 
-const COLS = 3, ROWS = 2, GAP = 14, SIDE = 16;
+const COLS = 4, ROWS = 2, GAP = 14, SIDE = 16;
 const TRACE_S = 12, TRACE_STEP_S = 0.1;
 const RETRY_MS = 5000;
 const LOG_LINES = 200;
@@ -235,6 +248,12 @@ mgu.run({
         if (!appState.pageTiles || typeof appState.pageTiles !== 'object') appState.pageTiles = {};
         // six tiles a page (1.3.0): the earlier choices (up to eight) go, once
         if (appState.tileDefaults !== 3) { appState.pageTiles = {}; appState.tileDefaults = 3; saveState(); }
+        // the injector corrections as a definition file (rewritten at every start, so that it follows the app)
+        try {
+            const defDir = path.join(ctx.dataDir, 'Definitions');
+            fs.mkdirSync(defDir, { recursive: true });
+            fs.writeFileSync(path.join(defDir, 'ecu-live-data-injectors.json'), JSON.stringify(INJ_DEFS, null, 1));
+        } catch (e) { log.warn('definitions: ' + e.message); }
         const customTiles = (p) => (Array.isArray(appState.pageTiles[p.name]) ? appState.pageTiles[p.name].map(String) : null);
         /** an actual's target too, so that the pair shares its tile */
         const withTargets = (ids) => {
@@ -600,6 +619,7 @@ mgu.run({
             noteLine(cv, t);
         }
 
+        const peaks = new Map();           // id -> { v, at }: the peaks a peak page holds
         function tileAt(cv, t, x, y, w, h, tile) {
             G.panel(cv, t, x, y, w, h, tile.a.name);
             const u = units();
@@ -614,7 +634,14 @@ mgu.run({
             cv.text(vs, x + 20, vy, size, isNum(shown) ? t.text : t.dim, { font: 'num' });
             if (unit) cv.text(unit, x + 28 + vw, vy, 26, t.dim);
             let traceTop = vy + 14;
-            if (tile.t) {
+            if (curPage().peak) {
+                // the highest value of the last PEAK_MS, then the value now starts a new one
+                const now = Date.now(), pk = peaks.get(tile.a.id);
+                if (isNum(v) && (!pk || v >= pk.v || now - pk.at > PEAK_MS)) peaks.set(tile.a.id, { v, at: now });
+                const p = peaks.get(tile.a.id), ry = vy + 34;
+                cv.text(G.nameCase('Peak ' + G.fmt(p ? da.toDisplay(p.v) : null, decimals) + (unit ? ' ' + unit : '')), x + 20, ry, 20, t.warn, { font: 'bold', spacing: 0.3 });
+                traceTop = ry + 14;
+            } else if (tile.t) {
                 // under the value: the target (in the actual's unit and decimals), then how far apart they are
                 const dt = core.displayUnitFor(tile.t, u), tv = latest.get(tile.t.id);
                 const ts = 'Target ' + G.fmt(isNum(tv) ? dt.toDisplay(tv) : null, decimals) + (unit ? ' ' + unit : '');
