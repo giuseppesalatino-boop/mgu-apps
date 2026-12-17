@@ -2,7 +2,7 @@
   "id": "dpf_id7",
   "title": "DPF Monitoring",
   "description": "Diesel particulate filter in the iDrive 7 look: soot and ash load, regenerations (live, interrupted, history), differential pressure and exhaust temperatures, AdBlue, EGR, rail, boost and injectors from the diesel engine unit (DDE); an optional regeneration request (experimental, off by default)",
-  "version": "1.6.2",
+  "version": "1.6.3",
   "i18n": true,
   "vendor": "custom",
   "loggingId": "OAB2",
