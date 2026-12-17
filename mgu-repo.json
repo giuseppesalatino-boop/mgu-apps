@@ -69,6 +69,29 @@
         ],
         "output": "vendor/idrive7-apps/dist/{id}@{version}.tgz"
       }
+    },
+    {
+      "id": "xdrive_live_data",
+      "kind": "app",
+      "path": "xdrive-live-data/app",
+      "title": "xDrive Live Data",
+      "description": "The xDrive torque split between the front and rear axle on a see-through 5 Series Touring, with the DSC mode; the split from the transfer case comes in a later version",
+      "mguHmi": [
+        "ID7"
+      ],
+      "icon": "icon.png",
+      "build": {
+        "python": "tools/build_unit.py",
+        "args": [
+          "{id}",
+          "{dir}"
+        ],
+        "sdk": "vendor/idrive7-apps/oap-sdk",
+        "shared": [
+          "vendor/idrive7-apps"
+        ],
+        "output": "vendor/idrive7-apps/dist/{id}@{version}.tgz"
+      }
     }
   ]
 }
