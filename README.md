@@ -7,8 +7,6 @@ Apps for the BMW iDrive 7 (MGU) head unit by [giuseppesalatino-boop](https://git
 | **True Time** | [`true-time/`](true-time) | Acceleration and braking times, measured and corrected for the road's slope (the DSC's acceleration sensor) |
 | **ECU Live Data** | [`ecu-live-data/`](ecu-live-data) | Live engine data from the DDE (diesel) or DME (petrol), CSV logs, road dyno and drag timer, read-only. A fork of [boostline-idrive](https://github.com/clucraft/boostline-idrive) (MIT) |
 | **DPF Monitoring** | [`dpf-monitoring/`](dpf-monitoring) | The diesel particulate filter in the iDrive 7 look: soot and ash load, regenerations, differential pressure, exhaust temperatures, AdBlue, EGR and injectors from the DDE; an optional regeneration request (off by default). [sas46's DPF Monitor](https://github.com/sas46/idrive7_dpf_app) (MIT) |
-| **Cockpit+** | [`cockpit-plus/`](cockpit-plus) | The CarPlay / Android Auto map on the instrument cluster (FullView, center or stock), GPU speedometer, BC cards (media, trip, tyres, charging) and an enhanced HUD, read-only. Italian / English edition of [Hyperionism's Cockpit+](https://github.com/Hyperionism/idrive7-cockpit-plus) (GPL-3.0). Works with the Store's Cluster renderer and Maps on cluster, which stay installed: its companion tool `cockpit-fullview` brings the FullView builds of both (GPL / MPL) |
-| **M-View Test** | [`mview-test/app`](mview-test/app) | Test tool: asks the cluster for the M instrument view, Standard or Individual, and sets the M1 mode and drive mode 1 over SOME/IP. Writes nothing until *Send to cluster* is armed in Settings; the writes are lost at the next ignition cycle |
 
 ## Install from the MGU Store
 
