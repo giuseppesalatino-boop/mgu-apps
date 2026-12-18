@@ -1,0 +1,149 @@
+{
+  "id": "iptv-m3u",
+  "kind": "tool",
+  "version": "0.1.3",
+  "license": "GPL-3.0-or-later",
+  "title": "IPTV M3U service",
+  "description": "For the app IPTV M3U: the live channels of an Italian list that is included, or of your own M3U list (a link, or a file sent from the phone) on the head unit. HLS (MPEG-TS, fMP4, separate audio) and MPEG-TS streams are decoded on the GPU into mgu-render's frame file and played into SmartXbar's CarLife input; XMLTV guide. Your list is kept on this head unit only (root's, 0600). Its internet goes through mgu-uplink, as uid 13197 only; the player runs as nobody. Based on amn-iptv and aurelmarius' TVH Player service and tvh-player (GPL-3.0-or-later).",
+  "requires": {
+    "mgu-deploy": "0.7.0",
+    "mgu-uplink": "0.7.0"
+  },
+  "uninstallable": true,
+  "mguHmi": [
+    "ID7"
+  ],
+  "internet": true,
+  "uids": [
+    13197
+  ],
+  "files": [
+    {
+      "path": "service.js",
+      "from": "service.js",
+      "mode": "0644"
+    },
+    {
+      "path": "client.js",
+      "from": "client.js",
+      "mode": "0644"
+    },
+    {
+      "path": "m3u.js",
+      "from": "m3u.js",
+      "mode": "0644"
+    },
+    {
+      "path": "lista-italia.m3u",
+      "from": "lista-italia.m3u",
+      "mode": "0644"
+    },
+    {
+      "path": "hls.js",
+      "from": "hls.js",
+      "mode": "0644"
+    },
+    {
+      "path": "ts.js",
+      "from": "ts.js",
+      "mode": "0644"
+    },
+    {
+      "path": "epg.js",
+      "from": "epg.js",
+      "mode": "0644"
+    },
+    {
+      "path": "netx.js",
+      "from": "netx.js",
+      "mode": "0644"
+    },
+    {
+      "path": "page.js",
+      "from": "page.js",
+      "mode": "0644"
+    },
+    {
+      "path": "nft.js",
+      "from": "nft.js",
+      "mode": "0644"
+    },
+    {
+      "path": "sockgroup.js",
+      "from": "sockgroup.js",
+      "mode": "0644"
+    },
+    {
+      "path": "check.js",
+      "from": "check.js",
+      "mode": "0644"
+    },
+    {
+      "path": "cleanup.js",
+      "from": "cleanup.js",
+      "mode": "0644"
+    },
+    {
+      "path": "cacert.pem",
+      "from": "cacert.pem",
+      "mode": "0644"
+    },
+    {
+      "path": "playback.js",
+      "from": "playback.js",
+      "mode": "0644"
+    },
+    {
+      "path": "player.js",
+      "from": "player.js",
+      "mode": "0644"
+    },
+    {
+      "path": "tvh-player",
+      "from": "tvh-player",
+      "mode": "0755"
+    },
+    {
+      "path": "FFMPEG-LICENSE",
+      "from": "FFMPEG-LICENSE",
+      "mode": "0644"
+    },
+    {
+      "path": "README.md",
+      "from": "README.md",
+      "mode": "0644"
+    }
+  ],
+  "check": [
+    "check.js"
+  ],
+  "deactivate": [
+    "node",
+    "cleanup.js"
+  ],
+  "crashNames": [
+    "tvh-player"
+  ],
+  "units": [
+    {
+      "name": "iptv-m3u.socket",
+      "from": "systemd/iptv-m3u.socket"
+    },
+    {
+      "name": "iptv-m3u.service",
+      "from": "systemd/iptv-m3u.service"
+    }
+  ],
+  "enable": [
+    {
+      "unit": "iptv-m3u.socket",
+      "target": "sockets.target"
+    }
+  ],
+  "recmgr": [
+    "iptv-m3u"
+  ],
+  "restart": [
+    "iptv-m3u.service"
+  ]
+}

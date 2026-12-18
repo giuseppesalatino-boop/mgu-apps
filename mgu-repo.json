@@ -92,6 +92,33 @@
         ],
         "output": "vendor/idrive7-apps/dist/{id}@{version}.tgz"
       }
+    },
+    {
+      "id": "iptv-m3u",
+      "kind": "tool",
+      "path": "iptv-m3u/native/iptv-m3u"
+    },
+    {
+      "id": "iptv_m3u",
+      "kind": "app",
+      "path": "iptv-m3u/apps/iptv_m3u",
+      "title": "IPTV M3U",
+      "description": "Live TV with a built-in list of free Italian channels, or your own M3U list: favourites, groups, search, XMLTV guide and a full-screen player",
+      "mguHmi": [
+        "ID7"
+      ],
+      "icon": "icon.png",
+      "build": {
+        "python": "iptv-m3u/kit/tools/build.py",
+        "args": [
+          "{id}"
+        ],
+        "sdk": "iptv-m3u/oap-sdk",
+        "shared": [
+          "iptv-m3u/kit"
+        ],
+        "output": "iptv-m3u/dist/{id}@{version}.tgz"
+      }
     }
   ]
 }

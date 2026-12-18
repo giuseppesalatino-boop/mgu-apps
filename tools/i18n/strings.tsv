@@ -748,3 +748,105 @@ Source: transfer case (estimate)	Fonte: ripartitore di coppia (stima)	Quelle: Ve
 No split from the car or the transfer case	Nessun riparto da auto o ripartitore di coppia	Keine Verteilung von Fahrzeug oder Verteilergetriebe	Sin reparto del coche ni de la caja de transferencia	Нет распределения ни от автомобиля, ни от раздатки	차량 및 트랜스퍼 케이스에서 배분 정보 없음	车辆和分动器均无扭矩分配数据	車輛與分動箱皆無扭力分配資料	
 Metric (km/h, Nm)	Metriche (km/h, Nm)	Metrisch (km/h, Nm)	Métricas (km/h, Nm)	Метрические (км/ч, Нм)	미터법 (km/h, Nm)	公制 (km/h, Nm)	公制 (km/h, Nm)	
 Imperial (mph, lb-ft)	Imperiali (mph, lb-ft)	Imperial (mph, lb-ft)	Imperiales (mph, lb-ft)	Имперские (mph, lb-ft)	야드파운드법 (mph, lb-ft)	英制 (mph, lb-ft)	英制 (mph, lb-ft)	
+Home	Home	Start	Inicio	Главная	홈	首页	首頁	iptv_m3u
+Channels	Canali	Sender	Canales	Каналы	채널	频道	頻道	iptv_m3u
+Search	Cerca	Suche	Buscar	Поиск	검색	搜索	搜尋	iptv_m3u
+Playlist	Lista	Liste	Lista	Список	목록	列表	清單	iptv_m3u
+Watch	Guarda	Ansehen	Ver	Смотреть	시청	观看	觀看	iptv_m3u
+Stop	Stop	Stopp	Parar	Стоп	정지	停止	停止	iptv_m3u
+Guide	Guida	Programm	Guía	Гид	편성표	节目单	節目表	iptv_m3u
+Favourite	Preferito	Favorit	Favorito	В избранное	즐겨찾기	收藏	收藏	iptv_m3u
+Favourites	Preferiti	Favoriten	Favoritos	Избранное	즐겨찾기	收藏	收藏	iptv_m3u
+TV guide	Guida TV	TV-Programm	Guía TV	Телепрограмма	TV 편성표	电视节目单	電視節目表	iptv_m3u
+see all	vedi tutti	alle	ver todo	все	모두 보기	查看全部	查看全部	iptv_m3u
+On now	In onda	Läuft	En emisión	В эфире	방송 중	正在播放	正在播放	iptv_m3u
+Next	Dopo	Danach	Después	Далее	다음	接下来	接下來	iptv_m3u
+LIVE	DIRETTA	LIVE	EN VIVO	ЭФИР	생방송	直播	直播	iptv_m3u
+NEW	NUOVO	NEU	NUEVO	НОВОЕ	신규	新	新	iptv_m3u
+Find a channel	Cerca un canale	Sender suchen	Buscar un canal	Найти канал	채널 찾기	查找频道	尋找頻道	iptv_m3u
+Type a channel's name	Scrivi il nome di un canale	Sendernamen eingeben	Escribe el nombre de un canal	Введите название канала	채널 이름 입력	输入频道名称	輸入頻道名稱	iptv_m3u
+Results show here as you type.	I risultati compaiono mentre scrivi.	Ergebnisse erscheinen beim Tippen.	Los resultados aparecen al escribir.	Результаты появляются при вводе.	입력하면 결과가 표시됩니다.	输入时显示结果。	輸入時顯示結果。	iptv_m3u
+Searching...	Cerco...	Suche läuft...	Buscando...	Поиск...	검색 중...	正在搜索...	正在搜尋...	iptv_m3u
+No channel found.	Nessun canale trovato.	Kein Sender gefunden.	Ningún canal encontrado.	Канал не найден.	채널이 없습니다.	未找到频道。	找不到頻道。	iptv_m3u
+No favourites yet	Nessun preferito	Noch keine Favoriten	Sin favoritos	Избранного пока нет	즐겨찾기 없음	暂无收藏	尚無收藏	iptv_m3u
+Open a channel, tap the picture, then Favourite. Your favourites and their guide show here.	Apri un canale, tocca l'immagine, poi Preferito. Qui trovi i preferiti e la loro guida TV.	Sender öffnen, Bild antippen, dann Favorit. Hier stehen Ihre Favoriten und ihr Programm.	Abre un canal, toca la imagen y luego Favorito. Aquí verás tus favoritos y su guía.	Откройте канал, коснитесь изображения, затем «В избранное». Избранное и программа появятся здесь.	채널을 열고 화면을 누른 뒤 즐겨찾기를 선택하세요. 즐겨찾기와 편성표가 여기에 표시됩니다.	打开频道，点按画面，再选收藏。收藏和节目单显示在这里。	開啟頻道，點按畫面，再選收藏。收藏和節目表顯示在這裡。	iptv_m3u
+No guide for this channel	Nessuna guida per questo canale	Kein Programm für diesen Sender	Sin guía para este canal	Нет программы для этого канала	이 채널의 편성표 없음	此频道无节目单	此頻道無節目表	iptv_m3u
+Loading...	Carico...	Lädt...	Cargando...	Загрузка...	불러오는 중...	正在加载...	正在載入...	iptv_m3u
+Could not load: {e}	Caricamento non riuscito: {e}	Laden fehlgeschlagen: {e}	No se pudo cargar: {e}	Не удалось загрузить: {e}	불러오지 못함: {e}	加载失败：{e}	載入失敗：{e}	iptv_m3u
+No playable channel in this group.	Nessun canale riproducibile in questo gruppo.	Kein abspielbarer Sender in dieser Gruppe.	Ningún canal reproducible en este grupo.	В этой группе нет доступных каналов.	이 그룹에 재생 가능한 채널이 없습니다.	此分组没有可播放的频道。	此群組沒有可播放的頻道。	iptv_m3u
+Removed from favourites	Tolto dai preferiti	Aus Favoriten entfernt	Quitado de favoritos	Удалено из избранного	즐겨찾기에서 제거됨	已取消收藏	已取消收藏	iptv_m3u
+Added to favourites	Aggiunto ai preferiti	Zu Favoriten hinzugefügt	Añadido a favoritos	Добавлено в избранное	즐겨찾기에 추가됨	已加入收藏	已加入收藏	iptv_m3u
+Playlist loaded: {n} channels	Lista caricata: {n} canali	Liste geladen: {n} Sender	Lista cargada: {n} canales	Список загружен, каналов: {n}	목록 불러옴: 채널 {n}개	列表已加载：{n} 个频道	清單已載入：{n} 個頻道	iptv_m3u
+{n} channels	{n} canali	{n} Sender	{n} canales	Каналов: {n}	채널 {n}개	{n} 个频道	{n} 個頻道	iptv_m3u
+Next: {name}	Successivo: {name}	Nächster: {name}	Siguiente: {name}	Следующий: {name}	다음: {name}	下一个：{name}	下一個：{name}	iptv_m3u
+Previous: {name}	Precedente: {name}	Vorheriger: {name}	Anterior: {name}	Предыдущий: {name}	이전: {name}	上一个：{name}	上一個：{name}	iptv_m3u
+Nothing playing	Nessun canale in riproduzione	Keine Wiedergabe	Nada en reproducción	Ничего не воспроизводится	재생 중인 채널 없음	没有正在播放的频道	沒有正在播放的頻道	iptv_m3u
+Choose a channel.	Scegli un canale.	Wählen Sie einen Sender.	Elige un canal.	Выберите канал.	채널을 선택하세요.	请选择频道。	請選擇頻道。	iptv_m3u
+This channel did not play	Canale non riprodotto	Sender nicht abgespielt	El canal no se reprodujo	Канал не воспроизводится	채널을 재생하지 못함	频道无法播放	頻道無法播放	iptv_m3u
+Opening {name}...	Apro {name}...	{name} wird geöffnet...	Abriendo {name}...	Открываю {name}...	{name} 여는 중...	正在打开 {name}...	正在開啟 {name}...	iptv_m3u
+Reconnecting: {e}	Mi ricollego: {e}	Neu verbinden: {e}	Reconectando: {e}	Переподключение: {e}	다시 연결 중: {e}	正在重新连接：{e}	正在重新連線：{e}	iptv_m3u
+The picture shows only while parked	L'immagine compare solo da fermo	Bild nur im Stand	La imagen solo se ve con el coche parado	Изображение только на стоянке	화면은 주차 중에만 표시됩니다	画面仅在停车时显示	畫面僅在停車時顯示	iptv_m3u
+The sound goes on.	L'audio continua.	Der Ton läuft weiter.	El sonido continúa.	Звук продолжается.	소리는 계속 나옵니다.	声音继续播放。	聲音繼續播放。	iptv_m3u
+Starting the picture...	Avvio l'immagine...	Bild startet...	Iniciando la imagen...	Запуск изображения...	화면 시작 중...	正在启动画面...	正在啟動畫面...	iptv_m3u
+Waiting for the GPU renderer	In attesa del renderer GPU	Warten auf den GPU-Renderer	Esperando el renderizador GPU	Ожидание GPU-рендерера	GPU 렌더러 대기 중	等待 GPU 渲染器	等待 GPU 渲染器	iptv_m3u
+Install mgu-render from the Store, then restart the head unit.	Installa mgu-render dallo Store, poi riavvia la head unit.	mgu-render im Store installieren, dann die Head Unit neu starten.	Instala mgu-render desde la Store y reinicia la unidad.	Установите mgu-render из Store и перезапустите головное устройство.	Store에서 mgu-render를 설치한 뒤 헤드 유닛을 다시 시작하세요.	从 Store 安装 mgu-render，然后重启主机。	從 Store 安裝 mgu-render，然後重新啟動主機。	iptv_m3u
+No picture: {e}	Nessuna immagine: {e}	Kein Bild: {e}	Sin imagen: {e}	Нет изображения: {e}	화면 없음: {e}	无画面：{e}	無畫面：{e}	iptv_m3u
+No sound: {e}	Nessun audio: {e}	Kein Ton: {e}	Sin sonido: {e}	Нет звука: {e}	소리 없음: {e}	无声音：{e}	無聲音：{e}	iptv_m3u
+another app has the car's speakers	un'altra app sta usando le casse dell'auto	eine andere App nutzt die Lautsprecher	otra app usa los altavoces del coche	динамики заняты другим приложением	다른 앱이 차량 스피커를 사용 중	其他应用正在使用车内扬声器	其他應用程式正在使用車內揚聲器	iptv_m3u
+The IPTV M3U service is not installed	Il servizio IPTV M3U non è installato	Der Dienst IPTV M3U ist nicht installiert	El servicio IPTV M3U no está instalado	Служба IPTV M3U не установлена	IPTV M3U 서비스가 설치되지 않음	未安装 IPTV M3U 服务	未安裝 IPTV M3U 服務	iptv_m3u
+Install "IPTV M3U service" from this source in the Store, then restart the head unit once.	Nello Store installa "IPTV M3U service" da questa sorgente, poi riavvia una volta la head unit.	Im Store "IPTV M3U service" aus dieser Quelle installieren, dann die Head Unit einmal neu starten.	Instala "IPTV M3U service" desde esta fuente en la Store y reinicia la unidad una vez.	Установите "IPTV M3U service" из этого источника в Store и один раз перезапустите головное устройство.	Store의 이 소스에서 "IPTV M3U service"를 설치한 뒤 헤드 유닛을 한 번 다시 시작하세요.	在 Store 中从此来源安装 "IPTV M3U service"，然后重启主机一次。	在 Store 中從此來源安裝 "IPTV M3U service"，然後重新啟動主機一次。	iptv_m3u
+The IPTV M3U service does not answer	Il servizio IPTV M3U non risponde	Der Dienst IPTV M3U antwortet nicht	El servicio IPTV M3U no responde	Служба IPTV M3U не отвечает	IPTV M3U 서비스가 응답하지 않음	IPTV M3U 服务无响应	IPTV M3U 服務無回應	iptv_m3u
+Your playlist	La tua lista	Ihre Liste	Tu lista	Ваш список	내 목록	您的列表	您的清單	iptv_m3u
+Load your M3U playlist	Carica la tua lista M3U	M3U-Liste laden	Carga tu lista M3U	Загрузите список M3U	M3U 목록 불러오기	加载您的 M3U 列表	載入您的 M3U 清單	iptv_m3u
+The playlist goes from the phone to this car and stays only here.	La lista passa dal telefono a questa auto e resta solo qui.	Die Liste geht vom Telefon in dieses Auto und bleibt nur hier.	La lista pasa del teléfono a este coche y se queda solo aquí.	Список передаётся с телефона в этот автомобиль и хранится только здесь.	목록은 휴대폰에서 이 차로 전송되며 여기에만 저장됩니다.	列表从手机传到本车，仅保存在此。	清單從手機傳到本車，僅保存在此。	iptv_m3u
+1.  Connect the phone to the car's Wi-Fi (with wireless CarPlay it already is).	1.  Collega il telefono al Wi-Fi dell'auto (con CarPlay wireless lo è già).	1.  Telefon mit dem WLAN des Autos verbinden (bei Wireless CarPlay schon aktiv).	1.  Conecta el teléfono al Wi-Fi del coche (con CarPlay inalámbrico ya lo está).	1.  Подключите телефон к Wi-Fi автомобиля (при беспроводном CarPlay уже подключён).	1.  휴대폰을 차량 Wi-Fi에 연결하세요(무선 CarPlay 사용 시 이미 연결됨).	1.  将手机连接到车载 Wi-Fi（使用无线 CarPlay 时已连接）。	1.  將手機連接到車用 Wi-Fi（使用無線 CarPlay 時已連接）。	iptv_m3u
+2.  Tap the button and point the phone's camera at the code.	2.  Tocca il pulsante e inquadra il codice con la fotocamera.	2.  Taste antippen und den Code mit der Kamera scannen.	2.  Toca el botón y enfoca el código con la cámara.	2.  Нажмите кнопку и наведите камеру на код.	2.  버튼을 누르고 카메라로 코드를 비추세요.	2.  点按按钮，用相机扫描二维码。	2.  點按按鈕，用相機掃描二維碼。	iptv_m3u
+3.  Paste the playlist's link, or choose the .m3u file.	3.  Incolla il link della lista, oppure scegli il file .m3u.	3.  Link der Liste einfügen oder die .m3u-Datei wählen.	3.  Pega el enlace de la lista o elige el archivo .m3u.	3.  Вставьте ссылку на список или выберите файл .m3u.	3.  목록 링크를 붙여넣거나 .m3u 파일을 선택하세요.	3.  粘贴列表链接，或选择 .m3u 文件。	3.  貼上清單連結，或選擇 .m3u 檔案。	iptv_m3u
+Code shown	Codice mostrato	Code angezeigt	Código visible	Код показан	코드 표시됨	已显示二维码	已顯示二維碼	iptv_m3u
+Change playlist	Cambia lista	Liste ändern	Cambiar lista	Сменить список	목록 변경	更换列表	更換清單	iptv_m3u
+Load playlist	Carica lista	Liste laden	Cargar lista	Загрузить	목록 불러오기	加载列表	載入清單	iptv_m3u
+Point the camera here  ·  {n} min	Inquadra con la fotocamera  ·  {n} min	Mit der Kamera scannen  ·  {n} min	Enfoca con la cámara  ·  {n} min	Наведите камеру  ·  {n} мин	카메라로 비추세요  ·  {n}분	用相机扫描  ·  {n} 分钟	用相機掃描  ·  {n} 分鐘	iptv_m3u
+No car Wi-Fi	Wi-Fi dell'auto assente	Kein Auto-WLAN	Sin Wi-Fi del coche	Нет Wi-Fi автомобиля	차량 Wi-Fi 없음	无车载 Wi-Fi	無車用 Wi-Fi	iptv_m3u
+Connect wireless CarPlay	Collega CarPlay wireless	Wireless CarPlay verbinden	Conecta CarPlay inalámbrico	Подключите CarPlay	무선 CarPlay를 연결하세요	请连接无线 CarPlay	請連接無線 CarPlay	iptv_m3u
+The code shows here	Qui compare il codice	Hier erscheint der Code	El código aparece aquí	Здесь появится код	여기에 코드가 표시됩니다	二维码显示在这里	二維碼顯示在這裡	iptv_m3u
+TV guide: no address	Guida TV: nessun indirizzo	TV-Programm: keine Adresse	Guía TV: sin dirección	Телепрограмма: нет адреса	TV 편성표: 주소 없음	电视节目单：无地址	電視節目表：無位址	iptv_m3u
+TV guide: loading...	Guida TV: in caricamento...	TV-Programm: lädt...	Guía TV: cargando...	Телепрограмма: загрузка...	TV 편성표: 불러오는 중...	电视节目单：正在加载...	電視節目表：正在載入...	iptv_m3u
+TV guide: {n} channels	Guida TV: {n} canali	TV-Programm: {n} Sender	Guía TV: {n} canales	Телепрограмма, каналов: {n}	TV 편성표: 채널 {n}개	电视节目单：{n} 个频道	電視節目表：{n} 個頻道	iptv_m3u
+TV guide not available: {e}	Guida TV non disponibile: {e}	TV-Programm nicht verfügbar: {e}	Guía TV no disponible: {e}	Телепрограмма недоступна: {e}	TV 편성표 사용 불가: {e}	电视节目单不可用：{e}	電視節目表無法使用：{e}	iptv_m3u
+No connection: the Store's internet service does not answer	Nessuna connessione: il servizio internet dello Store non risponde	Keine Verbindung: Internetdienst des Store antwortet nicht	Sin conexión: el servicio de internet de la Store no responde	Нет связи: интернет-служба Store не отвечает	연결 없음: Store 인터넷 서비스가 응답하지 않음	无连接：Store 网络服务无响应	無連線：Store 網路服務無回應	iptv_m3u
+No connection: the Store's Wi-Fi is off (Store, Wi-Fi page)	Nessuna connessione: il Wi-Fi dello Store è spento (Store, pagina Wi-Fi)	Keine Verbindung: WLAN des Store ist aus (Store, Seite WLAN)	Sin conexión: el Wi-Fi de la Store está apagado (Store, página Wi-Fi)	Нет связи: Wi-Fi в Store выключен (Store, страница Wi-Fi)	연결 없음: Store Wi-Fi가 꺼져 있음(Store, Wi-Fi 페이지)	无连接：Store 的 Wi-Fi 已关闭（Store，Wi-Fi 页面）	無連線：Store 的 Wi-Fi 已關閉（Store，Wi-Fi 頁面）	iptv_m3u
+Connecting to "{name}"...	Mi collego a "{name}"...	Verbinde mit "{name}"...	Conectando con "{name}"...	Подключение к "{name}"...	"{name}"에 연결 중...	正在连接 "{name}"...	正在連線 "{name}"...	iptv_m3u
+Wi-Fi not available	Wi-Fi non disponibile	WLAN nicht verfügbar	Wi-Fi no disponible	Wi-Fi недоступен	Wi-Fi 사용 불가	Wi-Fi 不可用	Wi-Fi 無法使用	iptv_m3u
+No internet connection	Nessuna connessione a internet	Keine Internetverbindung	Sin conexión a internet	Нет подключения к интернету	인터넷 연결 없음	无互联网连接	無網際網路連線	iptv_m3u
+Protected channel (DRM): it cannot be played	Canale protetto (DRM): non riproducibile	Geschützter Sender (DRM): nicht abspielbar	Canal protegido (DRM): no se puede reproducir	Защищённый канал (DRM): воспроизведение невозможно	보호된 채널(DRM): 재생할 수 없음	受保护的频道（DRM）：无法播放	受保護的頻道（DRM）：無法播放	iptv_m3u
+The channel refuses the connection ({n}): expired address, or not available from here	Il canale rifiuta la connessione ({n}): indirizzo scaduto o non disponibile da qui	Der Sender lehnt ab ({n}): Adresse abgelaufen oder hier nicht verfügbar	El canal rechaza la conexión ({n}): dirección caducada o no disponible aquí	Канал отклоняет соединение ({n}): адрес устарел или недоступен отсюда	채널이 연결을 거부함({n}): 주소 만료 또는 이 지역에서 사용 불가	频道拒绝连接（{n}）：地址已过期或此处不可用	頻道拒絕連線（{n}）：位址已過期或此處無法使用	iptv_m3u
+The channel is no longer at this address	Il canale non esiste più a questo indirizzo	Der Sender ist nicht mehr unter dieser Adresse	El canal ya no está en esta dirección	Канала больше нет по этому адресу	채널이 더 이상 이 주소에 없음	频道已不在此地址	頻道已不在此位址	iptv_m3u
+The channel is empty at the moment	Il canale è vuoto in questo momento	Der Sender ist im Moment leer	El canal está vacío en este momento	Сейчас канал пуст	현재 채널이 비어 있음	频道目前没有内容	頻道目前沒有內容	iptv_m3u
+This stream's format is not supported	Il formato di questo flusso non è supportato	Das Format dieses Streams wird nicht unterstützt	El formato de este flujo no es compatible	Формат этого потока не поддерживается	지원되지 않는 스트림 형식	不支持此流格式	不支援此串流格式	iptv_m3u
+The channel's server does not answer	Il server del canale non risponde	Der Server des Senders antwortet nicht	El servidor del canal no responde	Сервер канала не отвечает	채널 서버가 응답하지 않음	频道服务器无响应	頻道伺服器無回應	iptv_m3u
+Space	Spazio	Leer	Espacio	Пробел	공백	空格	空格	iptv_m3u
+Delete	Canc	Löschen	Borrar	Удалить	삭제	删除	刪除	iptv_m3u
+Done	Fatto	Fertig	Listo	Готово	완료	完成	完成	iptv_m3u
+Clear	Svuota	Leeren	Vaciar	Очистить	지우기	清空	清空	iptv_m3u
+M3U playlist	Lista M3U	M3U-Liste	Lista M3U	Список M3U	M3U 목록	M3U 列表	M3U 清單	iptv_m3u
+Video while driving (passenger only: the driver sees the centre screen)	Video in marcia (solo passeggero: il conducente vede lo schermo centrale)	Video während der Fahrt (nur Beifahrer: der Fahrer sieht den Zentralbildschirm)	Vídeo en marcha (solo pasajero: el conductor ve la pantalla central)	Видео в движении (только для пассажира: водитель видит центральный экран)	주행 중 영상(동승자 전용: 운전자에게 중앙 화면이 보임)	行车时视频（仅限乘客：驾驶员能看到中央屏幕）	行車時影片（僅限乘客：駕駛能看到中央螢幕）	iptv_m3u
+Video quality	Qualità video	Videoqualität	Calidad de vídeo	Качество видео	영상 화질	视频质量	影片畫質	iptv_m3u
+Automatic (HD, lower on a slow network)	Automatica (HD, scende se la rete è lenta)	Automatisch (HD, bei langsamem Netz niedriger)	Automática (HD, baja si la red es lenta)	Авто (HD, ниже при медленной сети)	자동(HD, 느린 네트워크에서는 낮춤)	自动（HD，网络慢时降低）	自動（HD，網路慢時降低）	iptv_m3u
+Always HD	Sempre HD	Immer HD	Siempre HD	Всегда HD	항상 HD	始终 HD	一律 HD	iptv_m3u
+SD (less data)	SD (meno dati)	SD (weniger Daten)	SD (menos datos)	SD (меньше трафика)	SD(데이터 절약)	SD（省流量）	SD（省流量）	iptv_m3u
+Lowest	Minima	Niedrigste	Mínima	Минимальное	최저	最低	最低	iptv_m3u
+Picture format	Formato immagine	Bildformat	Formato de imagen	Формат изображения	화면 비율	画面比例	畫面比例	iptv_m3u
+Whole (black bars)	Intera (bande nere)	Ganz (schwarze Balken)	Completa (bandas negras)	Целиком (чёрные полосы)	전체(검은 띠)	完整（黑边）	完整（黑邊）	iptv_m3u
+Zoom (slightly cut)	Zoom (taglio leggero)	Zoom (leicht beschnitten)	Zoom (recorte leve)	Увеличение (небольшая обрезка)	확대(약간 잘림)	缩放（略微裁剪）	縮放（略微裁切）	iptv_m3u
+Fill the width (cut above and below)	Riempi in larghezza (tagliata sopra e sotto)	Breite füllen (oben und unten beschnitten)	Llenar el ancho (cortada arriba y abajo)	По ширине (обрезка сверху и снизу)	너비 채우기(위아래 잘림)	填满宽度（裁剪上下）	填滿寬度（裁切上下）	iptv_m3u
+Stretched (whole, distorted)	Allargata (intera, deformata)	Gestreckt (ganz, verzerrt)	Estirada (completa, deformada)	Растянуто (с искажением)	늘이기(왜곡됨)	拉伸（变形）	拉伸（變形）	iptv_m3u
+The steering wheel's skip changes the channel	Tasto skip al volante cambia canale	Skip-Taste am Lenkrad wechselt den Sender	El botón de salto del volante cambia de canal	Кнопка на руле переключает канал	핸들의 건너뛰기 버튼으로 채널 변경	方向盘切换键更换频道	方向盤切換鍵更換頻道	iptv_m3u
+TV sound level	Livello audio TV	TV-Lautstärke	Nivel de sonido de TV	Уровень звука ТВ	TV 음량	电视音量	電視音量	iptv_m3u
+Original	Originale	Original	Original	Исходный	원본	原始	原始	iptv_m3u
++9 dB (as the radio)	+9 dB (livello radio)	+9 dB (wie Radio)	+9 dB (como la radio)	+9 dB (как радио)	+9 dB(라디오 수준)	+9 dB（与收音机相当）	+9 dB（與收音機相當）	iptv_m3u
+Show 4K / HEVC channels	Mostra i canali 4K / HEVC	4K-/HEVC-Sender anzeigen	Mostrar canales 4K / HEVC	Показывать каналы 4K / HEVC	4K / HEVC 채널 표시	显示 4K / HEVC 频道	顯示 4K / HEVC 頻道	iptv_m3u
+Built-in Italian playlist	Lista italiana di serie	Integrierte italienische Liste	Lista italiana incluida	Встроенный итальянский список	기본 이탈리아 목록	内置意大利列表	內建義大利清單	iptv_m3u
+Back to the built-in Italian playlist	Di nuovo la lista italiana di serie	Wieder die integrierte italienische Liste	De nuevo la lista italiana incluida	Снова встроенный итальянский список	기본 이탈리아 목록으로 돌아감	已恢复内置意大利列表	已恢復內建義大利清單	iptv_m3u
+Go back to the built-in Italian playlist	Torna alla lista italiana di serie	Zur integrierten italienischen Liste zurück	Volver a la lista italiana incluida	Вернуть встроенный итальянский список	기본 이탈리아 목록으로 되돌리기	恢复内置意大利列表	恢復內建義大利清單	iptv_m3u
+Keep mine	Tieni la mia	Meine behalten	Conservar la mía	Оставить мой	내 목록 유지	保留我的	保留我的	iptv_m3u
+Go back now (mine is deleted)	Torna ora (la mia viene eliminata)	Jetzt zurück (meine wird gelöscht)	Volver ahora (la mía se elimina)	Вернуть (мой будет удалён)	지금 되돌리기(내 목록 삭제)	立即恢复（删除我的列表）	立即恢復（刪除我的清單）	iptv_m3u
