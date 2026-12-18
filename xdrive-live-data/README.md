@@ -11,8 +11,15 @@ G31 5 Series Touring, for the BMW iDrive 7 (MGU) head unit. Read-only.
 - **Languages**: English, Italian, German, Spanish, Russian, Korean, Simplified and Traditional Chinese,
   following the iDrive's language (texts in `tools/i18n/strings.tsv` of this collection).
 
-Status: the split is not read from the car yet (the transfer case, LMV 0x19 `22 DB32`, comes next).
-Without it a car shows no split rather than made-up numbers; the demo drive shows every state.
+The split comes from the same places M Vitals reads it, first one with data wins:
+
+1. the car's own torque split, SOME/IP `BasicDataSet` `valueDistributionLongitudinalTorqueRearAxisFrontAxis`;
+2. the transfer case (LMV, address 0x19, read-only UDS `22 DB32`, torque to the front axle) against the
+   gearbox output (engine torque x gear ratio): an estimate, asked only while the screen is shown;
+3. none: no split rather than made-up numbers.
+
+The line under the panel says which one is in use, and the log has `xDrive split from: car / lmv / none`
+plus the first raw values. The demo drive shows every state.
 
 ## Emulator
 

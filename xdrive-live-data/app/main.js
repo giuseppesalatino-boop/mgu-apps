@@ -8,9 +8,14 @@
  *             front shaft and all four wheels too. An arrow at each tyre is as long as its share.
  *             Left: front / rear split in %, the torque at each axle, engine torque, gear, speed.
  *
- * Data: for now the demo drive (app/demo.js). The car's own source comes next: the transfer case
- * (LMV, diagnostic address 0x19, UDS 22 DB32 LMV_MOMENT, torque to the front axle) against the
- * engine torque (FES) and the gear; until then a car shows no numbers rather than made-up ones.
+ * Data, as M Vitals reads it (first source with data wins):
+ *   1. the car's own torque split: BasicDataSet valueDistributionLongitudinalTorqueRearAxisFrontAxis
+ *      (x 0.01 = % to the rear), taken while its qualifier says valid and it is neither 0 nor 65535;
+ *   2. the transfer case (LMV, diagnostic address 0x19, read-only UDS 22 DB32 LMV_MOMENT: torque to the
+ *      front axle, Nm = raw / 4) against the gearbox output (engine torque x gear ratio): an estimate;
+ *      asked every 400 ms only while the screen is drawn and source 1 has nothing;
+ *   3. none: no numbers rather than made-up ones.
+ * Without a car: the demo drive (app/demo.js).
  *
  * Per wheel: xDrive's differentials are open, so each axle's torque goes half to each side; the
  * left / right difference from DSC brake interventions is not known to the app.
@@ -21,6 +26,8 @@ const Car = require('./kit/car');
 const { withAlpha } = require('./kit/canvas');
 const { CarPicture } = require('./overlay');
 const { demoAt, RATIOS } = require('./demo');
+const { Diag } = require('./kit/diag');
+const { DidReader } = require('./kit/dids');
 
 const W = 1600, H = 520;
 const TABS = ['xDrive'];
@@ -31,6 +38,16 @@ const COL = { flow: '#3cc8ff' };
  *  assistance) leaves the DSC on. */
 const DSC_MODES = { 0: 'ON', DSC_EIN: 'ON', 2: 'ON', ANFAHRHILFE_AKTIV: 'ON', 4: 'TRACTION', TRAKTIONSMODUS_EIN: 'TRACTION', 1: 'OFF', DSC_AUS: 'OFF' };
 const dscOf = (x) => DSC_MODES[x] || null;
+
+/** The car's split counts while fresh, with a valid qualifier (or none sent). */
+const SPLIT_STALE = 10000;
+const SPLIT_OK = (q) => q === undefined || q === null || q === 2 || q === 10 ||
+    q === 'SIGNALWERT_IST_GUELTIG' || q === 'SIGNALWERT_IST_GUELTIG__REKALIBRIERUNGSBEDARF';
+const SOURCE_TEXT = {
+    car: "Source: car's torque split signal",
+    lmv: 'Source: transfer case (estimate)',
+    none: 'No split from the car or the transfer case',
+};
 const DSC_LOOK = {
     ON: { text: 'DSC ON', fg: '#e6edf3', bg: withAlpha('#ffffff', 0.08) },
     TRACTION: { text: 'TRACTION', fg: '#ffc24a', bg: withAlpha('#ffb000', 0.16) },
@@ -51,18 +68,80 @@ mgu.run({
             statusDSCSwitchHMI: (v) => { dsc = dscOf(v && v.displayStatusDSC2); },
         }, log).then((s) => log.info('signal DSC' + (s.error ? ' error: ' + s.error : ' subscribed')));
 
-        /** What the screen shows: from the demo, or (to come) from the car. */
+        /** The first raw values of each kind go to the log (a dozen each), to check the scaling on the car. */
+        const rawLogged = {};
+        const logRaw = (name, raw) => {
+            const key = JSON.stringify(raw), l = rawLogged[name] || (rawLogged[name] = []);
+            if (l.length >= 12 || l.indexOf(key) >= 0) return;
+            l.push(key); log.info('raw ' + name + ': ' + key);
+        };
+
+        // 1. the car's own split (BasicDataSet): % to the rear axle
+        let splitRear = null, splitAt = 0;
+        ctx.signals.watch('de.bmw.infrastructure.analytics.BasicDataSet', '1', {
+            basicDataSet: (v) => {
+                const raw = v && v.valueDistributionLongitudinalTorqueRearAxisFrontAxis;
+                const q = v && v.qualifierValueDistributionLongitudinalTorqueRearAxisFrontAxis;
+                logRaw('torque split [value, qualifier]', [raw, q]);
+                // a car that doesn't fill the field sends 0 or 65535
+                if (SPLIT_OK(q) && G.isNum(raw) && raw > 0 && raw !== 65535) { splitRear = raw * 0.01; splitAt = Date.now(); }
+            },
+        }, log).then((s) => log.info('signal torque split' + (s.error ? ' error: ' + s.error : ' subscribed')));
+
+        // 2. the transfer case over UDS (app.json config.xdrive), read-only
+        const xcfg = Object.assign({ front: [] }, (ctx.spec.config && ctx.spec.config.xdrive) || {});
+        const link = new Diag(ctx.signals, log);
+        link.quiet = true;
+        link.init();
+        const rd = new DidReader(link, {});
+        let lmvNm = null, lmvAt = 0, lmvFail = 0, lmvTry = 0, drawnAt = 0;
+        const carSplitFresh = () => G.isNum(splitRear) && Date.now() - splitAt < SPLIT_STALE;
+        async function pollLmv() {
+            const now = Date.now();
+            // only while the screen is drawn and the car's own split is missing; after 3 failures, once every 30 s
+            if (link.available && xcfg.front.length && now - drawnAt < 1500 && !carSplitFresh() && !(lmvFail >= 3 && now - lmvTry < 30000)) {
+                lmvTry = now;
+                try {
+                    const v = await rd.value('lmvFront', xcfg.front);
+                    const c = xcfg.front[rd.pick.lmvFront || 0], r = c && rd.raws[rd.key(c)];
+                    if (r) logRaw('transfer case 22 DB32', r.bytes ? r.bytes.split(' ').slice(3, 11).join(' ') : r.why);
+                    if (v === null) lmvFail++;
+                    else { lmvFail = 0; lmvNm = v; lmvAt = Date.now(); }
+                } catch (e) { log.warn('transfer case: ' + e); }
+            }
+            setTimeout(pollLmv, 400);
+        }
+        setTimeout(pollLmv, 1000);
+
+        /** The live split: { front (0..1 or null), frontNm (measured, or null), src }. */
+        function liveSplit(d) {
+            const now = Date.now();
+            if (carSplitFresh()) return { front: 1 - Math.max(0, Math.min(1, splitRear / 100)), frontNm: null, src: 'car' };
+            if (G.isNum(lmvNm) && now - lmvAt < 3000) {
+                const ratio = RATIOS[(d.gear || 0) - 1], input = G.isNum(d.torque) && ratio ? d.torque * ratio : null;
+                if (lmvNm <= 5) return { front: 0, frontNm: lmvNm, src: 'lmv' };              // clutch open: all rear
+                if (input > 50) return { front: Math.max(0, Math.min(1, lmvNm / input)), frontNm: lmvNm, src: 'lmv' };
+                return { front: null, frontNm: lmvNm, src: 'lmv' };
+            }
+            return { front: null, frontNm: null, src: 'none' };
+        }
+        let lastSrc = null;
+
+        /** What the screen shows: from the demo, or from the car. */
         function sample() {
             const d = car.data();
             if (d.demo) {
                 const s = demoAt(Date.now() - t0);
                 return { demo: true, scene: s.scene, engineNm: s.engineNm, gear: s.gear, speed: s.speed, front: s.front, dsc: s.dsc };
             }
-            // live: the transfer case is not read yet, so no split; speed and gear are the car's.
-            // In the emulator's Manual mode the "xDrive front" slider stands in for it (global.EMU_SIGNALS:
-            // set by kit/tools/hu-stub.js only, never on the car)
-            const emu = global.EMU_SIGNALS, front = emu && G.isNum(emu.xdFront) ? emu.xdFront / 100 : null;
-            return { demo: false, scene: null, engineNm: G.isNum(d.torque) ? d.torque : null, gear: d.gear, speed: d.speed, front, dsc };
+            const sp = liveSplit(d);
+            if (sp.src !== lastSrc) { log.info('xDrive split from: ' + sp.src); lastSrc = sp.src; }
+            // In the emulator's Manual mode the "xDrive front" slider stands in when neither source answers
+            // (global.EMU_SIGNALS: set by kit/tools/hu-stub.js only, never on the car)
+            const emu = global.EMU_SIGNALS;
+            if (sp.src === 'none' && emu && G.isNum(emu.xdFront)) { sp.front = emu.xdFront / 100; sp.src = 'emu'; }
+            return { demo: false, scene: null, engineNm: G.isNum(d.torque) ? d.torque : null, gear: d.gear, speed: d.speed,
+                front: sp.front, frontNm: sp.frontNm, src: sp.src, dsc };
         }
 
         function panel(cv, t, s, view) {
@@ -93,9 +172,11 @@ mgu.run({
             // Settings > Units: imperial shows lb-ft and mph
             const imp = ctx.settings.get('units') === 'imperial';
             const nm = (v) => (G.isNum(v) ? (imp ? Math.round(v * 0.737562) + ' lb-ft' : Math.round(v) + ' Nm') : '--');
+            // front axle: the transfer case's own measure when it is the source, else the gearbox output x the split
+            const frontNm = G.isNum(s.frontNm) ? Math.max(0, s.frontNm) : G.isNum(out) && G.isNum(view.front) ? out * view.front : null;
             const rows = [
-                ['Front axle', G.isNum(out) && G.isNum(view.front) ? nm(out * view.front) : '--'],
-                ['Rear axle', G.isNum(out) && G.isNum(view.front) ? nm(out * (1 - view.front)) : '--'],
+                ['Front axle', nm(frontNm)],
+                ['Rear axle', G.isNum(out) && G.isNum(frontNm) ? nm(Math.max(0, out - frontNm)) : '--'],
                 ['Engine', nm(s.engineNm)],
                 ['Gear', s.gear > 0 ? 'D' + s.gear : '--'],
                 ['Speed', G.isNum(s.speed) ? (imp ? Math.round(s.speed * 0.621371) + ' mph' : Math.round(s.speed) + ' km/h') : '--'],
@@ -106,12 +187,14 @@ mgu.run({
                 cv.text(r[1], x + bw, y, 24, t.text, { font: 'bold', align: 'right' });
                 if (i < rows.length - 1) cv.fillRect(x, y + 12, bw, 1, withAlpha('#ffffff', 0.08));
             });
-            const src = s.demo ? 'Demo drive: ' + s.scene : 'Transfer case not read yet: no split';
-            cv.text(src, x, 494, 18, t.dim);
+            if (s.demo) cv.text('Demo drive: ' + s.scene, x, 494, 18, t.dim);
+            else if (s.src === 'emu') cv.text('Emulator: xDrive front slider', x, 494, 18, t.dim, { literal: true });
+            else cv.text(SOURCE_TEXT[s.src] || SOURCE_TEXT.none, x, 494, 18, t.dim);
         }
 
         async function render() {
             const t = ctx.theme(), now = Date.now();
+            drawnAt = now;         // the transfer case is asked only while this screen is drawn
             const cv = ctx.canvas(W, H).clear(t.bg);
             const s = sample();
             // eased values: the split, whether torque flows at all, the front axle's light

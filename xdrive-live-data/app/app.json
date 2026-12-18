@@ -2,7 +2,7 @@
   "id": "xdrive_live_data",
   "title": "xDrive Live Data",
   "description": "The xDrive torque split between the front and rear axle, live, on a see-through 5 Series Touring",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "i18n": true,
   "vendor": "giuseppesalatino-boop",
   "loggingId": "OAB9",
@@ -20,6 +20,27 @@
       "_optional": "engine torque (without it the axle torques are not worked out) and the DSC mode",
       "statusActualValueTorque2": "rs",
       "statusDSCSwitchHMI": "rs"
+    },
+    "de.bmw.infrastructure.analytics.BasicDataSet": {
+      "_optional": "the car's own torque split; without it the split comes from the transfer case",
+      "basicDataSet": "s"
+    },
+    "com.harman.infotainment.systemfunctions.tasu.tasu.InternalTasu": {
+      "_instances": "SystemFunctionsInternalTasuInst1",
+      "_methods": [
+        "sendTasuRequest"
+      ],
+      "_broadcasts": [
+        "sendTasuResponse"
+      ]
+    }
+  },
+  "config": {
+    "xdrive": {
+      "comment": "As M Vitals: the transfer case unit (LMV, address 0x19 = 25), read-only UDS 22 DB32 LMV_MOMENT, asked only when the car's own split signal has nothing. Bytes 0-1: actual torque to the front axle, signed, Nm = raw / 4 (layout from BMW's LMV_G11 description). Split = front torque / (engine torque x gear ratio, demo.js RATIOS): an estimate (no converter multiplication, no losses).",
+      "front": [
+        {"ecu": 25, "did": "DB32", "bytes": 2, "at": 0, "factor": 0.25, "signed": true, "min": -200, "max": 2500, "note": "LMV_MOMENT.ISTMOMENT, actual torque to the front axle"}
+      ]
     }
   },
   "screens": [

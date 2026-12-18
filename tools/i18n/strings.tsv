@@ -743,6 +743,8 @@ Launch	Partenza da fermo	Start aus dem Stand	Salida	Старт с места	발
 Corner exit	Uscita di curva	Kurvenausgang	Salida de curva	Выход из поворота	코너 탈출	出弯	出彎	
 Slippery road	Fondo scivoloso	Glatte Fahrbahn	Firme deslizante	Скользкая дорога	미끄러운 노면	湿滑路面	濕滑路面	
 Motorway	Autostrada	Autobahn	Autopista	Автомагистраль	고속도로	高速公路	高速公路	
-Transfer case not read yet: no split	Ripartitore non ancora letto: nessuna ripartizione	Verteilergetriebe noch nicht gelesen: keine Verteilung	Caja de transferencia aún no leída: sin reparto	Раздаточная коробка ещё не считана: нет распределения	트랜스퍼 케이스 미확인: 배분 없음	分动器尚未读取：无分配	分動箱尚未讀取：無分配	
+Source: car's torque split signal	Fonte: segnale di riparto dell'auto	Quelle: Momentenverteilung des Fahrzeugs	Fuente: señal de reparto del coche	Источник: сигнал распределения от автомобиля	출처: 차량 토크 배분 신호	来源：车辆扭矩分配信号	來源：車輛扭力分配訊號	
+Source: transfer case (estimate)	Fonte: ripartitore di coppia (stima)	Quelle: Verteilergetriebe (Schätzung)	Fuente: caja de transferencia (estimación)	Источник: раздаточная коробка (оценка)	출처: 트랜스퍼 케이스 (추정)	来源：分动器（估算）	來源：分動箱（估算）	
+No split from the car or the transfer case	Nessun riparto da auto o ripartitore di coppia	Keine Verteilung von Fahrzeug oder Verteilergetriebe	Sin reparto del coche ni de la caja de transferencia	Нет распределения ни от автомобиля, ни от раздатки	차량 및 트랜스퍼 케이스에서 배분 정보 없음	车辆和分动器均无扭矩分配数据	車輛與分動箱皆無扭力分配資料	
 Metric (km/h, Nm)	Metriche (km/h, Nm)	Metrisch (km/h, Nm)	Métricas (km/h, Nm)	Метрические (км/ч, Нм)	미터법 (km/h, Nm)	公制 (km/h, Nm)	公制 (km/h, Nm)	
 Imperial (mph, lb-ft)	Imperiali (mph, lb-ft)	Imperial (mph, lb-ft)	Imperiales (mph, lb-ft)	Имперские (mph, lb-ft)	야드파운드법 (mph, lb-ft)	英制 (mph, lb-ft)	英制 (mph, lb-ft)	
