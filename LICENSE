@@ -20,5 +20,25 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-The idrive7-apps kit in vendor/idrive7-apps is cauliflowermossgrape's, under its own
-MIT licence (vendor/idrive7-apps/LICENSE).
+-------------------------------------------------------------------------------
+
+This licence covers the collection's own code. The parts below keep their own
+licences and copyright notices, in the files named:
+
+- true-time/, xdrive-live-data/: MIT (true-time/LICENSE, xdrive-live-data/LICENSE)
+- ecu-live-data/: MIT, Boostline contributors and giuseppesalatino-boop
+  (ecu-live-data/LICENSE)
+- dpf-monitoring/: MIT, giuseppesalatino-boop and sas46 (dpf-monitoring/LICENSE);
+  dpf-monitoring/app/cluster_render_client.js is Robert Nisipeanu's, under
+  MPL-2.0 (dpf-monitoring/app/LICENSE)
+- iptv-m3u/: app and kit MIT (iptv-m3u/LICENSE, iptv-m3u/kit/LICENSE.*,
+  iptv-m3u/NOTICE.md); the service and the player in iptv-m3u/native/ are
+  GPL-3.0-or-later (iptv-m3u/native/*/LICENSE), FFmpeg LGPL-2.1-or-later
+- vendor/idrive7-apps: the MGU app kit, cauliflowermossgrape's, MIT
+  (vendor/idrive7-apps/LICENSE); its GPU renderer is GPL-3.0-or-later
+  (vendor/idrive7-apps/kit/renderd/LICENSE)
+- vendor/boostline: Boostline contributors, MIT (vendor/boostline/LICENSE)
+- car-pull/mgu-custom-apps: GPL-3.0 (car-pull/mgu-custom-apps/LICENSE*)
+
+BMW, iDrive and xDrive are trademarks of BMW AG. This project is not affiliated
+with or endorsed by BMW AG.

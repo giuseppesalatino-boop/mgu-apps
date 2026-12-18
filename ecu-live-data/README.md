@@ -6,7 +6,7 @@ ECU Live Data is a fork of [boostline-idrive](https://github.com/clucraft/boostl
 
 It is built on [boostline-idrive](https://github.com/clucraft/boostline-idrive), which runs [Boostline](https://github.com/clucraft/Boostline)'s ECU logger on the head unit. It adds the diesel DDE (pages for turbo, DPF, EGR and injection, the DDE's own values as *Advanced PIDs*), torque and power from the car's own bus, a road dyno worked out as Virtual Dyno does, Power on / off, a Files page, and the app staying quiet while the car is switched off.
 
-> **Status (1.0.0):** run on a car: a G31 520d (B47, DDE 8.32 `d83bx7c0`), iDrive 7. The petrol (DME) side is Boostline's and hasn't been tried on a car with this app. Values and dyno figures are estimates from the car's data: check them against a proper tool before trusting them. 1.1.0 adds Virtual Dyno 1.6's additions (results as QR, kgm, graph up to) and the collection's new look. 1.2.0 speaks Italian, German, Spanish, Russian, Korean and Chinese (Simplified and Traditional) besides English: it follows the iDrive's language, or Settings > Language (see the collection's README, *Languages*). 1.3.0 is simpler, diesel first: six tiles a page (measured and target together), no Drag (True Time does it) and no Channels page, one Units setting, sliders for the sport display and the dyno; not yet tried on the car.
+> **Status (1.4.4):** verified on the car, a BMW 520d xDrive Touring (G31 LCI, B47 with 48 V mild hybrid, DDE 8.32 `d83bx7c0`), iDrive 7, installed from the MGU Store. The petrol (DME) side is Boostline's and hasn't been tried on a car with this app. Values and dyno figures are estimates from the car's data: check them against a proper tool before trusting them. 1.1.0 added Virtual Dyno 1.6's additions (results as QR, kgm, graph up to) and the collection's new look; 1.2.0 the languages (see the collection's README, *Languages*); 1.3.0 made it simpler, diesel first: six tiles a page (measured and target together), no Drag (True Time does it) and no Channels page, one Units setting, sliders for the sport display and the dyno.
 
 > **BMW's data isn't included.** The full channel set needs the BMW DME data you import yourself in Boostline's desktop app (see [On a car](#on-a-car)); without it the app reads the standard OBD-II channels. The car package contains BMW's SDK from your own head unit: build it yourself and never publish it.
 
@@ -463,7 +463,7 @@ Boostline isn't affiliated with the rooting tool or its authors, and can't help 
 
 ## What still needs a car
 
-Tried on a G31 520d (B47 DDE 8.32, iDrive 7): the head unit passes the block reads (`2C 01`), the DDE answers at most two dynamic DIDs per request (the app learns it by itself, see *A DDE that stays silent*), and the dyno from the car's signals gives plausible figures. Still open:
+Tried on a G31 520d xDrive Touring LCI (B47 48 V, DDE 8.32, iDrive 7): the head unit passes the block reads (`2C 01`), the DDE answers at most two dynamic DIDs per request (the app learns it by itself, see *A DDE that stays silent*), and the dyno from the car's signals gives plausible figures. Still open:
 
 - **Petrol (DME):** this app's DME side is Boostline's and hasn't been tried on a car.
 - **Other diesels:** a B57 or another DDE 8.x answers the same requests, but untried.
