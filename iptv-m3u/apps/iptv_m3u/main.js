@@ -25,6 +25,7 @@ const pack = require('./kit/pack');
 const svc = require('./svc');
 const park = require('./parkgate');
 const { createCarAudio } = require('./car_audio');
+const { createVolume } = require('./volume');
 const { createFullView } = require('./fullview');
 const LANGS = require('./langs');
 const { RenderClient } = require('./kit/renderd');
@@ -302,6 +303,10 @@ mgu.run({
             let exited = false;
             function audioSync() { audio.want(!exited && playing()); }
             process.once('exit', () => { try { audio.want(false); } catch (e) { /* ending */ } });
+            // the volume popup (0.1.5): the HMI shows none for the CarLife input, so the app draws its own for 2 s
+            const vol = createVolume(ctx.signals, log, path.join(ctx.dataDir, 'volume.json'));
+            let volUntil = 0;
+            vol.onChange(() => { volUntil = Date.now() + 2000; });
             function play(c, list) {
                 if (!c) return;
                 nextUp = null; exited = false;
@@ -1100,6 +1105,46 @@ mgu.run({
                 if (panel === 'channels') drawChannelsPanel(cv, A, by);
                 picBtn();
             }
+            /* ---------- the volume popup ---------- */
+            const VOL_RED = '#e7222e';   // BMW M red
+            // the black band beside the picture (Picture size Fit and Zoom keep its 16:9 shape; Fill and Stretch fill the width)
+            function sideBand(fullH) {
+                const mode = settingsGet('picture') || 'fit', fitW = Math.min(W, fullH * 16 / 9);
+                if (mode === 'fit') return (W - fitW) / 2;
+                if (mode === 'zoom') return (W - (fitW + W) / 2) / 2;
+                return 0;
+            }
+            // a speaker: crossed out at the lowest level, one wave low, two waves from a third up (lines and arcs only:
+            // the full view's recorder has no polygons)
+            function volIcon(cv, cx, cy, s) {
+                cv.fillRect(cx - 14, cy - 6, 7, 12, C.text);
+                for (let k = 0; k <= 8; k++) cv.fillRect(cx - 7 + k, cy - 6 - k, 1.5, 12 + 2 * k, C.text);
+                if (s.level <= s.min) { cv.line(cx + 7, cy - 7, cx + 19, cy + 7, 3, C.text); cv.line(cx + 7, cy + 7, cx + 19, cy - 7, 3, C.text); return; }
+                cv.arc(cx + 2, cy, 8, 11, 50, 130, C.text, { round: true });
+                if (s.frac >= 0.35) cv.arc(cx + 2, cy, 15, 18, 45, 135, C.text, { round: true });
+            }
+            // drawn last, over the page or the picture, while the car's sound is the app's: beside the picture (in the
+            // black band) when there is one wide enough, else across the top
+            function volPopup(cv, fullH, player, top) {
+                if (Date.now() >= volUntil || !audio.state().connected) return;
+                const s = vol.state();
+                if (!s) return;
+                const band = player ? sideBand(fullH) : 0, num = String(s.level);
+                if (band >= 90) {
+                    const cx = W - band / 2, iy = top + 34, ty = iy + 34, by = fullH - 74, th = Math.max(40, by - ty);
+                    volIcon(cv, cx + 2, iy, s);
+                    cv.roundRect(cx - 7, ty, 14, th, 7, A_('#ffffff', 0.18));
+                    if (s.frac > 0) { const fh = Math.max(14, Math.round(th * s.frac)); cv.roundRect(cx - 7, ty + th - fh, 14, fh, 7, VOL_RED); }
+                    cv.text(num, cx, fullH - 34, 26, C.text, Object.assign({ align: 'center' }, B));
+                    return;
+                }
+                const pw = 600, ph = 64, px = (W - pw) / 2, py = top + 16, tx = px + 84, tw = pw - 84 - 90;
+                cv.roundRect(px, py, pw, ph, ph / 2, A_('#000000', 0.82));
+                volIcon(cv, px + 46, py + ph / 2, s);
+                cv.roundRect(tx, py + ph / 2 - 7, tw, 14, 7, A_('#ffffff', 0.18));
+                if (s.frac > 0) cv.roundRect(tx, py + ph / 2 - 7, Math.max(14, Math.round(tw * s.frac)), 14, 7, VOL_RED);
+                cv.text(num, px + pw - 34, py + ph / 2 + 9, 26, C.text, Object.assign({ align: 'right' }, B));
+            }
             // what keeps a playing film's picture away (sound playing): the decoder's refusal, or no picture decoded in 8 s
             let blindSince = 0, noteSeen = null, noteUntil = 0;
             function pictureProblem(pb) {
@@ -1230,8 +1275,8 @@ mgu.run({
                 // the two the renderer puts in front (the newest shown is; on the car the page came back over it, black)
                 if (!(page === 'player' && fv.shown())) cv.fillRect(0, 0, W, fullH, C.bg);
                 if (page === 'player' && fv.shown()) {
-                    fv.draw((rec, FH) => drawPlayer(rec, { x: 96, y: 24, right: W - 40, bottom: FH - 20, w: W - 136, h: FH - 44, own: true }, FH));
-                } else if (page === 'player') drawPlayer(cv, A, fullH);
+                    fv.draw((rec, FH) => { drawPlayer(rec, { x: 96, y: 24, right: W - 40, bottom: FH - 20, w: W - 136, h: FH - 44, own: true }, FH); volPopup(rec, FH, true, 24); });
+                } else if (page === 'player') { drawPlayer(cv, A, fullH); volPopup(cv, fullH, true, A.y); }
                 else {
                     rail(cv, A);
                     const x0 = A.x + 128;
@@ -1239,6 +1284,7 @@ mgu.run({
                     else if (page === 'live') drawLive(cv, A, x0);
                     else if (page === 'search') drawSearch(cv, A, x0);
                     else drawHome(cv, A, x0);
+                    volPopup(cv, fullH, false, A.y);
                 }
                 if (toast && Date.now() < toast.until) {
                     const s = fit(cv, toast.text, 19, 800, B), tw = cv.textWidth(s, 19, B) + 52;
