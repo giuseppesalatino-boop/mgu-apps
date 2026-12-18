@@ -3,6 +3,9 @@
 How the xDrive transfer case shares the torque between the front and rear axle, on a see-through
 G31 5 Series Touring, for the BMW iDrive 7 (MGU) head unit. Read-only.
 
+> **Status (0.2.1):** verified on the car, a BMW 520d xDrive Touring (G31 LCI, B47 with 48 V mild hybrid), iDrive 7,
+> installed from the MGU Store.
+
 - **Picture**: where torque flows the driveline lights up in light blue: the rear whenever the engine
   drives, the front axle too when the transfer case sends torque forward.
 - **Left panel**: front / rear split in %, torque at each axle, engine torque, gear, speed, and the DSC

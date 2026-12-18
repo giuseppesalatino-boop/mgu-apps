@@ -2,6 +2,8 @@
 
 The diesel particulate filter of a BMW diesel on the iDrive 7 (MGU) head unit, in the look of BMW's own screens: soot and ash load, regenerations (live, interrupted, history), differential pressure and exhaust temperatures, with the rest of the after-treatment (AdBlue / SCR) and the engine's EGR, air, rail, boost and injector corrections. Everything is read from the diesel engine unit (DDE) and the AdBlue unit with UDS `0x22` ReadDataByIdentifier; the one write is the optional regeneration request (below), off by default.
 
+> **Status (1.6.4):** verified on the car, a BMW 520d xDrive Touring (G31 LCI, B47 with 48 V mild hybrid, DDE 8.3), iDrive 7, installed from the MGU Store. The notes under each version below say how far that version had been tried when it came out.
+
 - **Overview:** soot load and exhaust temperature as bars, a drawing of the filter with soot, ash, heat and the pressure difference, and the status (filter OK / regeneration due / running).
 - **Live data:** soot, pressure difference and both exhaust temperatures with their last 5 minutes; the other filter values as a list (the raw replies are on Details).
 - **History:** the regenerations the app has watched (soot before and after, duration, distance, peak heat, the distance before it), completed or interrupted, the intervals from the engine unit's memory, and the soot over the last 1,000 km as a sawtooth.

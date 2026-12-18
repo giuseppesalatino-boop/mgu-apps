@@ -4,7 +4,7 @@
 
 ![Acceleration: speed and elevation during a run](docs/acceleration.png)
 
-> **Status (1.1.0):** in use on a car (G31 520d, B47 DDE), installed from the MGU Store: runs, the DSC slope and the correction work. The engine unit's barometer is gone (the DDE's stayed put while driving), and with it Power on: the app reads only the car's own signals. 1.1.0 adds Results as QR, the exit speed of distance tests and the collection's new look (labels in normal case, the chosen tab and buttons lit from below), not yet tried on the car. 1.2.0 speaks Italian, German, Spanish, Russian, Korean and Chinese (Simplified and Traditional) besides English: it follows the iDrive's language, or Settings > Language (see the collection's README, *Languages*); not yet tried on the car.
+> **Status (1.3.1):** verified on the car, a BMW 520d xDrive Touring (G31 LCI, B47 with 48 V mild hybrid, DDE 8.32), iDrive 7, installed from the MGU Store: runs, the DSC slope and the correction work, Results as QR, the exit speed of distance tests, the collection's look and the languages. The engine unit's barometer is gone (the DDE's stayed put while driving), and with it Power on: the app reads only the car's own signals.
 
 ## What it does
 
