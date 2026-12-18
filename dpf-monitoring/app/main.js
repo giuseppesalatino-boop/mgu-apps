@@ -1009,8 +1009,9 @@ mgu.run({
             if (foreground && !was && !polling && !paused) { wantSlow = true; schedule(0); }
         };
         ui.onVisible(refreshForeground);
-        detCanScroll = !!ui.onScroll;
-        if (ui.onScroll) ui.onScroll((dy) => (page === DETAILS_PAGE ? detailScroll(dy) : false));
+        // the kit's page scrolling (a finger dragged on the page, the controller turned on it) is ctx.onScroll, not ui's
+        detCanScroll = typeof ctx.onScroll === 'function';
+        if (detCanScroll) ctx.onScroll((dy) => (page === DETAILS_PAGE ? detailScroll(dy) : false));
         if (ui.onFocus) ui.onFocus(refreshForeground);
         refreshForeground();
         if (ctx.settingsRow) ctx.settingsRow({label:'Cluster Render status',value:()=>cluster.status()});
