@@ -4252,11 +4252,11 @@ function createHeadUnitSession(opts) {
   const join2 = headUnitRuntime.joinPath;
   const host = {
     loadSettings: async () => Object.assign(defaultSettings(opts.dataDir), opts.settings ? opts.settings() : {}),
-    // the copy in the data folder, completed with the BMW data bundled with the app (app/bmw-dme-data.json): its entry
-    // entries the copy has not, and their diagnostic indexes the copy lacks
+    // the copy in the data folder, completed with the BMW data bundled with the app (app/bmw-dme-data.js: the Store
+    // build packs only .js files): the entries the copy has not, and their diagnostic indexes the copy lacks
     loadBmwData: async () => {
       const own = await readBmwData(join2(opts.dataDir, BMW_DATA_FILE));
-      const bundled = await readBmwData(join2(__dirname, BMW_DATA_FILE));
+      const bundled = readBundledBmwData();
       if (!own || !bundled) return own || bundled;
       for (const d of bundled.dmes) {
         const mine = own.dmes.find((x) => x.sgbd === d.sgbd);
@@ -4272,6 +4272,14 @@ function createHeadUnitSession(opts) {
     }
   };
   return new Session(host);
+}
+function readBundledBmwData() {
+  try {
+    const pack = require(headUnitRuntime.joinPath(__dirname, "bmw-dme-data.js"));
+    return pack && pack.format === 1 && Array.isArray(pack.dmes) ? JSON.parse(JSON.stringify(pack)) : null;
+  } catch (e) {
+    return null;
+  }
 }
 async function readBmwData(file) {
   try {
