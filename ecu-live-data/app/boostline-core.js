@@ -4252,7 +4252,19 @@ function createHeadUnitSession(opts) {
   const join2 = headUnitRuntime.joinPath;
   const host = {
     loadSettings: async () => Object.assign(defaultSettings(opts.dataDir), opts.settings ? opts.settings() : {}),
-    loadBmwData: async () => readBmwData(join2(opts.dataDir, BMW_DATA_FILE)),
+    // the copy in the data folder, completed with the BMW data bundled with the app (app/bmw-dme-data.json): its entry
+    // entries the copy has not, and their diagnostic indexes the copy lacks
+    loadBmwData: async () => {
+      const own = await readBmwData(join2(opts.dataDir, BMW_DATA_FILE));
+      const bundled = await readBmwData(join2(__dirname, BMW_DATA_FILE));
+      if (!own || !bundled) return own || bundled;
+      for (const d of bundled.dmes) {
+        const mine = own.dmes.find((x) => x.sgbd === d.sgbd);
+        if (!mine) own.dmes.push(d);
+        else mine.sgbdIndexes = [...new Set([...(mine.sgbdIndexes || []), ...d.sgbdIndexes])];
+      }
+      return own;
+    },
     dataPath: async (folder) => {
       const dir = join2(opts.dataDir, folder);
       makeDirs(dir);
