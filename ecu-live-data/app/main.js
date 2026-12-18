@@ -251,7 +251,9 @@ mgu.run({
         // the injector corrections as a definition file (rewritten at every start, so that it follows the app)
         try {
             const defDir = path.join(ctx.dataDir, 'Definitions');
-            fs.mkdirSync(defDir, { recursive: true });
+            // (Node 8 on the head unit has no { recursive: true }: an existing folder threw EEXIST and the file
+            // was never written)
+            for (const d of [ctx.dataDir, defDir]) { try { fs.mkdirSync(d); } catch (e) { if (e.code !== 'EEXIST') throw e; } }
             fs.writeFileSync(path.join(defDir, 'ecu-live-data-injectors.json'), JSON.stringify(INJ_DEFS, null, 1));
         } catch (e) { log.warn('definitions: ' + e.message); }
         const customTiles = (p) => (Array.isArray(appState.pageTiles[p.name]) ? appState.pageTiles[p.name].map(String) : null);
