@@ -851,3 +851,40 @@ Back to the built-in Italian playlist	Di nuovo la lista italiana di serie	Wieder
 Go back to the built-in Italian playlist	Torna alla lista italiana di serie	Zur integrierten italienischen Liste zurück	Volver a la lista italiana incluida	Вернуть встроенный итальянский список	기본 이탈리아 목록으로 되돌리기	恢复内置意大利列表	恢復內建義大利清單	iptv_m3u
 Keep mine	Tieni la mia	Meine behalten	Conservar la mía	Оставить мой	내 목록 유지	保留我的	保留我的	iptv_m3u
 Go back now (mine is deleted)	Torna ora (la mia viene eliminata)	Jetzt zurück (meine wird gelöscht)	Volver ahora (la mía se elimina)	Вернуть (мой будет удалён)	지금 되돌리기(내 목록 삭제)	立即恢复（删除我的列表）	立即恢復（刪除我的清單）	iptv_m3u
+AdBlue and SCR	AdBlue e SCR	AdBlue und SCR	AdBlue y SCR	AdBlue и SCR	AdBlue 및 SCR	AdBlue 与 SCR	AdBlue 與 SCR	
+AdBlue consumption	Consumo AdBlue	AdBlue-Verbrauch	Consumo de AdBlue	Расход AdBlue	AdBlue 소모량	AdBlue 消耗	AdBlue 消耗	
+AdBlue dosing	Dosaggio AdBlue	AdBlue-Dosierung	Dosificación de AdBlue	Дозирование AdBlue	AdBlue 분사	AdBlue 喷射	AdBlue 噴射	
+AdBlue dosing correction	Correzione dosaggio AdBlue	AdBlue-Dosierkorrektur	Corrección de dosificación de AdBlue	Коррекция дозирования AdBlue	AdBlue 분사량 보정	AdBlue 喷射量修正	AdBlue 噴射量修正	
+AdBlue dosing ready	Dosaggio AdBlue pronto	AdBlue-Dosierung bereit	Dosificación de AdBlue lista	Дозирование AdBlue готово	AdBlue 분사 준비	AdBlue 喷射就绪	AdBlue 噴射就緒	
+AdBlue in the tank	AdBlue nel serbatoio	AdBlue im Tank	AdBlue en el depósito	AdBlue в баке	탱크 내 AdBlue	罐内 AdBlue	罐內 AdBlue	
+AdBlue temperature in the tank	Temperatura AdBlue nel serbatoio	AdBlue-Temperatur im Tank	Temperatura del AdBlue en el depósito	Температура AdBlue в баке	탱크 내 AdBlue 온도	罐内 AdBlue 温度	罐內 AdBlue 溫度	
+AdBlue unit	Centralina AdBlue	AdBlue-Steuergerät	Unidad AdBlue	Блок AdBlue	AdBlue 제어장치	AdBlue 控制单元	AdBlue 控制單元	
+AdBlue used since engine start	AdBlue usato dall'avvio del motore	AdBlue seit Motorstart verbraucht	AdBlue usado desde el arranque	AdBlue израсходовано с запуска	시동 후 사용한 AdBlue	自发动机启动消耗的 AdBlue	自引擎啟動消耗的 AdBlue	
+Check the injector or the AdBlue	Controlla iniettore o AdBlue	Injektor oder AdBlue prüfen	Revisa el inyector o el AdBlue	Проверьте форсунку или AdBlue	인젝터 또는 AdBlue 점검	检查喷嘴或 AdBlue	檢查噴嘴或 AdBlue	
+Dosing correction	Correzione dosaggio	Dosierkorrektur	Corrección de dosificación	Коррекция дозирования	분사량 보정	喷射量修正	噴射量修正	
+EGR, air and boost	EGR, aria e sovralimentazione	AGR, Luft und Ladedruck	EGR, aire y sobrealimentación	EGR, воздух и наддув	EGR, 공기 및 과급	EGR、进气与增压	EGR、進氣與增壓	
+Efficiency per temperature range	Rendimento per fascia di temperatura	Wirkungsgrad je Temperaturbereich	Rendimiento por rango de temperatura	КПД по диапазонам температуры	온도 구간별 효율	各温度区间效率	各溫度區間效率	
+Fault below	Guasto sotto	Fehler unter	Avería por debajo de	Ошибка ниже	고장 기준 미만	故障低于	故障低於	
+Fuel injected / requested	Carburante iniettato / richiesto	Eingespritzt / angefordert	Combustible inyectado / solicitado	Топливо впрыснуто / запрошено	분사 / 요청 연료량	喷油量 实际 / 请求	噴油量 實際 / 請求	
+Fuel injected per stroke	Carburante iniettato per corsa	Eingespritzte Menge pro Hub	Combustible inyectado por carrera	Впрыснуто топлива за такт	행정당 분사 연료량	每冲程喷油量	每衝程噴油量	
+Fuel requested per stroke	Carburante richiesto per corsa	Angeforderte Menge pro Hub	Combustible solicitado por carrera	Запрошено топлива за такт	행정당 요청 연료량	每冲程请求喷油量	每衝程請求噴油量	
+Injector corrections (mg/stroke)	Correzioni iniettori (mg/corsa)	Injektorkorrekturen (mg/Hub)	Correcciones de inyectores (mg/carrera)	Коррекции форсунок (мг/такт)	인젝터 보정 (mg/행정)	喷油器修正（mg/冲程）	噴油器修正（mg/衝程）	
+Link	Collegamento	Verbindung	Conexión	Связь	연결	连接	連線	
+Normal	Normale	Normal	Normal	Норма	정상	正常	正常	
+Not measured yet	Non ancora misurato	Noch nicht gemessen	Aún no medido	Ещё не измерено	아직 측정되지 않음	尚未测量	尚未測量	
+Not ready	Non pronto	Nicht bereit	No listo	Не готово	준비 안 됨	未就绪	未就緒	
+Particulate filter	Filtro antiparticolato	Partikelfilter	Filtro de partículas	Сажевый фильтр	배기 미립자 필터	颗粒过滤器	顆粒過濾器	
+Ready	Pronto	Bereit	Listo	Готово	준비됨	就绪	就緒	
+Requests / replies / no answer	Richieste / risposte / senza risposta	Anfragen / Antworten / ohne Antwort	Solicitudes / respuestas / sin respuesta	Запросы / ответы / без ответа	요청 / 응답 / 무응답	请求 / 应答 / 无应答	請求 / 回應 / 無回應	
+SCR catalyst / before it	Catalizzatore SCR / a monte	SCR-Katalysator / davor	Catalizador SCR / antes	Катализатор SCR / перед ним	SCR 촉매 / 앞단	SCR 催化器 / 之前	SCR 觸媒 / 之前	
+SCR efficiency	Rendimento SCR	SCR-Wirkungsgrad	Rendimiento SCR	КПД SCR	SCR 효율	SCR 效率	SCR 效率	
+SCR efficiency, range 1	Rendimento SCR, fascia 1	SCR-Wirkungsgrad, Bereich 1	Rendimiento SCR, rango 1	КПД SCR, диапазон 1	SCR 효율, 구간 1	SCR 效率，区间 1	SCR 效率，區間 1	
+SCR efficiency, range 2	Rendimento SCR, fascia 2	SCR-Wirkungsgrad, Bereich 2	Rendimiento SCR, rango 2	КПД SCR, диапазон 2	SCR 효율, 구간 2	SCR 效率，区间 2	SCR 效率，區間 2	
+SCR efficiency, range 3	Rendimento SCR, fascia 3	SCR-Wirkungsgrad, Bereich 3	Rendimiento SCR, rango 3	КПД SCR, диапазон 3	SCR 효율, 구간 3	SCR 效率，区间 3	SCR 效率，區間 3	
+SCR fault threshold, range 1	Soglia guasto SCR, fascia 1	SCR-Fehlerschwelle, Bereich 1	Umbral de avería SCR, rango 1	Порог ошибки SCR, диапазон 1	SCR 고장 기준, 구간 1	SCR 故障阈值，区间 1	SCR 故障閾值，區間 1	
+SCR fault threshold, range 2	Soglia guasto SCR, fascia 2	SCR-Fehlerschwelle, Bereich 2	Umbral de avería SCR, rango 2	Порог ошибки SCR, диапазон 2	SCR 고장 기준, 구간 2	SCR 故障阈值，区间 2	SCR 故障閾值，區間 2	
+SCR fault threshold, range 3	Soglia guasto SCR, fascia 3	SCR-Fehlerschwelle, Bereich 3	Umbral de avería SCR, rango 3	Порог ошибки SCR, диапазон 3	SCR 고장 기준, 구간 3	SCR 故障阈值，区间 3	SCR 故障閾值，區間 3	
+SCR system fault	Errore sistema SCR	SCR-Systemfehler	Avería del sistema SCR	Ошибка системы SCR	SCR 시스템 고장	SCR 系统故障	SCR 系統故障	
+Values hidden (Settings)	Valori nascosti (Impostazioni)	Ausgeblendete Werte (Einstellungen)	Valores ocultos (Ajustes)	Скрытые значения (Настройки)	숨긴 값 (설정)	已隐藏的值（设置）	已隱藏的值（設定）	
+Weakest range	Fascia più debole	Schwächster Bereich	Rango más débil	Самый слабый диапазон	가장 약한 구간	最弱区间	最弱區間	
+since start	dall'avvio	seit Start	desde el arranque	с запуска	시동 후	自启动	自啟動	
