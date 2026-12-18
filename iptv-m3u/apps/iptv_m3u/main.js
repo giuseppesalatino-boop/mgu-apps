@@ -297,11 +297,14 @@ mgu.run({
 
             /* ---------- playing ---------- */
             const audio = createCarAudio(ctx.signals, log, path.join(ctx.dataDir, 'audio.json'));
-            function audioSync() { audio.want(playing()); }
+            // after Exit the speakers stay given back until a channel is chosen again (a poll that left before the stop
+            // still says "playing" and would connect them once more)
+            let exited = false;
+            function audioSync() { audio.want(!exited && playing()); }
             process.once('exit', () => { try { audio.want(false); } catch (e) { /* ending */ } });
             function play(c, list) {
                 if (!c) return;
-                nextUp = null;
+                nextUp = null; exited = false;
                 playingCh = { id: c.id, name: c.name, icon: c.icon || '', cat: c.cat || '' };
                 playingFilm = null;
                 if (list) zapList = list;
@@ -542,7 +545,7 @@ mgu.run({
                 });
             }
             function playFilm(f, start) {
-                nextUp = null;
+                nextUp = null; exited = false;
                 playingFilm = f; playingCh = null; panel = null;
                 page = 'player'; overlayUntil = Date.now() + 6000;
                 svc.ask({ cmd: 'film-play', kind: f.kind, id: f.id, ext: f.ext, name: f.name, start: Math.floor(start || 0), duration: f.duration || 0 }).then(poll, (e) => say(e.message));
@@ -667,7 +670,7 @@ mgu.run({
                 const x = A.x, w = 108;
                 cv.roundRect(x, A.y, w, A.h, 28, C.rail);
                 const items = [['home', L_('Home')], ['live', L_('Channels')], ['search', L_('Search')], ['signin', L_('Playlist')]];
-                const step = Math.min(96, (A.h - 40) / items.length);
+                const step = Math.min(96, (A.h - 48) / (items.length + 1));   // + Exit, at the bottom
                 items.forEach((it, i) => {
                     const cy = A.y + 24 + i * step + step / 2;
                     const on = page === it[0] || (page === 'detail' && detail && detail.kind === it[0]);
@@ -677,6 +680,19 @@ mgu.run({
                     cv.text(it[1], x + w / 2, cy + 26, 15, col, Object.assign({ align: 'center' }, on ? B : M));
                     btn(cv, 'rail_' + it[0], x + 6, cy - step / 2 + 4, w - 12, step - 8, () => go(it[0]), 20);
                 });
+                const ey = A.y + A.h - 24 - step / 2;
+                icon(cv, 'exit', x + w / 2, ey - 12, '#e8e8ec');
+                cv.text(L_('Exit'), x + w / 2, ey + 26, 15, '#e8e8ec', Object.assign({ align: 'center' }, M));
+                btn(cv, 'rail_exit', x + 6, ey - step / 2 + 4, w - 12, step - 8, exitApp, 20);
+            }
+            /** Exit: the channel or film stops, the car's speakers go back (connection 287 -> 1024 undone) and the screen closes. */
+            function exitApp() {
+                exited = true;
+                if (playingCh || playingFilm) stopPlay();
+                else svc.ask({ cmd: 'stop' }).catch(() => {});
+                audio.want(false);
+                page = 'home'; panel = null;
+                Promise.resolve(ui.close('MAIN')).catch((e) => log.warn('exit: ' + (e && e.message || e)));
             }
             function go(p) {
                 panel = null;
@@ -693,6 +709,8 @@ mgu.run({
                     cv.line(cx, cy + 2, cx, cy + 15, 3.5, col);
                 } else if (kind === 'search') {
                     cv.arc(cx - 3, cy - 3, 9, 12.5, 0, 360, col); cv.line(cx + 5, cy + 5, cx + 14, cy + 14, 4, col);
+                } else if (kind === 'exit') {
+                    cv.arc(cx, cy + 2, 11, 14.5, 40, 320, col, { round: true }); cv.line(cx, cy - 15, cx, cy + 1, 3.5, col);
                 } else if (kind === 'signin') {
                     cv.strokeRoundRect(cx - 16, cy - 12, 32, 21, 4, 3.5, col); cv.line(cx - 8, cy + 15, cx + 8, cy + 15, 3.5, col);
                 } else if (kind === 'phone') {

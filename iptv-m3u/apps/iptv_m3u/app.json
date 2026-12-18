@@ -2,7 +2,7 @@
   "id": "iptv_m3u",
   "title": "IPTV M3U",
   "description": "Live TV on the centre screen, with a list of free Italian channels already in it: favourites with what is on now, the TV guide (XMLTV), groups, search and a full-screen player. For other countries, load your own M3U list from your phone (QR code): a link or a .m3u file, kept on this car's head unit only. The picture shows while parked; the sound plays on the car's speakers; the steering wheel's skip changes the channel. Needs the IPTV M3U service and a GPU renderer from the Store.",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "internet": true,
   "vendor": "beppe",
   "loggingId": "OBM3",
