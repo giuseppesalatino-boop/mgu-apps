@@ -2,7 +2,7 @@
   "id": "xdrive_live_data",
   "title": "xDrive Live Data",
   "description": "The xDrive torque split between the front and rear axle, live, on a see-through 5 Series Touring",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "i18n": true,
   "vendor": "giuseppesalatino-boop",
   "loggingId": "OAB9",

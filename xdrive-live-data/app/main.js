@@ -43,6 +43,9 @@ const dscOf = (x) => DSC_MODES[x] || null;
 const SPLIT_STALE = 10000;
 const SPLIT_OK = (q) => q === undefined || q === null || q === 2 || q === 10 ||
     q === 'SIGNALWERT_IST_GUELTIG' || q === 'SIGNALWERT_IST_GUELTIG__REKALIBRIERUNGSBEDARF';
+/** Torque out of the gearbox: engine torque x the gear's ratio; with no gear in (P / N, as at start-up) the
+ *  engine torque itself, so the rear axle still shows what the transfer case doesn't send forward. */
+const gearboxOut = (engineNm, gear) => (G.isNum(engineNm) ? engineNm * (gear > 0 && RATIOS[gear - 1] ? RATIOS[gear - 1] : 1) : null);
 const SOURCE_TEXT = {
     car: "Source: car's torque split signal",
     lmv: 'Source: transfer case (estimate)',
@@ -118,7 +121,7 @@ mgu.run({
             const now = Date.now();
             if (carSplitFresh()) return { front: 1 - Math.max(0, Math.min(1, splitRear / 100)), frontNm: null, src: 'car' };
             if (G.isNum(lmvNm) && now - lmvAt < 3000) {
-                const ratio = RATIOS[(d.gear || 0) - 1], input = G.isNum(d.torque) && ratio ? d.torque * ratio : null;
+                const input = gearboxOut(d.torque, d.gear);
                 if (lmvNm <= 5) return { front: 0, frontNm: lmvNm, src: 'lmv' };              // clutch open: all rear
                 if (input > 50) return { front: Math.max(0, Math.min(1, lmvNm / input)), frontNm: lmvNm, src: 'lmv' };
                 return { front: null, frontNm: lmvNm, src: 'lmv' };
@@ -168,7 +171,7 @@ mgu.run({
                 cv.fillRect(bx + fw - 1, by - 5, 2, bh + 10, t.text);
             }
             // the numbers behind it
-            const out = G.isNum(s.engineNm) && s.gear > 0 ? s.engineNm * RATIOS[s.gear - 1] : null;
+            const out = gearboxOut(s.engineNm, s.gear);
             // Settings > Units: imperial shows lb-ft and mph
             const imp = ctx.settings.get('units') === 'imperial';
             const nm = (v) => (G.isNum(v) ? (imp ? Math.round(v * 0.737562) + ' lb-ft' : Math.round(v) + ' Nm') : '--');
@@ -198,12 +201,17 @@ mgu.run({
             const cv = ctx.canvas(W, H).clear(t.bg);
             const s = sample();
             // eased values: the split, whether torque flows at all, the front axle's light
-            const on = G.isNum(s.engineNm) && s.engineNm > 15 && G.isNum(s.front) ? 1 : 0;
+            // torque flows once the engine gives some (5 Nm: the same threshold as the transfer case's open clutch)
+            const on = G.isNum(s.engineNm) && s.engineNm > 5 && G.isNum(s.front) ? 1 : 0;
             const front = G.isNum(s.front) ? G.smooth('xd-front', on ? s.front : 0) : null;
             const view = { front: G.isNum(s.front) ? (on ? front : 0) : null };
             const f = G.isNum(front) ? front : 0;
             const known = G.isNum(front);
-            const st = { rearOn: !!on, frontOn: !!on && f > 0.01, rear: known ? on * (1 - f) : null, front: known ? on * f : null, t: (now - t0) / 1000 };
+            // the picture lights and draws arrows only while the car moves: not in P / N (gear 0) and not at 0 km/h
+            // (an unknown gear or speed doesn't hold it back); the numbers on the left stay as they are
+            const moving = s.gear !== 0 && !(G.isNum(s.speed) && s.speed < 1) ? 1 : 0;
+            const go = on * moving;
+            const st = { rearOn: !!go, frontOn: !!go && f > 0.01, rear: known ? go * (1 - f) : null, front: known ? go * f : null, t: (now - t0) / 1000 };
             // light blue where torque flows: the rear whenever the engine drives, the front when the transfer case sends some forward
             scene.draw(cv, st);
             panel(cv, t, s, view);
