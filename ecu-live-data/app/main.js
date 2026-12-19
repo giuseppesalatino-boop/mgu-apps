@@ -37,7 +37,7 @@ const { TasuLink } = require('./tasu-link');
 const { DynoRuns } = require('./runs');
 const picker = require('./picker');
 const files = require('./files');
-const { BusValues } = require('./bus');
+const { BusValues, IDS, GEARBOX_FROM } = require('./bus');
 const { Awake } = require('./awake');
 const vdyno = require('./vdyno');
 /** The channels a capture's view charts and sums up, in this order (those the capture has). */
@@ -102,6 +102,12 @@ const INJ_DEFS = {
         id: 'inj.corr' + n, name: 'Injector correction ' + n, group: 'Fuel', unit: 'mg', quantity: 'none', decimals: 2, min: -5, max: 5,
         source: { type: 'did', did: '0x' + (0x5590 + n).toString(16), offset: 0, length: 2, didLength: 2, scale: 0.01, add: -327.67 },
     })),
+};
+/** The gearbox unit's oil temperature (ZF 8HP, EGS 0x18, as M Vitals reads it), for the cars that don't send it on the bus. */
+const EGS_DEFS = {
+    name: 'ECU Live Data: gearbox oil temperature (EGS)', ecuAddress: 0x18,
+    channels: [{ id: 'egs.oil_temp', name: 'Gearbox oil temp (EGS)', group: 'Temperatures', unit: '°C', quantity: 'temperature', decimals: 0, min: -20, max: 150,
+        source: { type: 'did', did: '0x6000', offset: 0, length: 1, scale: 1, add: -40 } }],
 };
 /** The pages that read only what they need (fast mode). */
 const FAST_KINDS = ['dyno'];
@@ -256,6 +262,7 @@ mgu.run({
             // was never written)
             for (const d of [ctx.dataDir, defDir]) { try { fs.mkdirSync(d); } catch (e) { if (e.code !== 'EEXIST') throw e; } }
             fs.writeFileSync(path.join(defDir, 'ecu-live-data-injectors.json'), JSON.stringify(INJ_DEFS, null, 1));
+            fs.writeFileSync(path.join(defDir, 'ecu-live-data-gearbox.json'), JSON.stringify(EGS_DEFS, null, 1));
         } catch (e) { log.warn('definitions: ' + e.message); }
         const customTiles = (p) => (Array.isArray(appState.pageTiles[p.name]) ? appState.pageTiles[p.name].map(String) : null);
         /** an actual's target too, so that the pair shares its tile */
@@ -289,6 +296,7 @@ mgu.run({
             } catch (e) { log.error('stream', e); } finally { applying = false; }
         };
         let streamedFrom = null;
+        let gearboxSaid = false, gearboxFrom = null;
         let captureView = null;            // the Files page's capture: { item, loading, summary, error }
 
         // one setting, Units: metric or imperial, and every unit follows it (mixture always as lambda)
@@ -332,7 +340,8 @@ mgu.run({
             // (a worked-out channel for one kind of engine only: not on the other)
             const engine = isDiesel(new Map(list.map((c) => [c.id, c]))) ? 'diesel' : 'petrol';
             if (engine === 'diesel' || list.some((c) => c.id === 'engine.rpm')) ecuKind = engine;
-            channels = new Map(list.filter((c) => !c.engine || c.engine === engine).map((c) => [c.id, c])); latest.clear(); traces.clear(); streamed = new Set(); streamedFrom = null; });
+            channels = new Map(list.filter((c) => !c.engine || c.engine === engine).map((c) => [c.id, c])); latest.clear(); traces.clear(); streamed = new Set(); streamedFrom = null;
+            gearboxSaid = false; gearboxFrom = null; });
         session.on('status', (s) => {
             const was = status.recording;
             status = s;
@@ -351,6 +360,16 @@ mgu.run({
             }
             for (let r = 0; r < b.rows.length; r++) {
                 const row = b.rows[r], t = b.t[r];
+                if (!gearboxSaid && streamed.has(IDS.gearboxOil)) {
+                    // once a connection, after a few seconds: where the gearbox oil temperature comes from (Status, Log)
+                    if (gearboxFrom === null) gearboxFrom = t;
+                    else if (t - gearboxFrom > 5) {
+                        gearboxSaid = true;
+                        const at = (id) => { const v = row[b.channelIds.indexOf(id)]; return isNum(v) ? v : '--'; };
+                        addLine('Gearbox oil: bus ' + (isNum(bus.get('gearbox')) ? bus.get('gearbox') : '--')
+                            + GEARBOX_FROM.filter((id) => channels.has(id)).map((id) => ', ' + id + ' ' + at(id)).join(''));
+                    }
+                }
                 for (let i = 0; i < b.channelIds.length; i++) if (isNum(row[i])) latest.set(b.channelIds[i], row[i]);
                 if (t - traceT < TRACE_STEP_S) continue;
                 traceT = t;

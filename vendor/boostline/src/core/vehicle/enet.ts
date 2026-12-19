@@ -110,6 +110,8 @@ const SUBNET_PROBE_TIMEOUT_MS = 500
 const CONNECT_TIMEOUT_MS = 3000
 const IDENT_TIMEOUT_MS = 1500
 const PID_PROBE_TIMEOUT_MS = 500
+/** ECUs whose values change slowly (EGS: the gearbox oil): asked once in so many ms, the last value stays meanwhile. */
+const SLOW_ECUS = new Map<number, number>([[0x18, 2000]])
 /** A DID not answered: how long it is left out (doubling up to the most), and how recent another answer must be. */
 const SILENT_PAUSE_MS = 10_000
 const SILENT_PAUSE_MAX_MS = 60_000
@@ -1033,12 +1035,23 @@ class PollStream {
     const ratePeriodMs = maxRateHz !== undefined && maxRateHz > 0 ? 1000 / maxRateHz : 0
     let lastTesterPresent = t0
     const values = new Map<string, number>()
+    const slow = new Map<number, { at: number; values: Map<string, number> }>()
     try {
       while (!this.stopped) {
         if (!session.conn.isOpen) throw new HsfzConnectionClosedError('connection closed')
         const start = performance.now()
         values.clear()
-        for (const [target, reads] of this.didReads) await this.pollDids(target, reads, values)
+        for (const [target, reads] of this.didReads) {
+          const every = SLOW_ECUS.get(target)
+          if (every === undefined) { await this.pollDids(target, reads, values); continue }
+          let held = slow.get(target)
+          if (!held || start - held.at >= every) {
+            held = { at: start, values: new Map() }
+            slow.set(target, held)
+            await this.pollDids(target, reads, held.values)
+          }
+          held.values.forEach((v, id) => values.set(id, v))
+        }
         for (const read of this.memoryReads) await this.pollMemory(read, values)
         for (const step of this.derived) {
           values.set(step.channelId, step.compute(step.inputs.map((id) => values.get(id) ?? NaN)))

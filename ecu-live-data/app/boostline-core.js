@@ -1524,6 +1524,7 @@ var SUBNET_PROBE_TIMEOUT_MS = 500;
 var CONNECT_TIMEOUT_MS = 3e3;
 var IDENT_TIMEOUT_MS = 1500;
 var PID_PROBE_TIMEOUT_MS = 500;
+var SLOW_ECUS = /* @__PURE__ */ new Map([[24, 2e3]]);
 var SILENT_PAUSE_MS = 1e4;
 var SILENT_PAUSE_MAX_MS = 6e4;
 var SILENT_ALIVE_MS = 1e4;
@@ -2231,12 +2232,26 @@ var PollStream = class _PollStream {
     const ratePeriodMs = maxRateHz !== void 0 && maxRateHz > 0 ? 1e3 / maxRateHz : 0;
     let lastTesterPresent = t0;
     const values = /* @__PURE__ */ new Map();
+    const slow = /* @__PURE__ */ new Map();
     try {
       while (!this.stopped) {
         if (!session.conn.isOpen) throw new HsfzConnectionClosedError("connection closed");
         const start = performance.now();
         values.clear();
-        for (const [target, reads] of this.didReads) await this.pollDids(target, reads, values);
+        for (const [target, reads] of this.didReads) {
+          const every = SLOW_ECUS.get(target);
+          if (every === void 0) {
+            await this.pollDids(target, reads, values);
+            continue;
+          }
+          let held = slow.get(target);
+          if (!held || start - held.at >= every) {
+            held = { at: start, values: /* @__PURE__ */ new Map() };
+            slow.set(target, held);
+            await this.pollDids(target, reads, held.values);
+          }
+          held.values.forEach((v, id) => values.set(id, v));
+        }
         for (const read of this.memoryReads) await this.pollMemory(read, values);
         for (const step of this.derived) {
           values.set(step.channelId, step.compute(step.inputs.map((id) => {

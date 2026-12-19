@@ -457,6 +457,15 @@ test('a DID the ECU never answers is left out for a while: it doesn\'t hold back
     } finally { await h.session.disconnect(); }
 });
 
+test('gearbox oil: the bus, else the DDE, else the gearbox unit; empty fields don\'t count', () => {
+    const { gearboxOil } = require(path.join(stage, 'bus.js'));
+    const from = (o) => (id) => (id in o ? o[id] : NaN);
+    assert.strictEqual(gearboxOil(71, from({ 'dme.46f0': 60 })), 71);
+    assert.strictEqual(gearboxOil(NaN, from({ 'dme.46f0': 215, 'dme.46f1': -40, 'dme.4f7b': 62, 'egs.oil_temp': 63 })), 62);
+    assert.strictEqual(gearboxOil(0, from({ 'egs.oil_temp': 63 })), 63);
+    assert.strictEqual(gearboxOil(NaN, from({})), undefined);
+});
+
 test('picked channels are streamed and captured, the rest not; Session stops at MAX_STREAMED', async () => {
     const dir = dataDir(true);
     const h = await headUnit(fakeDme(quiet), { dataDir: dir });

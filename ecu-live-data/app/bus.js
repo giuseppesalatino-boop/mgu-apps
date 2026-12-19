@@ -72,7 +72,7 @@ const DEFS = [
     { id: IDS.oil, name: 'Oil temp (car bus)', group: 'Temperatures', unit: '°C', quantity: 'temperature', decimals: 0, min: -20, max: 150,
         description: 'The engine oil temperature the car shows (what M Vitals shows)' },
     { id: IDS.gearboxOil, name: 'Gearbox oil temp (car bus)', group: 'Temperatures', unit: '°C', quantity: 'temperature', decimals: 0, min: -20, max: 150,
-        description: 'The gearbox oil temperature the car sends (what M Vitals shows); none until it has moved' },
+        description: 'The gearbox oil temperature the car sends (what M Vitals shows), else the one the DDE or the gearbox unit (EGS) has' },
     { id: IDS.regenActive, name: 'DPF regeneration active', group: 'Exhaust', unit: '', quantity: 'none', decimals: 0, min: 0, max: 1,
         states: { 0: 'NO', 1: 'YES' }, engine: 'diesel',
         description: 'The DDE asks for a regeneration and the exhaust before the DPF is above ' + REGEN_HOT_C + ' °C' },
@@ -85,7 +85,10 @@ const DEFS = [
 ];
 
 /** The adapter channels each worked-out channel reads from its sample. */
-const NEEDS = { 'power.dde': ['engine.rpm', 'load.torque.actual'], 'dpf.regen_active': ['dpf.regen_request', 'exhaust.egt_pre_dpf'] };
+// (the gearbox oil: many cars never fill the bus field; the DDE has the temperature the gearbox sends it, the
+// gearbox unit (EGS) its own: the first of them with a value shows)
+const GEARBOX_FROM = ['temp.trans', 'dme.46f0', 'dme.46f1', 'dme.4f7b', 'egs.oil_temp'];
+const NEEDS = { 'bus.gearbox_oil': GEARBOX_FROM, 'power.dde': ['engine.rpm', 'load.torque.actual'], 'dpf.regen_active': ['dpf.regen_request', 'exhaust.egt_pre_dpf'] };
 
 const torqueNm = (raw) => (typeof raw === 'number' && raw >= 0 && raw < 4095 ? raw * 0.5 - 1023.5 : NaN);
 // BMW's scalings (the kit's car.js: M Laptimer's TypeConverters)
@@ -94,6 +97,9 @@ const rpmOf = (raw) => scaled(raw, 0.25, 0);
 const speedOf = (raw) => scaled(raw, 0.015625, 0);
 const gOf = (raw) => scaled(raw, 0.002, -65) / 9.80665;
 const temp = (raw) => (typeof raw === 'number' && raw >= 0 && raw < 255 ? raw - 48 : NaN);
+/** A gearbox oil temperature that is one: not the fields' empty values (raw 0 and 255: -40 / 215 °C, or a flat 0 °C). */
+const oilTemp = (v) => (isFinite(v) && v !== 0 && v > -39 && v < 170 ? v : NaN);
+const gearboxOil = (bus, sample) => [bus].concat(GEARBOX_FROM.map(sample)).map(oilTemp).find(isFinite);
 const percent = (raw) => (typeof raw === 'number' && raw >= 0 && raw < 255 ? raw : NaN);
 /** 1 while a regeneration runs, 0 when none, NaN without the request; without the temperature, the request alone. */
 const regenActive = (req, egt) => (!isFinite(req) ? NaN : req <= 0 ? 0 : !isFinite(egt) || egt >= REGEN_HOT_C ? 1 : 0);
@@ -190,7 +196,7 @@ class BusValues {
             case IDS.powerSport: return this.get('powerPct') / 100 * (m.kw || NaN);
             case IDS.powerBus: return kw(this.get('torque'), this.rpm(sample));
             case IDS.oil: return this.get('oil');
-            case IDS.gearboxOil: return this.get('gearbox');
+            case IDS.gearboxOil: { const v = gearboxOil(this.get('gearbox'), sample); return v === undefined ? NaN : v; }
             case IDS.regenActive: return regenActive(sample('dpf.regen_request'), sample('exhaust.egt_pre_dpf'));
             case IDS.rpm: return this.get('rpm');
             case IDS.speed: return this.get('speed');
@@ -217,4 +223,4 @@ class BusValues {
     }
 }
 
-module.exports = { BusValues, IDS, DEFS, NEEDS, regenActive, REGEN_HOT_C, torqueNm, percent, temp, kw, rpmOf, speedOf, gOf };
+module.exports = { BusValues, IDS, DEFS, NEEDS, GEARBOX_FROM, gearboxOil, regenActive, REGEN_HOT_C, torqueNm, percent, temp, kw, rpmOf, speedOf, gOf };
