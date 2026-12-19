@@ -2,11 +2,15 @@
 /**
  * xDrive Live Data - how the xDrive transfer case shares the torque between the axles, live.
  *
- *   xDrive    a see-through G31 Touring with its driveline: engine, gearbox, transfer case, the
+ *   xDrive    a see-through car (Settings > Car model, the G31 Touring by default) with its driveline: engine, gearbox, transfer case, the
  *             prop shafts, differentials and half shafts. Where torque flows the parts light up in
  *             light blue: all rear -> gearbox, rear shaft and rear wheels; some to the front -> the
  *             front shaft and all four wheels too. An arrow at each tyre is as long as its share.
  *             Left: front / rear split in %, the torque at each axle, engine torque, gear, speed.
+ *
+ *   xDelete   EXPERIMENTAL, its setting ships Off: xDrive off (rear-wheel drive) until the next ignition
+ *             cycle, over the DSC's own diagnostic job (xdrive.js, drawn by xdelete.js). The only page that
+ *             writes to the car: one UDS 2E, after a double press, with the car stationary.
  *
  * Data, as M Vitals reads it (first source with data wins):
  *   1. the car's own torque split: BasicDataSet valueDistributionLongitudinalTorqueRearAxisFrontAxis
@@ -28,9 +32,12 @@ const { CarPicture } = require('./overlay');
 const { demoAt, RATIOS } = require('./demo');
 const { Diag } = require('./kit/diag');
 const { DidReader } = require('./kit/dids');
+const { XDriveControl } = require('./xdrive');
+const { rescan, EVERY_MS: RESCAN_MS } = require('./rescan');
+const XDelete = require('./xdelete');
 
 const W = 1600, H = 520;
-const TABS = ['xDrive'];
+const TABS = ['xDrive', 'xDelete'];
 const PANEL_X = 36;
 const COL = { flow: '#3cc8ff' };
 
@@ -63,7 +70,8 @@ const DSC_LOOK = {
 mgu.run({
     async start(ctx) {
         const { ui, log } = ctx;
-        const car = new Car(ctx, ['speed', 'gear', 'torque']);
+        const car = new Car(ctx, ['speed', 'gear', 'torque', 'rpm', 'condition']);
+        let page = 0;                        // index in TABS
         const scene = new CarPicture(W - 913 - 24, G.TOP, G);
         const t0 = Date.now();
 
@@ -101,13 +109,17 @@ mgu.run({
         link.init();
         const rd = new DidReader(link, {});
         // lmvOut: the gearbox output when lmvNm was read, so the share compares two values of the same moment
-        let lmvNm = null, lmvOut = null, lmvAt = 0, lmvFail = 0, lmvTry = 0, drawnAt = 0;
+        let lmvNm = null, lmvOut = null, lmvAt = 0, lmvFail = 0, lmvTry = 0, drawnAt = 0, lmvBusy = false;
         const carSplitFresh = () => G.isNum(splitRear) && Date.now() - splitAt < SPLIT_STALE;
+        // xDelete: the same diagnostic link; one request at a time with the transfer case poll below
+        const xdrive = new XDriveControl(ctx, car);
+        xdrive.linkBusy = () => lmvBusy;
+        const xlink = { diag: link, get available() { return link.available; } };
         async function pollLmv() {
             const now = Date.now();
-            // only while the screen is drawn and the car's own split is missing; after 3 failures, once every 30 s
-            if (link.available && xcfg.front.length && now - drawnAt < 1500 && !carSplitFresh() && !(lmvFail >= 3 && now - lmvTry < 30000)) {
-                lmvTry = now;
+            // only while the xDrive page is drawn and the car's own split is missing; after 3 failures, once every 30 s
+            if (page === 0 && !xdrive.busy && !xdrive.reading && link.available && xcfg.front.length && now - drawnAt < 1500 && !carSplitFresh() && !(lmvFail >= 3 && now - lmvTry < 30000)) {
+                lmvTry = now; lmvBusy = true;
                 try {
                     const v = await rd.value('lmvFront', xcfg.front);
                     const c = xcfg.front[rd.pick.lmvFront || 0], r = c && rd.raws[rd.key(c)];
@@ -119,6 +131,7 @@ mgu.run({
                         if (lmvOut > 50 && v > lmvOut) logRaw('front torque over the gearbox output [front Nm, output Nm, gear, km/h]', [v, Math.round(lmvOut), d.gear, Math.round(d.speed)]);
                     }
                 } catch (e) { log.warn('transfer case: ' + e); }
+                lmvBusy = false;
             }
             setTimeout(pollLmv, 400);
         }
@@ -205,10 +218,30 @@ mgu.run({
             else cv.text(SOURCE_TEXT[s.src] || SOURCE_TEXT.none, x, 494, 18, t.dim);
         }
 
+        function repaint() { return loop.kick ? loop.kick() : render(); }
+        // Stop all (kit/panic.js) from any app: no xDelete request goes out until it ends
+        let panicked = false;
+        if (ctx.onPanic) ctx.onPanic((on) => { panicked = on; });
+        const press = (fn) => () => {
+            if (panicked) return null;
+            const p = fn();
+            repaint();                               // shows "Sending..." at once, then the DSC's answer
+            return p.then(repaint).catch((e) => log.error('xdelete', e));
+        };
+        const acts = { off: press(() => xdrive.requestOff()), on: press(() => xdrive.requestOn()) };
+
         async function render() {
             const t = ctx.theme(), now = Date.now();
             drawnAt = now;         // the transfer case is asked only while this screen is drawn
             const cv = ctx.canvas(W, H).clear(t.bg);
+            if (page === 1) {
+                const r = xdrive.tick();             // the DSC and the transfer case are read only on this page
+                if (r) r.then(repaint).catch((e) => log.error('xdelete', e));
+                XDelete.draw(cv, G, t, xdrive.view(), acts);
+                G.frame(cv, t, TABS, page, [car.data().demo && { text: 'DEMO' }]);
+                await ui.image('MAIN_GFX', cv);
+                return;
+            }
             const s = sample();
             // eased values: the split, whether torque flows at all, the front axle's light
             // torque flows once the engine gives some (5 Nm: the same threshold as the transfer case's open clutch)
@@ -225,13 +258,24 @@ mgu.run({
             const both = !known && G.isNum(s.frontNm) && s.frontNm > 5 && s.engineNm > 5 && !!moving;
             const st = { rearOn: !!go || both, frontOn: (!!go && f > 0.01) || both, rear: known ? go * (1 - f) : null, front: known ? go * f : null, t: (now - t0) / 1000 };
             // light blue where torque flows: the rear whenever the engine drives, the front when the transfer case sends some forward
+            scene.setModel(ctx.settings.get('model'));
             scene.draw(cv, st);
             panel(cv, t, s, view);
-            G.frame(cv, t, TABS, 0, [s.demo && { text: 'DEMO' }]);
+            G.frame(cv, t, TABS, page, [s.demo && { text: 'DEMO' }]);
             await ui.image('MAIN_GFX', cv);
         }
 
-        ctx.loop('MAIN', 30, render);
+        const loop = ctx.loop('MAIN', 30, render);
+        ctx.onTab((i) => { if (TABS[i]) page = i; return render(); });
+        ui.onClick('BTN_PAGE', () => { page = (page + 1) % TABS.length; return render(); });
+
+        // xDelete: nothing is read or sent while its setting is Off
+        ctx.settings.onChange((key) => { if (key === 'xdrive') xdrive.refresh().then(repaint).catch((e) => log.error('xdelete', e)); });
+        link.on('available', () => xdrive.refresh().then(repaint).catch((e) => log.error('xdelete', e)));
+        xdrive.start(xlink).then(repaint).catch((e) => log.error('xdelete', e));
+        setInterval(() => xdrive.watchIgnition(), 250);
+        // a DSC asleep at start-up is looked for again with the ignition on (the engine unit part isn't used here)
+        setInterval(rescan({ car, dmeLost: () => false, xdrive, controller: { link: xlink }, log, repaint }), RESCAN_MS);
         render().then(() => log.info('xDrive Live Data: first frame')).catch((e) => log.warn('first render: ' + (e && e.stack || e)));
     },
 });

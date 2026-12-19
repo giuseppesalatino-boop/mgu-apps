@@ -888,3 +888,71 @@ SCR system fault	Errore sistema SCR	SCR-Systemfehler	Avería del sistema SCR	О�
 Values hidden (Settings)	Valori nascosti (Impostazioni)	Ausgeblendete Werte (Einstellungen)	Valores ocultos (Ajustes)	Скрытые значения (Настройки)	숨긴 값 (설정)	已隐藏的值（设置）	已隱藏的值（設定）	
 Weakest range	Fascia più debole	Schwächster Bereich	Rango más débil	Самый слабый диапазон	가장 약한 구간	最弱区间	最弱區間	
 since start	dall'avvio	seit Start	desde el arranque	с запуска	시동 후	自启动	自啟動	
+xDelete (experimental)	xDelete (sperimentale)	xDelete (experimentell)	xDelete (experimental)	xDelete (экспериментально)	xDelete (실험적)	xDelete（实验性）	xDelete（實驗性）	
+Off: nothing is sent	Spento: non viene inviato nulla	Aus: es wird nichts gesendet	Apagado: no se envía nada	Выкл.: ничего не отправляется	끔: 아무것도 전송하지 않음	关闭：不发送任何内容	關閉：不傳送任何內容	
+On: xDrive can be switched off until the ignition is off	Acceso: xDrive disattivabile fino allo spegnimento del quadro	Ein: xDrive abschaltbar, bis die Zündung ausgeht	Encendido: xDrive desactivable hasta quitar el contacto	Вкл.: xDrive можно отключить до выключения зажигания	켬: 시동 전원을 끌 때까지 xDrive 해제 가능	开启：可关闭 xDrive，直到熄火断电	開啟：可關閉 xDrive，直到電門關閉	
+Switches xDrive off (rear-wheel drive) until the ignition is switched off	Disattiva xDrive (trazione posteriore) fino allo spegnimento del quadro	Schaltet xDrive ab (Hinterradantrieb), bis die Zündung ausgeschaltet wird	Desactiva xDrive (tracción trasera) hasta quitar el contacto	Отключает xDrive (задний привод) до выключения зажигания	시동 전원을 끌 때까지 xDrive 해제 (후륜구동)	关闭 xDrive（后轮驱动），直到关闭点火开关	關閉 xDrive（後輪驅動），直到關閉電門	
+Switch on xDelete (experimental) in Settings	Attiva xDelete (sperimentale) nelle Impostazioni	xDelete (experimentell) in den Einstellungen einschalten	Activa xDelete (experimental) en Ajustes	Включите xDelete (экспериментально) в настройках	설정에서 xDelete (실험적)를 켜세요	请在设置中开启 xDelete（实验性）	請在設定中開啟 xDelete（實驗性）	
+RWD REQUESTED	RWD RICHIESTA	RWD ANGEFORDERT	RWD SOLICITADA	RWD ЗАПРОШЕН	RWD 요청됨	已请求 RWD	已請求 RWD	
+read from the transfer case	letto dal ripartitore di coppia	vom Verteilergetriebe gelesen	leído de la caja de transferencia	по данным раздаточной коробки	트랜스퍼 케이스에서 읽음	读自分动器	讀自分動箱	
+read from the DSC	letto dalla DSC	von der DSC gelesen	leído del DSC	по данным DSC	DSC에서 읽음	读自 DSC	讀自 DSC	
+xDrive on brings it back	xDrive on lo riattiva	xDrive ein bringt ihn zurück	xDrive on lo reactiva	«Включить xDrive» возвращает его	xDrive 켜기로 복원	用“开启 xDrive”恢复	用「開啟 xDrive」恢復	
+back after an ignition cycle	torna riaccendendo il quadro	nach Zündungswechsel wieder aktiv	vuelve al quitar y dar el contacto	вернётся после перезапуска зажигания	시동 전원 재투입 후 복원	重新点火后恢复	重新開啟電門後恢復	
+xDrive active	xDrive attivo	xDrive aktiv	xDrive activo	xDrive активен	xDrive 작동 중	xDrive 已启用	xDrive 已啟用	
+Accepted by the VIP	Accettato dalla VIP	Von der VIP angenommen	Aceptado por la VIP	Принято VIP	VIP가 수락함	VIP 已接受	VIP 已接受	
+the front-axle torque shows the effect	l'effetto si vede dalla coppia anteriore	die Wirkung zeigt das Vorderachsmoment	el par delantero muestra el efecto	эффект виден по моменту на передней оси	앞차축 토크로 효과 확인	效果见前轴扭矩	效果見前軸扭力	
+Start the engine without switching the ignition off	Avvia il motore senza spegnere il quadro	Motor starten, ohne die Zündung auszuschalten	Arranca el motor sin quitar el contacto	Запустите двигатель, не выключая зажигание	시동 전원을 끄지 말고 엔진을 시동하세요	不要关闭点火开关，直接启动发动机	不要關閉電門，直接發動引擎	
+This DSC does not offer LMV_FUNKTION	Questa DSC non offre LMV_FUNKTION	Diese DSC bietet LMV_FUNKTION nicht an	Este DSC no ofrece LMV_FUNKTION	Эта DSC не поддерживает LMV_FUNKTION	이 DSC는 LMV_FUNKTION을 지원하지 않음	此 DSC 不提供 LMV_FUNKTION	此 DSC 不提供 LMV_FUNKTION	
+Sent through the VIP	Inviato tramite la VIP	Über die VIP gesendet	Enviado a través de la VIP	Отправляется через VIP	VIP를 통해 전송	通过 VIP 发送	透過 VIP 傳送	
+The transfer case reports the mode once read	Il ripartitore di coppia indica la modalità appena letto	Das Verteilergetriebe meldet den Modus, sobald gelesen	La caja de transferencia indica el modo al leerla	Раздаточная коробка сообщит режим после считывания	읽은 후 트랜스퍼 케이스가 모드를 표시	读取分动器后显示模式	讀取分動箱後顯示模式	
+tested variant	variante provata	getestete Variante	variante probada	проверенный вариант	테스트된 버전	已测试型号	已測試型號	
+untested variant	variante non provata	ungetestete Variante	variante no probada	непроверенный вариант	테스트되지 않은 버전	未测试型号	未測試型號	
+DSC variant unknown	Variante DSC sconosciuta	DSC-Variante unbekannt	Variante del DSC desconocida	Вариант DSC неизвестен	DSC 버전 알 수 없음	DSC 型号未知	DSC 型號不明	
+via VIP	tramite VIP	über VIP	vía VIP	через VIP	VIP 경유	经由 VIP	經由 VIP	
+transfer case	ripartitore di coppia	Verteilergetriebe	caja de transferencia	раздаточная коробка	트랜스퍼 케이스	分动器	分動箱	
+xDrive on restores it, or an ignition cycle	lo riattiva xDrive on, o riaccendendo il quadro	xDrive ein oder ein Zündungswechsel stellt ihn wieder her	xDrive on lo restablece, o quitar y dar el contacto	вернут «Включить xDrive» или перезапуск зажигания	xDrive 켜기 또는 시동 전원 재투입으로 복원	用“开启 xDrive”或重新点火恢复	用「開啟 xDrive」或重新開啟電門恢復	
+xDrive returns when the ignition is switched off	xDrive torna attivo spegnendo il quadro	xDrive kommt mit dem Ausschalten der Zündung zurück	xDrive vuelve al quitar el contacto	xDrive вернётся после выключения зажигания	시동 전원을 끄면 xDrive 복원	关闭点火开关后 xDrive 恢复	關閉電門後 xDrive 恢復	
+Front axle torque	Coppia asse anteriore	Vorderachsmoment	Par del eje delantero	Момент на передней оси	앞차축 토크	前轴扭矩	前軸扭力	
+the transfer case does not report it	il ripartitore di coppia non la fornisce	das Verteilergetriebe meldet es nicht	la caja de transferencia no lo indica	раздаточная коробка его не сообщает	트랜스퍼 케이스가 제공하지 않음	分动器不提供	分動箱不提供	
+requested torque	richiesta	angefordert	solicitado	запрошено	요청	请求	請求	
+actual torque	effettiva	aktuell	real	фактически	실제	实际	實際	
+peak requested while moving	picco richiesto in marcia	Spitzenanforderung während der Fahrt	pico solicitado en marcha	пик запроса в движении	주행 중 최대 요청	行驶中最大请求	行駛中最大請求	
+Front axle torque shows with the engine running	La coppia anteriore si vede a motore acceso	Vorderachsmoment wird bei laufendem Motor angezeigt	El par delantero se muestra con el motor en marcha	Момент на передней оси виден при работающем двигателе	엔진 작동 중에 앞차축 토크 표시	发动机运转时显示前轴扭矩	引擎運轉時顯示前軸扭力	
+The buttons need Screen layout: Full screen and Renderer: GPU (Settings)	I pulsanti richiedono Layout schermo: Schermo intero e Renderer: GPU (Impostazioni)	Die Tasten brauchen Bildschirmlayout: Vollbild und Renderer: GPU (Einstellungen)	Los botones requieren Diseño de pantalla: Pantalla completa y Renderer: GPU (Ajustes)	Для кнопок нужны полноэкранный режим и Renderer: GPU (настройки)	버튼은 전체 화면 레이아웃과 GPU 렌더러가 필요합니다 (설정)	按钮需要全屏布局和 GPU 渲染器（设置）	按鈕需要全螢幕版面和 GPU 渲染器（設定）	
+Confirm xDrive off	Conferma xDrive off	xDrive aus bestätigen	Confirmar xDrive off	Подтвердить отключение	xDrive 끄기 확인	确认关闭 xDrive	確認關閉 xDrive	
+Confirm xDrive on	Conferma xDrive on	xDrive ein bestätigen	Confirmar xDrive on	Подтвердить включение	xDrive 켜기 확인	确认开启 xDrive	確認開啟 xDrive	
+xDrive off	xDrive off	xDrive aus	xDrive off	Отключить xDrive	xDrive 끄기	关闭 xDrive	關閉 xDrive	
+xDrive on	xDrive on	xDrive ein	xDrive on	Включить xDrive	xDrive 켜기	开启 xDrive	開啟 xDrive	
+Live car data	Dati auto reali	Live-Fahrzeugdaten	Datos reales del coche	Данные автомобиля	실시간 차량 데이터	实时车辆数据	即時車輛資料	
+Ignition on	Quadro acceso	Zündung ein	Contacto dado	Зажигание включено	시동 전원 켜짐	点火开关已开	電門已開	
+Engine off	Motore spento	Motor aus	Motor apagado	Двигатель выключен	엔진 꺼짐	发动机已熄火	引擎已熄火	
+Engine running or READY	Motore acceso o READY	Motor läuft oder READY	Motor en marcha o READY	Двигатель работает или READY	엔진 작동 또는 READY	发动机运转或 READY	引擎運轉或 READY	
+Stationary	Auto ferma	Stillstand	Coche parado	Автомобиль стоит	정차 상태	车辆静止	車輛靜止	
+Selector in P or D	Selettore in P o D	Wählhebel in P oder D	Selector en P o D	Селектор в P или D	변속 레버 P 또는 D	挡位在 P 或 D	檔位在 P 或 D	
+Selector in P	Selettore in P	Wählhebel in P	Selector en P	Селектор в P	변속 레버 P	挡位在 P	檔位在 P	
+Parking brake on	Freno di stazionamento	Parkbremse angezogen	Freno de estacionamiento	Стояночный тормоз	주차 브레이크 체결	驻车制动已启用	駐車煞車已啟用	
+Needs	Serve	Nötig	Requiere	Нужно	필요	需要	需要	
+No live car data	Nessun dato reale dall'auto	Keine Live-Fahrzeugdaten	Sin datos reales del coche	Нет данных автомобиля	실시간 차량 데이터 없음	无实时车辆数据	無即時車輛資料	
+Waiting for the diagnostic link	In attesa del collegamento diagnostico	Warten auf die Diagnoseverbindung	Esperando el enlace de diagnóstico	Ожидание диагностической связи	진단 연결 대기 중	正在等待诊断连接	正在等待診斷連線	
+Not available on this car	Non disponibile su quest'auto	Bei diesem Fahrzeug nicht verfügbar	No disponible en este coche	Недоступно на этом автомобиле	이 차량에서 사용할 수 없음	此车不可用	此車不可用	
+DSC not answering yet	La DSC non risponde ancora	DSC antwortet noch nicht	El DSC aún no responde	DSC пока не отвечает	DSC가 아직 응답하지 않음	DSC 尚未响应	DSC 尚未回應	
+Press again to switch xDrive back on	Premi di nuovo per riattivare xDrive	Erneut drücken, um xDrive wieder einzuschalten	Pulsa otra vez para reactivar xDrive	Нажмите ещё раз, чтобы включить xDrive	다시 누르면 xDrive가 켜집니다	再按一次重新开启 xDrive	再按一次重新開啟 xDrive	
+Press again to switch xDrive off	Premi di nuovo per disattivare xDrive	Erneut drücken, um xDrive abzuschalten	Pulsa otra vez para desactivar xDrive	Нажмите ещё раз, чтобы отключить xDrive	다시 누르면 xDrive가 꺼집니다	再按一次关闭 xDrive	再按一次關閉 xDrive	
+until the ignition is switched off	fino allo spegnimento del quadro	bis die Zündung ausgeschaltet wird	hasta quitar el contacto	до выключения зажигания	(시동 전원을 끌 때까지)	，直到关闭点火开关	，直到關閉電門	
+the transfer case reports it	lo conferma il ripartitore di coppia	vom Verteilergetriebe bestätigt	lo confirma la caja de transferencia	подтверждено раздаточной коробкой	트랜스퍼 케이스가 확인함	分动器已确认	分動箱已確認	
+drive without switching the ignition off	guida senza spegnere il quadro	fahren, ohne die Zündung auszuschalten	conduce sin quitar el contacto	не выключайте зажигание	시동 전원을 끄지 말고 주행하세요	行驶时不要关闭点火开关	行駛時不要關閉電門	
+Accepted by the DSC	Accettato dalla DSC	Von der DSC angenommen	Aceptado por el DSC	Принято DSC	DSC가 수락함	DSC 已接受	DSC 已接受	
+start the engine without switching the ignition off	avvia il motore senza spegnere il quadro	Motor starten, ohne die Zündung auszuschalten	arranca el motor sin quitar el contacto	запустите двигатель, не выключая зажигание	시동 전원을 끄지 말고 엔진을 시동하세요	不要关闭点火开关，直接启动发动机	不要關閉電門，直接發動引擎	
+xDrive is back	xDrive è di nuovo attivo	xDrive ist wieder aktiv	xDrive vuelve a estar activo	xDrive снова активен	xDrive 복원됨	xDrive 已恢复	xDrive 已恢復	
+the transfer case reports it on	il ripartitore di coppia lo segnala attivo	vom Verteilergetriebe als aktiv gemeldet	la caja de transferencia lo indica activo	раздаточная коробка сообщает, что он включён	트랜스퍼 케이스가 켜짐으로 보고	分动器报告已启用	分動箱回報已啟用	
+stays stored in the DSC as a historic entry	resta memorizzato nella DSC come storico	bleibt als historischer Eintrag in der DSC	queda guardado en el DSC como histórico	остаётся в DSC как история	은 DSC에 과거 이력으로 남음	作为历史记录保留在 DSC 中	作為歷史紀錄保留在 DSC 中	
+conditions not met	condizioni non soddisfatte	Bedingungen nicht erfüllt	condiciones no cumplidas	условия не выполнены	조건 미충족	条件不满足	條件不符	
+ignition on, engine off, P, parking brake on, car stationary	quadro acceso, motore spento, P, freno di stazionamento inserito, auto ferma	Zündung ein, Motor aus, P, Parkbremse angezogen, Fahrzeug steht	contacto dado, motor apagado, P, freno de estacionamiento, coche parado	зажигание вкл., двигатель выкл., P, стояночный тормоз, автомобиль стоит	시동 전원 켜짐, 엔진 꺼짐, P, 주차 브레이크, 정차	点火开、发动机熄火、P 挡、驻车制动、车辆静止	電門開、引擎熄火、P 檔、駐車煞車、車輛靜止	
+refused (security access)	rifiutato (accesso di sicurezza)	abgelehnt (Sicherheitszugriff)	rechazado (acceso de seguridad)	отказ (защищённый доступ)	거부됨 (보안 접근)	被拒绝（安全访问）	被拒絕（安全存取）	
+try diagnostic mode: press Start 3 times without the brake, then again	prova la modalità diagnosi: premi Start 3 volte senza freno, poi riprova	Diagnosemodus versuchen: Start 3-mal ohne Bremse drücken, dann erneut	prueba el modo diagnóstico: pulsa Start 3 veces sin freno y repite	режим диагностики: нажмите Start 3 раза без тормоза и повторите	진단 모드: 브레이크 없이 Start를 3번 누른 후 다시 시도	尝试诊断模式：不踩刹车按 Start 3 次，然后重试	嘗試診斷模式：不踩煞車按 Start 3 次，然後重試	
+Car model	Modello auto	Fahrzeugmodell	Modelo de coche	Модель автомобиля	차량 모델	车型	車型	
+3 Series Sedan	Serie 3 Berlina	3er Limousine	Serie 3 Berlina	3 серия седан	3시리즈 세단	3系轿车	3系列轎車	
+3 Series Touring	Serie 3 Touring	3er Touring	Serie 3 Touring	3 серия Touring	3시리즈 투어링	3系旅行车	3系列旅行車	
+4 Series Coupe	Serie 4 Coupé	4er Coupé	Serie 4 Coupé	4 серия купе	4시리즈 쿠페	4系双门轿跑车	4系列雙門轎跑車	
+5 Series Sedan	Serie 5 Berlina	5er Limousine	Serie 5 Berlina	5 серия седан	5시리즈 세단	5系轿车	5系列轎車	
+5 Series Touring	Serie 5 Touring	5er Touring	Serie 5 Touring	5 серия Touring	5시리즈 투어링	5系旅行车	5系列旅行車	

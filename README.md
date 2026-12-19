@@ -13,7 +13,7 @@ Every app in this collection has been installed from the MGU Store and verified 
 | Drivetrain | xDrive (all-wheel drive, transfer case) |
 | Head unit | iDrive 7 (MGU), HMI ID7 |
 
-Other iDrive 7 cars should work, but they have not been tried: other engine units can answer differently (ECU Live Data's petrol side, the DME, is Boostline's and has not been tried on a car), and xDrive Live Data's picture and transfer-case reading are made for the G31 xDrive.
+Other iDrive 7 cars should work, but they have not been tried: other engine units can answer differently (ECU Live Data's petrol side, the DME, is Boostline's and has not been tried on a car), and xDrive Live Data's transfer-case reading has been tried on a G31 xDrive only.
 
 ## Apps
 
@@ -22,7 +22,7 @@ Other iDrive 7 cars should work, but they have not been tried: other engine unit
 | **True Time** | `true_time` | 1.3.1 | [`true-time/`](true-time) |
 | **ECU Live Data** | `boostline` | 1.4.4 | [`ecu-live-data/`](ecu-live-data) |
 | **DPF Monitoring** | `dpf_id7` | 1.6.4 | [`dpf-monitoring/`](dpf-monitoring) |
-| **xDrive Live Data** | `xdrive_live_data` | 1.0.0 | [`xdrive-live-data/`](xdrive-live-data) |
+| **xDrive Live Data** | `xdrive_live_data` | 1.1.0 | [`xdrive-live-data/`](xdrive-live-data) |
 | **IPTV M3U** | `iptv_m3u` (+ service `iptv-m3u`) | 1.0.0 | [`iptv-m3u/`](iptv-m3u) |
 
 ### True Time
@@ -61,7 +61,7 @@ Details: [dpf-monitoring/README.md](dpf-monitoring/README.md).
 
 ### xDrive Live Data
 
-How the xDrive transfer case shares the torque between the front and rear axle, on a see-through G31 Touring. Read-only.
+How the xDrive transfer case shares the torque between the front and rear axle, on a see-through car: 3 Series (G20, G21), 4 Series (G22), 5 Series (G30, G31), X3 (G01) or X5 (G05), picked in Settings. Read-only, except for the experimental **xDelete** page (off by default): xDrive off until the ignition is switched off.
 
 - The driveline lights up where the torque flows; front / rear split in %, torque at each axle, engine torque, gear, speed.
 - DSC mode (DSC ON / TRACTION / DSC OFF).
@@ -147,7 +147,8 @@ The collection's own code is MIT ([LICENSE](LICENSE)). Each app keeps its own LI
 
 | Part | Licence |
 |---|---|
-| True Time, xDrive Live Data | MIT (giuseppesalatino-boop) |
+| True Time | MIT (giuseppesalatino-boop) |
+| xDrive Live Data | MIT (giuseppesalatino-boop); xDelete's `app/xdrive.js` and `app/rescan.js` MIT (cauliflowermossgrape) |
 | ECU Live Data | MIT (Boostline contributors, giuseppesalatino-boop) |
 | DPF Monitoring | MIT (giuseppesalatino-boop, sas46); `app/cluster_render_client.js` MPL-2.0 (Robert Nisipeanu) |
 | IPTV M3U app and kit | MIT (M850i-amn, giuseppesalatino-boop and the kits' authors, see [iptv-m3u/NOTICE.md](iptv-m3u/NOTICE.md)) |

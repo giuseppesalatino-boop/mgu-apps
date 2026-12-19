@@ -75,7 +75,7 @@
       "kind": "app",
       "path": "xdrive-live-data/app",
       "title": "xDrive Live Data",
-      "description": "The xDrive torque split between the front and rear axle on a see-through 5 Series Touring, with the DSC mode; the split from the car's own signal or, failing that, from the transfer case",
+      "description": "The xDrive torque split between the front and rear axle on a see-through car (3, 4, 5 Series, X3, X5), with the DSC mode; the split from the car's own signal or, failing that, from the transfer case. Experimental, off by default: xDelete, xDrive off until the ignition is switched off",
       "mguHmi": [
         "ID7"
       ],

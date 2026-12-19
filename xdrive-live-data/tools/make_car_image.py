@@ -21,7 +21,11 @@ Sprites (all in the base picture's page coordinates):
                             the split itself is in the app's panel).
 
 Output: { w, h, crop, scale, data, sprites: { name: { x, y, w, h, data } } }; data = base64
-of zlib(columns), per column: u16 count, then count x (u16 y, u8 r, g, b, a).
+of zlib(planes), w columns of stops (y, r, g, b, a). The planes, one after the other:
+  u16 x w         stops in each column
+  u8 x stops, x5  dy, dr - dg, dg, db - dg, da: each stop's difference from the one above it (modulo 256;
+                  a column's first stop: from 0, 0, 0, 0, 0). dy fits: a ramp is at most MAX_RUN px.
+Like values side by side: 40 % smaller than whole stops, with nothing lost (app/overlay.js decode()).
 """
 import base64
 import json
@@ -48,7 +52,8 @@ DIFF_LO, DIFF_HI = 14, 54         # difference from the base: below = not lit, a
 REGIONS = {'rear': (300, 330, 845, 725), 'front': (740, 230, 1240, 520)}
 # the printed percentages (source px, both lit pictures): left out of every sprite. Each sits just
 # below an arrow's body: only what is further than 'below' px from the arrow's axis is text
-TEXT = [((660, 632, 812, 740), 'rearArrow', 16), ((1074, 480, 1172, 560), 'frontArrow', 15.5)]
+TEXT = [((660, 632, 812, 740), 'rearArrow', 16), ((760, 622, 812, 740), 'rearArrow', 16),
+        ((1074, 480, 1172, 560), 'frontArrow', 15.5), ((1140, 470, 1172, 560), 'frontArrow', 15.5)]
 # the arrows' axes, tail (under the wheel) -> tip (source px): the text is what lies below them
 ARROWS = {
     'rearArrow': {'tail': (432, 716), 'tip': (822, 571)},
@@ -104,15 +109,19 @@ def fit_column(col):
 
 
 def encode(rgba):
-    out = bytearray()
+    counts, planes = bytearray(), [bytearray() for _ in range(5)]
     total = 0
     for x in range(rgba.shape[1]):
         stops = fit_column(rgba[:, x, :])
         total += len(stops)
-        out += struct.pack('<H', len(stops))
-        for y, r, g, b, a in stops:
-            out += struct.pack('<HBBBB', y, r, g, b, a)
-    return base64.b64encode(zlib.compress(bytes(out), 9)).decode('ascii'), total
+        counts += struct.pack('<H', len(stops))
+        above = (0, 0, 0, 0, 0)
+        for stop in stops:
+            dy, dr, dg, db, da = (v - p for v, p in zip(stop, above))
+            for plane, v in zip(planes, (dy, dr - dg, dg, db - dg, da)):
+                plane.append(v & 255)
+            above = stop
+    return base64.b64encode(zlib.compress(bytes(counts) + b''.join(bytes(p) for p in planes), 9)).decode('ascii'), total
 
 
 def to_page(rgba, size):
@@ -135,20 +144,19 @@ def sprite(rgba):
     return {'x': int(x0), 'y': int(y0), 'w': int(x1 - x0), 'h': int(y1 - y0), 'data': data}, total
 
 
-def main():
-    base, rwd, awd = load('g31-base.webp'), load('g31-rwd.webp'), load('g31-4wd.webp')
-    shape = base.shape
-    scale = HEIGHT / (CROP[3] - CROP[1])
-    W, H = round((CROP[2] - CROP[0]) * scale), HEIGHT
-
-    # the base picture, its edges fading out
+def base_page(base, size):
+    """A base picture cropped and scaled to the page, its edges fading out."""
+    W, H = size
     img = Image.fromarray(base.astype(np.uint8)).crop(CROP).resize((W, H), Image.LANCZOS)
     px = np.asarray(img, dtype=np.float32)
     fx = np.clip(np.minimum(np.arange(W), W - 1 - np.arange(W)) / FEATHER, 0, 1)
     fy = np.clip(np.minimum(np.arange(H), H - 1 - np.arange(H)) / FEATHER, 0, 1)
-    base_rgba = np.concatenate([px, ((np.minimum(fy[:, None], fx[None, :]) ** 1.5) * 255)[..., None]], axis=-1)
-    data, total = encode(base_rgba)
+    return np.concatenate([px, ((np.minimum(fy[:, None], fx[None, :]) ** 1.5) * 255)[..., None]], axis=-1)
 
+
+def lit_parts(base, rwd, awd):
+    """What lights up (source px, RGBA): { rearLit, frontLit }."""
+    shape = base.shape
     no_text = np.ones(shape[:2], np.float32)
     for rect, arrow, below in TEXT:
         no_text *= 1 - rect_mask(shape, [rect]) * np.clip(below_axis(ARROWS[arrow], shape) - below, 0, 1)
@@ -158,6 +166,16 @@ def main():
         'rearLit': (rwd, a_rwd * no_text * rect_mask(shape, [REGIONS['rear']])),
         'frontLit': (awd, np.minimum(a_awd, a_front) * no_text * rect_mask(shape, [REGIONS['front']])),
     }
+    return {k: np.concatenate([img, (al * 255)[..., None]], axis=-1) for k, (img, al) in lit.items()}
+
+
+def main():
+    base, rwd, awd = load('g31-base.webp'), load('g31-rwd.webp'), load('g31-4wd.webp')
+    scale = HEIGHT / (CROP[3] - CROP[1])
+    W, H = round((CROP[2] - CROP[0]) * scale), HEIGHT
+
+    base_rgba = base_page(base, (W, H))
+    data, total = encode(base_rgba)
 
     sprites, preview = {}, base_rgba.copy()
 
@@ -173,8 +191,8 @@ def main():
             a = page[..., 3:4] / 255.0
             preview[..., :3] = preview[..., :3] * (1 - a) + page[..., :3] * a
 
-    for name, (img_, al) in lit.items():
-        add(name, np.concatenate([img_, (al * 255)[..., None]], axis=-1), True)
+    for name, part in lit_parts(base, rwd, awd).items():
+        add(name, part, True)
 
     meta = {'w': W, 'h': H, 'crop': list(CROP), 'scale': scale}
     with open(OUT, 'w', encoding='utf-8', newline='\n') as f:
