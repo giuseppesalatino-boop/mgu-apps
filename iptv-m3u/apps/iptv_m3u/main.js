@@ -34,7 +34,7 @@ const LOGO = require('./logos');
 const KB = require('./keyboard');
 const qrcodegen = require('./qrcodegen');
 
-const VERSION = '0.1.3';
+const VERSION = '1.0.0';
 const W = 1600, H = 520;
 const VID = 7, VIDEO_FILE = '/dev/shm/mgu-video-iptv-m3u';
 const C = {
@@ -304,7 +304,7 @@ mgu.run({
             function audioSync() { audio.want(!exited && playing()); }
             process.once('exit', () => { try { audio.want(false); } catch (e) { /* ending */ } });
             // the volume popup (0.1.5): the HMI shows none for the CarLife input, so the app draws its own for 2 s
-            const vol = createVolume(ctx.signals, log, path.join(ctx.dataDir, 'volume.json'));
+            const vol = createVolume(ctx.signals, log);
             let volUntil = 0;
             vol.onChange(() => { volUntil = Date.now() + 2000; });
             function play(c, list) {
@@ -1119,7 +1119,7 @@ mgu.run({
             function volIcon(cv, cx, cy, s) {
                 cv.fillRect(cx - 14, cy - 6, 7, 12, C.text);
                 for (let k = 0; k <= 8; k++) cv.fillRect(cx - 7 + k, cy - 6 - k, 1.5, 12 + 2 * k, C.text);
-                if (s.level <= s.min) { cv.line(cx + 7, cy - 7, cx + 19, cy + 7, 3, C.text); cv.line(cx + 7, cy + 7, cx + 19, cy - 7, 3, C.text); return; }
+                if (s.muted || s.level <= s.min) { cv.line(cx + 7, cy - 7, cx + 19, cy + 7, 3, C.text); cv.line(cx + 7, cy + 7, cx + 19, cy - 7, 3, C.text); return; }
                 cv.arc(cx + 2, cy, 8, 11, 50, 130, C.text, { round: true });
                 if (s.frac >= 0.35) cv.arc(cx + 2, cy, 15, 18, 45, 135, C.text, { round: true });
             }
@@ -1129,7 +1129,7 @@ mgu.run({
                 if (Date.now() >= volUntil || !audio.state().connected) return;
                 const s = vol.state();
                 if (!s) return;
-                const band = player ? sideBand(fullH) : 0, num = String(s.level);
+                const band = player ? sideBand(fullH) : 0, num = s.muted ? '-' : String(s.level);
                 if (band >= 90) {
                     const cx = W - band / 2, iy = top + 34, ty = iy + 34, by = fullH - 74, th = Math.max(40, by - ty);
                     volIcon(cv, cx + 2, iy, s);
