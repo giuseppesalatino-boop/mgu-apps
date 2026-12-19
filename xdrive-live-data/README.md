@@ -3,7 +3,7 @@
 How the xDrive transfer case shares the torque between the front and rear axle, on a see-through
 car, for the BMW iDrive 7 (MGU) head unit. Read-only, except for the experimental xDelete page (off by default).
 
-> **Status (0.2.1):** verified on the car, a BMW 520d xDrive Touring (G31 LCI, B47 with 48 V mild hybrid), iDrive 7,
+> **Status (1.1.0):** verified on the car (xDelete included), a BMW 520d xDrive Touring (G31 LCI, B47 with 48 V mild hybrid), iDrive 7,
 > installed from the MGU Store.
 
 - **Picture**: where torque flows the driveline lights up in light blue: the rear whenever the engine
@@ -41,6 +41,9 @@ and the tested cars are described.
 - It wants the ignition on, the engine off, P, the parking brake on (the app can't read that one) and the car
   stationary. The button has to be pressed twice within 6 s.
 - Then start the engine **without switching the ignition off**. The mode shown is the transfer case's own.
+- Tried with this app on a 520d xDrive Touring (G31 LCI): DSC `DSC_G30N 0F2850`, transfer case `LMV-G ATC13` (`0F2180`).
+  With this DSC the engine may stay running, the selector may be in P or D, and an **xDrive on** button brings
+  xDrive back at once, without switching the ignition off.
 - The cluster shows an all-wheel-drive notice and the DSC stores DTC `480724`.
 - How ABS and stability control behave in motion with xDrive off is **not established**. At your own risk,
   on closed courses only.
