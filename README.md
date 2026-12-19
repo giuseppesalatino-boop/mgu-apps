@@ -22,7 +22,7 @@ Other iDrive 7 cars should work, but they have not been tried: other engine unit
 | **True Time** | `true_time` | 1.3.1 | [`true-time/`](true-time) |
 | **ECU Live Data** | `boostline` | 1.4.4 | [`ecu-live-data/`](ecu-live-data) |
 | **DPF Monitoring** | `dpf_id7` | 1.6.4 | [`dpf-monitoring/`](dpf-monitoring) |
-| **xDrive Live Data** | `xdrive_live_data` | 0.2.1 | [`xdrive-live-data/`](xdrive-live-data) |
+| **xDrive Live Data** | `xdrive_live_data` | 1.0.0 | [`xdrive-live-data/`](xdrive-live-data) |
 | **IPTV M3U** | `iptv_m3u` (+ service `iptv-m3u`) | 1.0.0 | [`iptv-m3u/`](iptv-m3u) |
 
 ### True Time

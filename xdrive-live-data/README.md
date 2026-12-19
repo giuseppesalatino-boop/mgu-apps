@@ -18,7 +18,9 @@ The split comes from the same places M Vitals reads it, first one with data wins
 
 1. the car's own torque split, SOME/IP `BasicDataSet` `valueDistributionLongitudinalTorqueRearAxisFrontAxis`;
 2. the transfer case (LMV, address 0x19, read-only UDS `22 DB32`, torque to the front axle) against the
-   gearbox output (engine torque x gear ratio): an estimate, asked only while the screen is shown;
+   gearbox output (engine torque x gear ratio): an estimate, asked only while the screen is shown.
+   Under 10 km/h (the torque converter slips) or when it would exceed 100 % the split shows `--`, and only
+   the measured front axle torque stays;
 3. none: no split rather than made-up numbers.
 
 The line under the panel says which one is in use, and the log has `xDrive split from: car / lmv / none`

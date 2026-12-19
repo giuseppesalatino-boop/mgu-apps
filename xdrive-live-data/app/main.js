@@ -46,6 +46,9 @@ const SPLIT_OK = (q) => q === undefined || q === null || q === 2 || q === 10 ||
 /** Torque out of the gearbox: engine torque x the gear's ratio; with no gear in (P / N, as at start-up) the
  *  engine torque itself, so the rear axle still shows what the transfer case doesn't send forward. */
 const gearboxOut = (engineNm, gear) => (G.isNum(engineNm) ? engineNm * (gear > 0 && RATIOS[gear - 1] ? RATIOS[gear - 1] : 1) : null);
+/** Below this speed no split is worked out from the transfer case: pulling away the torque converter slips and
+ *  multiplies the engine's torque by an amount the app doesn't know, so the front share would come out too high. */
+const SLIP_KMH = 10;
 const SOURCE_TEXT = {
     car: "Source: car's torque split signal",
     lmv: 'Source: transfer case (estimate)',
@@ -97,7 +100,8 @@ mgu.run({
         link.quiet = true;
         link.init();
         const rd = new DidReader(link, {});
-        let lmvNm = null, lmvAt = 0, lmvFail = 0, lmvTry = 0, drawnAt = 0;
+        // lmvOut: the gearbox output when lmvNm was read, so the share compares two values of the same moment
+        let lmvNm = null, lmvOut = null, lmvAt = 0, lmvFail = 0, lmvTry = 0, drawnAt = 0;
         const carSplitFresh = () => G.isNum(splitRear) && Date.now() - splitAt < SPLIT_STALE;
         async function pollLmv() {
             const now = Date.now();
@@ -109,22 +113,28 @@ mgu.run({
                     const c = xcfg.front[rd.pick.lmvFront || 0], r = c && rd.raws[rd.key(c)];
                     if (r) logRaw('transfer case 22 DB32', r.bytes ? r.bytes.split(' ').slice(3, 11).join(' ') : r.why);
                     if (v === null) lmvFail++;
-                    else { lmvFail = 0; lmvNm = v; lmvAt = Date.now(); }
+                    else {
+                        const d = car.data();
+                        lmvFail = 0; lmvNm = v; lmvOut = gearboxOut(d.torque, d.gear); lmvAt = Date.now();
+                        if (lmvOut > 50 && v > lmvOut) logRaw('front torque over the gearbox output [front Nm, output Nm, gear, km/h]', [v, Math.round(lmvOut), d.gear, Math.round(d.speed)]);
+                    }
                 } catch (e) { log.warn('transfer case: ' + e); }
             }
             setTimeout(pollLmv, 400);
         }
         setTimeout(pollLmv, 1000);
 
-        /** The live split: { front (0..1 or null), frontNm (measured, or null), src }. */
+        /** The live split: { front (0..1, null = not known), frontNm (measured, or null), out (the gearbox output that
+         *  goes with frontNm), src }. From the transfer case a share over 100 % is an input that is too low, not a car
+         *  driven by its front wheels (the rear axle is always connected): no split then, only the measured Nm. */
         function liveSplit(d) {
             const now = Date.now();
             if (carSplitFresh()) return { front: 1 - Math.max(0, Math.min(1, splitRear / 100)), frontNm: null, src: 'car' };
             if (G.isNum(lmvNm) && now - lmvAt < 3000) {
-                const input = gearboxOut(d.torque, d.gear);
-                if (lmvNm <= 5) return { front: 0, frontNm: lmvNm, src: 'lmv' };              // clutch open: all rear
-                if (input > 50) return { front: Math.max(0, Math.min(1, lmvNm / input)), frontNm: lmvNm, src: 'lmv' };
-                return { front: null, frontNm: lmvNm, src: 'lmv' };
+                const r = { front: null, frontNm: lmvNm, out: lmvOut, src: 'lmv' };
+                if (lmvNm <= 5) r.front = 0;                                                  // clutch open: all rear
+                else if (!(G.isNum(d.speed) && d.speed < SLIP_KMH) && lmvOut > 50 && lmvNm <= lmvOut) r.front = lmvNm / lmvOut;
+                return r;
             }
             return { front: null, frontNm: null, src: 'none' };
         }
@@ -144,7 +154,7 @@ mgu.run({
             const emu = global.EMU_SIGNALS;
             if (sp.src === 'none' && emu && G.isNum(emu.xdFront)) { sp.front = emu.xdFront / 100; sp.src = 'emu'; }
             return { demo: false, scene: null, engineNm: G.isNum(d.torque) ? d.torque : null, gear: d.gear, speed: d.speed,
-                front: sp.front, frontNm: sp.frontNm, src: sp.src, dsc };
+                front: sp.front, frontNm: sp.frontNm, out: sp.out, src: sp.src, dsc };
         }
 
         function panel(cv, t, s, view) {
@@ -171,7 +181,7 @@ mgu.run({
                 cv.fillRect(bx + fw - 1, by - 5, 2, bh + 10, t.text);
             }
             // the numbers behind it
-            const out = gearboxOut(s.engineNm, s.gear);
+            const out = G.isNum(s.out) ? s.out : gearboxOut(s.engineNm, s.gear);
             // Settings > Units: imperial shows lb-ft and mph
             const imp = ctx.settings.get('units') === 'imperial';
             const nm = (v) => (G.isNum(v) ? (imp ? Math.round(v * 0.737562) + ' lb-ft' : Math.round(v) + ' Nm') : '--');
@@ -179,7 +189,7 @@ mgu.run({
             const frontNm = G.isNum(s.frontNm) ? Math.max(0, s.frontNm) : G.isNum(out) && G.isNum(view.front) ? out * view.front : null;
             const rows = [
                 ['Front axle', nm(frontNm)],
-                ['Rear axle', G.isNum(out) && G.isNum(frontNm) ? nm(Math.max(0, out - frontNm)) : '--'],
+                ['Rear axle', G.isNum(out) && G.isNum(frontNm) && G.isNum(view.front) ? nm(Math.max(0, out - frontNm)) : '--'],
                 ['Engine', nm(s.engineNm)],
                 ['Gear', s.gear > 0 ? 'D' + s.gear : '--'],
                 ['Speed', G.isNum(s.speed) ? (imp ? Math.round(s.speed * 0.621371) + ' mph' : Math.round(s.speed) + ' km/h') : '--'],
@@ -211,7 +221,9 @@ mgu.run({
             // (an unknown gear or speed doesn't hold it back); the numbers on the left stay as they are
             const moving = s.gear !== 0 && !(G.isNum(s.speed) && s.speed < 1) ? 1 : 0;
             const go = on * moving;
-            const st = { rearOn: !!go, frontOn: !!go && f > 0.01, rear: known ? go * (1 - f) : null, front: known ? go * f : null, t: (now - t0) / 1000 };
+            // split not known but torque measured at the front (pulling away): both axles drive, so both light up
+            const both = !known && G.isNum(s.frontNm) && s.frontNm > 5 && s.engineNm > 5 && !!moving;
+            const st = { rearOn: !!go || both, frontOn: (!!go && f > 0.01) || both, rear: known ? go * (1 - f) : null, front: known ? go * f : null, t: (now - t0) / 1000 };
             // light blue where torque flows: the rear whenever the engine drives, the front when the transfer case sends some forward
             scene.draw(cv, st);
             panel(cv, t, s, view);
