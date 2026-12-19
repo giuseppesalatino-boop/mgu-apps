@@ -435,6 +435,28 @@ test('a DDE that stays silent when several dynamic DIDs are read at once (a B47:
     } finally { await h.session.disconnect(); }
 });
 
+test('a DID the ECU never answers is left out for a while: it doesn\'t hold back the others at every pass', async () => {
+    const fake = fakeDme(quiet);
+    const responder = Object.assign({}, fake, { request: (target, uds, reply) => {
+        if (uds[0] === 0x22) for (let i = 1; i + 1 < uds.length; i += 2) if (uds[i] === 0x55 && uds[i + 1] === 0x95) return;
+        fake.request(target, uds, reply);
+    } });
+    const dir = dataDir(true);
+    fs.mkdirSync(path.join(dir, 'Definitions'));
+    fs.writeFileSync(path.join(dir, 'Definitions', 'silent.json'), JSON.stringify({ name: 'silent', channels: [
+        { id: 'inj.corr5', name: 'silent', group: 'Fuel', unit: 'mg', quantity: 'none', decimals: 2, min: -5, max: 5, source: { type: 'did', did: '0x5595', offset: 0, length: 2, scale: 1, add: 0 } }] }));
+    const h = await headUnit(responder, { dataDir: dir });
+    await h.session.connect(core.HEAD_UNIT_CONNECTION);
+    try {
+        await h.session.setStreamChannels(['boost.actual', 'inj.corr5']);
+        await later(5000);
+        assert(h.got.logs.some((l) => /DID 0x5595 .*not answered \(inj\.corr5\)/.test(l)), h.got.logs.slice(-5).join(' | '));
+        const count = () => h.got.batches.reduce((n, b) => n + b.rows.length, 0), n = count();
+        await later(2000);
+        assert(count() - n >= 8, 'at least 4 samples a second: ' + (count() - n) / 2);
+    } finally { await h.session.disconnect(); }
+});
+
 test('picked channels are streamed and captured, the rest not; Session stops at MAX_STREAMED', async () => {
     const dir = dataDir(true);
     const h = await headUnit(fakeDme(quiet), { dataDir: dir });

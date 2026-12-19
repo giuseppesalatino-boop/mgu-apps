@@ -79,8 +79,8 @@ const PAGES = [
 /** The weather the dyno corrects for, read from the car when a run is armed. */
 const ENV_IDS = ['boost.ambient', 'temp.ambient'];
 /**
- * What the tiles show is streamed (and captured) at once: switching pages doesn't restart the stream. (Session adds rpm, speed, pedal and gear, which the
- * dyno needs, by itself.)
+ * Only the page shown is streamed (and captured): its tiles come as fast as the ECU answers, a page change restarts
+ * the stream. (Session adds rpm, speed, pedal and gear, which the dyno needs, by itself.)
  */
 /** Settings > Units: what each system shows. */
 const UNIT_SYSTEMS = {
@@ -95,11 +95,12 @@ const PEAK_MS = 15000;
  * The injectors' learned quantity corrections (DDE 8.3, FBC I parts 5591-5596, by cylinder number; as DPF
  * Monitoring reads them), written as a definition file in <data>/Definitions: Boostline reads it on Power on.
  */
+// (didLength: without it Boostline reads each on its own, six requests more at every pass)
 const INJ_DEFS = {
     name: 'ECU Live Data: injector corrections (DDE 8.3)',
     channels: [1, 2, 3, 4, 5, 6].map((n) => ({
         id: 'inj.corr' + n, name: 'Injector correction ' + n, group: 'Fuel', unit: 'mg', quantity: 'none', decimals: 2, min: -5, max: 5,
-        source: { type: 'did', did: '0x' + (0x5590 + n).toString(16), offset: 0, length: 2, scale: 0.01, add: -327.67 },
+        source: { type: 'did', did: '0x' + (0x5590 + n).toString(16), offset: 0, length: 2, didLength: 2, scale: 0.01, add: -327.67 },
     })),
 };
 /** The pages that read only what they need (fast mode). */
@@ -269,17 +270,24 @@ mgu.run({
         };
         /** what a page shows: the tiles chosen for it, else its own entries */
         const pageEntries = (p) => { const c = customTiles(p); return c ? withTargets(c) : p.ids; };
-        const allEntries = () => pages().reduce((all, p) => all.concat(pageEntries(p)), []).concat(ENV_IDS);
-        // what streams (and a capture logs): every page's tiles on this car, the dyno's weather with them
-        const wanted = () => picker.defaultIds(allEntries(), channels);
+        // what streams (and a capture logs): the tiles of the page shown, on this car
+        const wanted = () => picker.defaultIds(pageEntries(curPage()), channels);
         let streamed = new Set();          // what Session streams now (the last batch's channels)
-        // Fast mode: on Dyno only what it times and measure is read (rpm, speed, pedal,
-        // gear), so the samples come several times faster; the other pages get their channels back
-        // when shown. A capture keeps its channels: no fast mode while one runs.
+        // Fast mode: on Dyno only what it times and measure is read (rpm, speed, pedal, gear) with the weather.
+        // A capture keeps the channels of the page it was started on until it stops.
         const fastMode = () => FAST_KINDS.indexOf(kind()) >= 0 && !status.recording;
-        const streamIds = () => (fastMode() ? picker.REQUIRED.slice() : BusValues.withNeeds(wanted()));
+        const streamIds = () => (fastMode() ? picker.REQUIRED.concat(ENV_IDS) : BusValues.withNeeds(wanted()));
         /** Session reads streamIds() (it switches only on a real change, after a capture when one runs) */
-        const applyStream = () => { session.setStreamChannels(streamIds()).catch((e) => log.error('stream', e)); };
+        // (one restart at a time: pages changed meanwhile are followed by the last one, Session drops a change made
+        // while the stream starts)
+        let applying = false;
+        const applyStream = async () => {
+            if (applying) return;
+            applying = true;
+            try {
+                for (let ids, last = null; (ids = streamIds()).join() !== last; last = ids.join()) await session.setStreamChannels(ids);
+            } catch (e) { log.error('stream', e); } finally { applying = false; }
+        };
         let streamedFrom = null;
         let captureView = null;            // the Files page's capture: { item, loading, summary, error }
 
@@ -333,11 +341,14 @@ mgu.run({
             if (data) ecuKind = /^d\d/i.test(data) ? 'diesel' : ecuKind || 'petrol';
             if (was && !s.recording) {
                 addLine('Capture saved: ' + path.basename(was.file) + ' (' + was.samples + ' samples)');
-                if (fastMode()) applyStream();       // on Dyno: fast mode now
+                applyStream();       // the page shown now, when it changed during the capture
             }
         });
         session.on('batch', (b) => {
-            if (b.channelIds !== streamedFrom) { streamedFrom = b.channelIds; streamed = new Set(b.channelIds); }
+            if (b.channelIds !== streamedFrom) { streamedFrom = b.channelIds; streamed = new Set(b.channelIds);
+                // (the values of the other pages go stale: their tiles show -- until they are read again)
+                Array.from(latest.keys()).forEach((id) => { if (!streamed.has(id)) latest.delete(id); });
+            }
             for (let r = 0; r < b.rows.length; r++) {
                 const row = b.rows[r], t = b.t[r];
                 for (let i = 0; i < b.channelIds.length; i++) if (isNum(row[i])) latest.set(b.channelIds[i], row[i]);
@@ -376,7 +387,7 @@ mgu.run({
             const s = await session.connect(core.HEAD_UNIT_CONNECTION);
             if (s.state === 'error') { addLine('Connect: ' + s.error); if (reading()) retry = setTimeout(connect, RETRY_MS); return; }
             if (!reading()) { await session.disconnect(); return; }
-            await session.setStreamChannels(streamIds());
+            await applyStream();
         };
         addLine('ECU Live Data on Boostline ' + core.BOOSTLINE_VERSION + ' core');
         awake.onChange((on) => {
@@ -543,10 +554,10 @@ mgu.run({
             return render();
         });
         ui.onClick('BTN_SETUP', () => { setupPage(); return render(); });
-        /** A page change: fast mode on Dyno, the full set elsewhere. */
+        /** A page change: the stream follows the page shown. */
         function pageChanged() {
             confirmUntil = 0;
-            if (FAST_KINDS.indexOf(kind()) >= 0 && status.recording) say('Capture running: all channels stay on. Stop it for fast mode', 6000);
+            if (status.recording) say('Capture running: it keeps its own channels, this page is read when it stops', 6000);
             applyStream();
         }
         ui.onClick('BTN_PAGE', () => { page = (page + 1) % pages().length; pageChanged(); return render(); });

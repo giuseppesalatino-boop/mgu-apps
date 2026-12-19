@@ -47,7 +47,7 @@
 "Calculated load": "Berechnete Last",
 "Can't read it:": "Nicht lesbar:",
 "Capture": "Aufzeichnung",
-"Capture running: all channels stay on. Stop it for fast mode": "Aufzeichnung läuft: alle Kanäle bleiben an. Stoppen für den Schnellmodus",
+"Capture running: it keeps its own channels, this page is read when it stops": "Aufzeichnung läuft: sie behält ihre Kanäle, diese Seite wird nach dem Stoppen gelesen",
 "Capture saved:": "Aufzeichnung gespeichert:",
 "Capture:": "Aufzeichnung:",
 "Captures (CSV logs)": "Aufzeichnungen (CSV-Protokolle)",

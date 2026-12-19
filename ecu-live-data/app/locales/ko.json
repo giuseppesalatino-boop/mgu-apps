@@ -47,7 +47,7 @@
 "Calculated load": "계산 부하",
 "Can't read it:": "읽을 수 없음:",
 "Capture": "기록",
-"Capture running: all channels stay on. Stop it for fast mode": "기록 중: 모든 채널이 켜져 있습니다. 빠른 모드를 쓰려면 중지하세요",
+"Capture running: it keeps its own channels, this page is read when it stops": "기록 중: 기록 채널을 유지하며, 중지하면 이 페이지를 읽습니다",
 "Capture saved:": "기록 저장됨:",
 "Capture:": "기록:",
 "Captures (CSV logs)": "기록 (CSV 로그)",

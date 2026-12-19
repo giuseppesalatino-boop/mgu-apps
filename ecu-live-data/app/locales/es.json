@@ -47,7 +47,7 @@
 "Calculated load": "Carga calculada",
 "Can't read it:": "No se puede leer:",
 "Capture": "Captura",
-"Capture running: all channels stay on. Stop it for fast mode": "Captura en curso: todos los canales siguen activos. Detenla para el modo rápido",
+"Capture running: it keeps its own channels, this page is read when it stops": "Captura en curso: mantiene sus canales, esta página se lee al detenerla",
 "Capture saved:": "Captura guardada:",
 "Capture:": "Captura:",
 "Captures (CSV logs)": "Capturas (registros CSV)",

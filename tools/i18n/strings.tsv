@@ -477,7 +477,7 @@ Nothing to set up on this page	Niente da configurare in questa pagina	Auf dieser
 its own tiles	i suoi riquadri	ihre eigenen Kacheln	sus propias casillas	свои плитки	자체 타일	本页磁贴	本頁磚塊	
 channels	canali	Kanäle	canales	каналов	채널	个通道	個通道	
 The new tiles stream when the capture stops	I nuovi riquadri si aggiornano quando la registrazione si ferma	Die neuen Kacheln laufen, wenn die Aufzeichnung stoppt	Las nuevas casillas se actualizan al detener la captura	Новые плитки заработают после остановки записи	새 타일은 기록이 멈추면 표시됩니다	记录停止后新磁贴开始更新	記錄停止後新磚塊開始更新	
-Capture running: all channels stay on. Stop it for fast mode	Registrazione in corso: tutti i canali restano attivi. Fermala per la modalità veloce	Aufzeichnung läuft: alle Kanäle bleiben an. Stoppen für den Schnellmodus	Captura en curso: todos los canales siguen activos. Detenla para el modo rápido	Идёт запись: все каналы включены. Остановите для быстрого режима	기록 중: 모든 채널이 켜져 있습니다. 빠른 모드를 쓰려면 중지하세요	正在记录：所有通道保持开启。停止后可用快速模式	記錄中：所有通道保持開啟。停止後可用快速模式	
+Capture running: it keeps its own channels, this page is read when it stops	Registrazione in corso: mantiene i suoi canali, questa pagina viene letta quando la fermi	Aufzeichnung läuft: sie behält ihre Kanäle, diese Seite wird nach dem Stoppen gelesen	Captura en curso: mantiene sus canales, esta página se lee al detenerla	Идёт запись: её каналы сохраняются, эта страница читается после остановки	기록 중: 기록 채널을 유지하며, 중지하면 이 페이지를 읽습니다	正在记录：保持其通道，停止后读取此页面	記錄中：保持其通道，停止後讀取此頁面	
 DYNO ARMED	BANCO ARMATO	PRÜFSTAND SCHARF	BANCO ARMADO	СТЕНД ВЗВЕДЁН	다이노 준비됨	测功待命	測功待命	
 DRAG ARMED	DRAG ARMATO	DRAG SCHARF	DRAG ARMADO	ДРАГ ВЗВЕДЁН	드래그 준비됨	直线加速待命	直線加速待命	
 FAST	VELOCE	SCHNELL	RÁPIDO	БЫСТРО	빠름	快速	快速	

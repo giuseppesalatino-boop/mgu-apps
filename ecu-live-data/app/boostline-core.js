@@ -1524,6 +1524,9 @@ var SUBNET_PROBE_TIMEOUT_MS = 500;
 var CONNECT_TIMEOUT_MS = 3e3;
 var IDENT_TIMEOUT_MS = 1500;
 var PID_PROBE_TIMEOUT_MS = 500;
+var SILENT_PAUSE_MS = 1e4;
+var SILENT_PAUSE_MAX_MS = 6e4;
+var SILENT_ALIVE_MS = 1e4;
 var POLL_TIMEOUT_MS = 1e3;
 var CLEANUP_TIMEOUT_MS = 500;
 var INITIAL_DIDS_PER_REQUEST = 8;
@@ -1986,6 +1989,8 @@ var PollStream = class _PollStream {
     /** ECUs on which the extended session was already tried. */
     __publicField(this, "sessionTried", /* @__PURE__ */ new Set());
     __publicField(this, "stopped", false);
+    /** When the ECU last answered a poll (performance.now()). */
+    __publicField(this, "lastAnswer", -Infinity);
     __publicField(this, "wake");
     __publicField(this, "done", Promise.resolve());
     this.ctx = ctx;
@@ -2275,7 +2280,8 @@ var PollStream = class _PollStream {
   }
   async pollDids(target, reads, values) {
     var _a, _b;
-    const active = reads.filter((r) => !r.disabled);
+    const now = performance.now();
+    const active = reads.filter((r) => !r.disabled && !(r.skipUntil !== void 0 && now < r.skipUntil));
     const batchable = active.filter((r) => r.length !== void 0 && !r.solo);
     const size = (_a = this.ctx.didsPerRequest.get(target)) != null ? _a : INITIAL_DIDS_PER_REQUEST;
     const dynMax = (_b = this.ctx.dynamicPerRequest.get(target)) != null ? _b : Infinity;
@@ -2302,7 +2308,7 @@ var PollStream = class _PollStream {
    * `splitSilent` false: a batch not answered is only reported.
    */
   async readBatch(target, batch, values, splitSilent = true) {
-    var _a, _b, _c;
+    var _a, _b, _c, _d;
     const lengths = /* @__PURE__ */ new Map();
     for (const r of batch) if (r.length !== void 0) lengths.set(r.did, r.length);
     try {
@@ -2312,7 +2318,9 @@ var PollStream = class _PollStream {
         lengths,
         { timeoutMs: POLL_TIMEOUT_MS }
       );
+      this.lastAnswer = performance.now();
       for (const read of batch) {
+        read.silent = 0;
         const data = response.get(read.did);
         read.solo = !data;
         if (!data) continue;
@@ -2328,8 +2336,11 @@ var PollStream = class _PollStream {
       if (batch.length > 1 && splitSilent && err instanceof HsfzTimeoutError) {
         const dynamic = batch.filter((r) => isDynamicDid(r.did)), others = batch.filter((r) => !isDynamicDid(r.did));
         const dHalf = Math.ceil(dynamic.length / 2), oHalf = Math.ceil(others.length / 2);
-        const a = dynamic.slice(0, dHalf).concat(others.slice(0, oHalf)), b = dynamic.slice(dHalf).concat(others.slice(oHalf));
-        if (!a.length || !b.length) return false;
+        let a = dynamic.slice(0, dHalf).concat(others.slice(0, oHalf)), b = dynamic.slice(dHalf).concat(others.slice(oHalf));
+        if (!b.length) {
+          a = dynamic;
+          b = others;
+        }
         const first = await this.readBatch(target, a, values, true);
         const second = await this.readBatch(target, b, values, true);
         if (first && second) {
@@ -2366,6 +2377,17 @@ var PollStream = class _PollStream {
         const outcome = this.loseChannels(read.fields.map((f) => f.channelId));
         this.ctx.report(new Error("DID ".concat(hexWord2(read.did), " on ECU ").concat(hexByte2(target), " unavailable (").concat(describe(err), "); ").concat(outcome)));
         return true;
+      }
+      if (batch.length === 1 && err instanceof HsfzTimeoutError) {
+        const read = batch[0];
+        read.solo = true;
+        read.silent = ((_d = read.silent) != null ? _d : 0) + 1;
+        if (performance.now() - this.lastAnswer < SILENT_ALIVE_MS) {
+          const pause = Math.min(SILENT_PAUSE_MS * 2 ** (read.silent - 1), SILENT_PAUSE_MAX_MS);
+          read.skipUntil = performance.now() + pause;
+          if (read.silent === 1) this.ctx.log("DID ".concat(hexWord2(read.did), " on ECU ").concat(hexByte2(target), " not answered (").concat(read.fields.map((f) => f.channelId).join(", "), "); asked again in ").concat(pause / 1e3, " s"));
+          return false;
+        }
       }
       this.ctx.report(toError(err));
       return false;
@@ -4261,7 +4283,7 @@ function createHeadUnitSession(opts) {
       for (const d of bundled.dmes) {
         const mine = own.dmes.find((x) => x.sgbd === d.sgbd);
         if (!mine) own.dmes.push(d);
-        else mine.sgbdIndexes = [...new Set([...(mine.sgbdIndexes || []), ...d.sgbdIndexes])];
+        else mine.sgbdIndexes = [.../* @__PURE__ */ new Set([...mine.sgbdIndexes || [], ...d.sgbdIndexes])];
       }
       return own;
     },

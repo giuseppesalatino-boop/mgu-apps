@@ -47,7 +47,7 @@
 "Calculated load": "Расчётная нагрузка",
 "Can't read it:": "Не читается:",
 "Capture": "Запись",
-"Capture running: all channels stay on. Stop it for fast mode": "Идёт запись: все каналы включены. Остановите для быстрого режима",
+"Capture running: it keeps its own channels, this page is read when it stops": "Идёт запись: её каналы сохраняются, эта страница читается после остановки",
 "Capture saved:": "Запись сохранена:",
 "Capture:": "Запись:",
 "Captures (CSV logs)": "Записи (журналы CSV)",

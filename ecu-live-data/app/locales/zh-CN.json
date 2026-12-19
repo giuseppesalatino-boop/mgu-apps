@@ -47,7 +47,7 @@
 "Calculated load": "计算负荷",
 "Can't read it:": "无法读取：",
 "Capture": "记录",
-"Capture running: all channels stay on. Stop it for fast mode": "正在记录：所有通道保持开启。停止后可用快速模式",
+"Capture running: it keeps its own channels, this page is read when it stops": "正在记录：保持其通道，停止后读取此页面",
 "Capture saved:": "记录已保存：",
 "Capture:": "记录：",
 "Captures (CSV logs)": "记录（CSV 日志）",

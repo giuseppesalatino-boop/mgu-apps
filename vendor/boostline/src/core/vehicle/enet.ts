@@ -110,6 +110,10 @@ const SUBNET_PROBE_TIMEOUT_MS = 500
 const CONNECT_TIMEOUT_MS = 3000
 const IDENT_TIMEOUT_MS = 1500
 const PID_PROBE_TIMEOUT_MS = 500
+/** A DID not answered: how long it is left out (doubling up to the most), and how recent another answer must be. */
+const SILENT_PAUSE_MS = 10_000
+const SILENT_PAUSE_MAX_MS = 60_000
+const SILENT_ALIVE_MS = 10_000
 const POLL_TIMEOUT_MS = 1000
 const CLEANUP_TIMEOUT_MS = 500
 const INITIAL_DIDS_PER_REQUEST = 8
@@ -679,6 +683,9 @@ interface DidRead {
   /** Omitted from a multi-DID response: read alone until it answers (or is disabled). */
   solo: boolean
   disabled: boolean
+  /** Not answered at all, times in a row, and until when (performance.now()) it is left out of the polls. */
+  silent?: number
+  skipUntil?: number
 }
 
 interface MemoryRead {
@@ -759,6 +766,8 @@ class PollStream {
   /** ECUs on which the extended session was already tried. */
   private readonly sessionTried = new Set<number>()
   private stopped = false
+  /** When the ECU last answered a poll (performance.now()). */
+  private lastAnswer = -Infinity
   private wake: (() => void) | undefined
   private done: Promise<void> = Promise.resolve()
 
@@ -1068,7 +1077,8 @@ class PollStream {
   }
 
   private async pollDids(target: number, reads: readonly DidRead[], values: Map<string, number>): Promise<void> {
-    const active = reads.filter((r) => !r.disabled)
+    const now = performance.now()
+    const active = reads.filter((r) => !r.disabled && !(r.skipUntil !== undefined && now < r.skipUntil))
     const batchable = active.filter((r) => r.length !== undefined && !r.solo)
     const size = this.ctx.didsPerRequest.get(target) ?? INITIAL_DIDS_PER_REQUEST
     const dynMax = this.ctx.dynamicPerRequest.get(target) ?? Infinity
@@ -1106,7 +1116,9 @@ class PollStream {
         lengths,
         { timeoutMs: POLL_TIMEOUT_MS }
       )
+      this.lastAnswer = performance.now()
       for (const read of batch) {
+        read.silent = 0
         const data = response.get(read.did)
         // ISO 14229 lets the ECU skip unsupported DIDs in a multi-DID response; reading
         // the DID alone next pass either brings it back or gets it disabled.
@@ -1125,8 +1137,9 @@ class PollStream {
         // the dynamic DIDs split as evenly as the rest, so a silence caused by their bytes shows
         const dynamic = batch.filter((r) => isDynamicDid(r.did)), others = batch.filter((r) => !isDynamicDid(r.did))
         const dHalf = Math.ceil(dynamic.length / 2), oHalf = Math.ceil(others.length / 2)
-        const a = dynamic.slice(0, dHalf).concat(others.slice(0, oHalf)), b = dynamic.slice(dHalf).concat(others.slice(oHalf))
-        if (!a.length || !b.length) return false
+        let a = dynamic.slice(0, dHalf).concat(others.slice(0, oHalf)), b = dynamic.slice(dHalf).concat(others.slice(oHalf))
+        // one dynamic DID and one other: apart (they would stay together, unanswered, at every pass)
+        if (!b.length) { a = dynamic; b = others }
         const first = await this.readBatch(target, a, values, true)
         const second = await this.readBatch(target, b, values, true)
         if (first && second) {
@@ -1164,6 +1177,19 @@ class PollStream {
         const outcome = this.loseChannels(read.fields.map((f) => f.channelId))
         this.ctx.report(new Error(`DID ${hexWord(read.did)} on ECU ${hexByte(target)} unavailable (${describe(err)}); ${outcome}`))
         return true
+      }
+      if (batch.length === 1 && err instanceof HsfzTimeoutError) {
+        // a DID the ECU never answers would cost every pass its whole timeout: read alone from now on, and
+        // left out for a while (longer each time) as long as the ECU answers the others
+        const read = batch[0]
+        read.solo = true
+        read.silent = (read.silent ?? 0) + 1
+        if (performance.now() - this.lastAnswer < SILENT_ALIVE_MS) {
+          const pause = Math.min(SILENT_PAUSE_MS * 2 ** (read.silent - 1), SILENT_PAUSE_MAX_MS)
+          read.skipUntil = performance.now() + pause
+          if (read.silent === 1) this.ctx.log(`DID ${hexWord(read.did)} on ECU ${hexByte(target)} not answered (${read.fields.map((f) => f.channelId).join(', ')}); asked again in ${pause / 1000} s`)
+          return false
+        }
       }
       this.ctx.report(toError(err))
       return false
