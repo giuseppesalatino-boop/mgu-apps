@@ -3,7 +3,7 @@
 I canali in diretta sullo schermo centrale iDrive 7 (MGU). Di serie c'è una lista di canali italiani in chiaro
 (`native/iptv-m3u/lista-italia.m3u`); per altri Paesi si carica la propria lista M3U. Due componenti:
 
-> **Stato (0.1.4):** verificata in auto, BMW 520d xDrive Touring (G31 LCI, B47 mild hybrid 48 V), iDrive 7,
+> **Stato (1.0.0):** verificata in auto, BMW 520d xDrive Touring (G31 LCI, B47 mild hybrid 48 V), iDrive 7,
 > installata dal MGU Store.
 
 | Componente | Cartella | Cosa fa |
